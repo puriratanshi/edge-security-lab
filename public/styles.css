@@ -1064,3 +1064,7 @@ table.xl td,table.xl th{border:1px solid #E1E3E6;padding:5px 8px;text-align:left
 .b2-rules{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:26px}
 .b2-rule{border-top:2px solid var(--peach);padding-top:10px;font-size:13px;color:var(--muted)}.b2-rule b{display:block;color:var(--text);font-size:14px;margin-bottom:2px}
 @media(max-width:760px){.b2-grid,.b2-rules{grid-template-columns:1fr}}
+
+.avatar{overflow:hidden}.avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.cast-p .avatar img{border-radius:50%}
+.gr-av,.who{overflow:hidden}.gr-av img,.who img{width:100%;height:100%;object-fit:cover;display:block}

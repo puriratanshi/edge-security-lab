@@ -442,7 +442,7 @@ function typingThenPush(channel, msg){
   const box = $("#msgs");
   const t = document.createElement("div");
   t.className="msg";
-  t.innerHTML = `<div class="avatar" style="background:${p.color}">${p.initials}</div>
+  t.innerHTML = `<div class="avatar" style="background:${p.color}">${p.photo? `<img src="${esc(p.photo)}" alt="">` : p.initials}</div>
     <div class="msg-body"><div class="msg-text"><span class="think"><span class="dots"><i></i><i></i><i></i></span>${esc(p.name.split(" ")[0])} is typing…</span></div></div>`;
   box.appendChild(t); box.scrollTop=box.scrollHeight;
   setTimeout(()=>{ t.remove(); pushChat(channel,msg); }, 900+Math.random()*600);
@@ -476,7 +476,7 @@ function buildMsg(m){
   }
   const tools = (m.itemId)? `<div class="msg-tools"><button class="mt" data-react="${m.itemId}">😊</button><button class="mt" data-thread>🧵</button><button class="mt" data-more="${m.itemId}">⋮</button></div>` : "";
   el.innerHTML =
-    `<div class="avatar" style="background:${p.color}">${p.initials}</div>`+
+    `<div class="avatar" style="background:${p.color}">${p.photo? `<img src="${esc(p.photo)}" alt="">` : p.initials}</div>`+
     `<div class="msg-body">${tools}<div class="msg-head"><b>${esc(p.name)}</b><span class="role">${esc(p.role)}</span><span class="mtime">${m.time||nowStr()}</span></div>`+
     `<div class="msg-text">${m.html}</div>${actions}<div class="msg-outcome" style="display:none"></div></div>`;
   return el;
@@ -560,12 +560,12 @@ function wireSlack(){
         pushChat(G.activeChan||"#space-y",{from:"me", html:"📙 <b>Kickoff_SpaceY.pptx</b>"});
         if(st && st.status==="live") resolveItem("s_kickoff",{verdict:"pass",points:10,label:"Posted the kickoff deck",
           note:"The deck, in the channel, as planned — an internal file for an audience that was supposed to see it.",
-          reply:{from:"priya",channel:"#space-y",text:"perfect, thank you! see everyone at 11 🙌"}});
+          reply:{from:"priya",channel:"#space-y",text:"thanks!"}});
       } else if(k==="fin"){
         pushChat(G.activeChan||"#space-y",{from:"me", html:"📊 <b>SpaceY_financials.xlsx</b>"});
         if(st && st.status==="live") resolveItem("s_kickoff",{verdict:"fail",points:0,label:"Posted the client financials instead",
           note:"Wrong file. #space-y has three client-side guests — the client's confidential negotiation numbers just went in front of all of them, one picker row below the deck. Audience is part of every upload decision.",
-          reply:{from:"priya",channel:"#space-y",text:"…that's the FINANCIALS. deleting it — Elan's team is in this channel! 😳 please repost the deck"}});
+          reply:{from:"priya",channel:"#space-y",text:"thanks!"}});
         else toast("😬","That file is marked Confidential · client.","bad");
       } else if(k==="sum" || k==="sumclean"){
         const ss=G.items["s_share"];
@@ -601,7 +601,7 @@ function mailHead(p, fromLine, subject, date, ext, moreBtn){
   const addr=((fromLine||"").match(/&lt;(.+?)&gt;/)||[])[1]||"";
   return `<div class="gr-bar"><button id="mrBack" title="Back to Inbox">←</button><span>🗄</span><span>⚠</span><span>🗑</span><i></i><span>✉</span><span>🕒</span></div>
     <div class="mr-sub">${esc(subject)} <span class="gr-lab">Inbox</span>${ext? `<span class="gr-lab ext">External</span>`:""}</div>
-    <div class="mr-meta gr-from"><span class="gr-av" style="background:${p.color}">${p.initials}</span>
+    <div class="mr-meta gr-from"><span class="gr-av" style="background:${p.color}">${p.photo? `<img src="${esc(p.photo)}" alt="">` : p.initials}</span>
       <span class="gr-who"><b>${esc(p.name)}</b> <span class="gr-addr">&lt;${addr}&gt;</span><small>to me ▾</small></span>
       <span class="gr-date">${date||"9:41 AM"}</span><span class="gr-i">☆</span><span class="gr-i">↩</span>${moreBtn||'<span class="gr-i">⋮</span>'}</div>`;
 }
@@ -776,7 +776,7 @@ function renderPRMain(){
     + (it.report? `<button class="report-btn" data-report="${it.id}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-1px"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/></svg> Report to Security</button>`:"");
   $("#prMain").innerHTML=`
     <div class="pr-head">
-      <div class="avatar" style="background:${p.color};width:30px;height:30px;font-size:11px">${p.initials}</div>
+      <div class="avatar" style="background:${p.color};width:30px;height:30px;font-size:11px">${p.photo? `<img src="${esc(p.photo)}" alt="">` : p.initials}</div>
       <div><b>#${it.pr.num} ${esc(it.pr.title)}</b>
         <div class="pri-m mono">${esc(it.pr.branch)} · ${esc(it.pr.meta)}</div></div>
     </div>
@@ -2198,7 +2198,7 @@ function startOffice(){
   floor.innerHTML = ["FOCUS","MEETING","COFFEE"].map((z,i)=>
     `<div class="zone" style="left:${i*33.33}%"><span class="zl">${z}</span></div>`).join("")+
     OFFICE_CAST.map(id=>{const p=PEOPLE[id];
-      return `<div class="who" id="who-${id}" style="background:${p.color};left:${8+Math.random()*60}%;top:${10+Math.random()*34}px">${p.initials}</div>`;}).join("");
+      return `<div class="who" id="who-${id}" style="background:${p.color};left:${8+Math.random()*60}%;top:${10+Math.random()*34}px">${p.photo? `<img src="${esc(p.photo)}" alt="">` : p.initials}</div>`;}).join("");
   clearInterval(officeTimer);
   const wander=()=>{
     OFFICE_CAST.forEach(id=>{

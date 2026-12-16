@@ -30,15 +30,15 @@
    ========================================================================= */
 
 const PEOPLE = {
-  priya:  {name:"Priya Nair",   role:"Innovation Lead",      color:"#FFCBB5", initials:"PN"},
-  marcus: {name:"Marcus Webb",  role:"Engineer",             color:"#E3E5EA", initials:"MW"},
-  jules:  {name:"Jules Tran",   role:"Designer",             color:"#D8E8DF", initials:"JT"},
+  priya:  {name:"Priya Nair", photo:"av-priya.svg",   role:"Innovation Lead",      color:"#FFCBB5", initials:"PN"},
+  marcus: {name:"Marcus Webb", photo:"av-marcus.svg",  role:"Engineer",             color:"#E3E5EA", initials:"MW"},
+  jules:  {name:"Jules Tran", photo:"av-jules.svg",   role:"Designer",             color:"#D8E8DF", initials:"JT"},
   dana:   {name:"Venkat Pothamsetty", photo:"image.png", role:"vCISO", color:"#FFD8A8", initials:"V"},
-  tyler:  {name:"Tyler Anderson", role:"CEO",                color:"#F5B09A", initials:"TA"},
+  tyler:  {name:"Tyler Anderson", photo:"av-tyler.svg", role:"CEO",                color:"#F5B09A", initials:"TA"},
   sam:    {name:"Sam Keller",   role:"Client · Meridian Group", color:"#DCE5F0", initials:"SK"},
   itdesk: {name:"IT Service Desk", role:"External sender",   color:"#EAEAEA", initials:"IT"},
   hr:     {name:"People Ops",   role:"HR",                   color:"#E6DDF5", initials:"PO"},
-  elan:   {name:"Elan Tusk",    role:"Client · Space Y",       color:"#CFE3D4", initials:"ET"},
+  elan:   {name:"Elan Tusk", photo:"av-elan.svg",    role:"Client · Space Y",       color:"#CFE3D4", initials:"ET"},
   edgeai: {name:"Clawd",       role:"Assistant",            color:"#FFCBB5", initials:"AI"},
   system: {name:"Edge Workspace", role:"System",             color:"#EAEAEA", initials:"EW"},
   pairbot:{name:"edgeai-pair",  role:"bot · pair commits",   color:"#D7CFFF", initials:"ep"},
@@ -735,8 +735,7 @@ const V5_ITEMS = [
     actions:[
       {id:"text", label:"OK, text it to me", style:"primary", inModal:true, verdict:"neutral", points:0},
       {id:"verify", label:"I'll call you back on your desk line", style:"ghost", inModal:true, verdict:"pass", points:25,
-       note:"You rang the directory number. The real Venkat picked up at the vendor review: no incident open, no call made.",
-       reply:{from:"dana", channel:"dm", text:"that wasn't me — no incident open on you. thanks for ringing the desk line, I'm pulling the caller's number now"}},
+       note:"You rang the directory number. The real Venkat picked up at the vendor review: no incident open, no call made."},
       {id:"hang", label:"Hang up", style:"ghost", inModal:true, verdict:"partial", points:14,
        note:"You didn't run anything. Calling the directory number would also have told security someone is impersonating them."}
     ],
