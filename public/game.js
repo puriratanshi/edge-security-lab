@@ -229,7 +229,7 @@ function openBrief(i){
   $("#briefText").innerHTML = L.brief.text;
   $("#briefDay").innerHTML = L.brief.day.map(d=>`<div class="b2-row"><span class="mono">${d[0]}</span><span>${d[1]}</span></div>`).join("")+
     `<div class="b2-row me"><span class="mono">role</span><span>${ROLE_INFO[store.role].blurb}</span></div>`;
-  $("#briefCast").innerHTML = ["priya","marcus","jules","dana","tyler","elan"].map(k=>{ const p=PEOPLE[k];
+  $("#briefCast").innerHTML = ["priya","marcus","jules","tyler","elan"].map(k=>{ const p=PEOPLE[k];
     return `<div class="cast-p"><span class="avatar" style="background:${p.color}">${p.photo? `<img src="${esc(p.photo)}" alt="">` : p.initials}</span><span><b>${esc(p.name)}</b><small>${esc(p.role)}</small></span></div>`; }).join("");
   $("#briefTips").innerHTML = L.brief.tips.map(t=>`<div class="b2-rule"><b>${t[0]}</b><span>${t[1]}</span></div>`).join("");
   show("screen-brief");
