@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=1797459143">
 </head>
 <body>
 
@@ -69,6 +69,9 @@
 <!-- ============ SETUP: configure your Mac ============ -->
 <section class="screen" id="screen-setup">
   <div class="setupwrap">
+    <div class="sd-menubar"><span>🍊</span><b>System Settings</b><span>File</span><span>Edit</span><span>View</span><span>Window</span><span>Help</span><span class="sd-r">📶 &nbsp;🔋 &nbsp;Fri 18 Dec &nbsp;9:00</span></div>
+    <div class="sd-note"><span>🦞</span><div><b>Clawd</b><small>Finish setting up — review what Clawd can access on this Mac.</small></div></div>
+    <div class="sd-dock"><span>🖥️</span><span>💬</span><span>✉️</span><span>🧭</span><span>🗂️</span><span>🦞</span><span>⚙️</span></div>
     <div class="syswin">
       <aside class="sys-side">
         <div class="sys-lights"><i></i><i></i><i></i></div>
@@ -79,7 +82,7 @@
       <main class="sys-main">
         <div class="sys-hero"><span class="sys-hic">🦞</span><h1 id="setupTitle">Clawd</h1><p id="setupSub"></p></div>
         <div id="setupOpts"></div>
-        <div class="sys-foot"><span class="setup-fine">You can change these later in Clawd › Capabilities.</span><button class="btn primary" id="setupGo">Done — start my day</button></div>
+        <div class="sys-foot"><span class="setup-fine">You can change these later in System Settings.</span><button class="btn primary" id="setupGo">Done — start my day</button></div>
       </main>
     </div>
   </div>
@@ -198,6 +201,7 @@
               <button class="cl-rb" id="clProjects">▤ &nbsp;Projects</button>
               <button class="cl-rb" id="clSkills">✦ &nbsp;Skills</button>
               <button class="cl-rb" id="clMemory">◔ &nbsp;Memory</button>
+              <button class="cl-rb" id="clConnectors">⇄ &nbsp;Connectors</button>
               <div class="sl-label">Recents</div>
               <div class="cl-chat-i on">Space Y engagement</div>
               <div class="cl-chat-i">Untitled</div>
@@ -211,12 +215,8 @@
               <div class="cl-model mono">Clawd 5.3.0 · Sonnet 5 · Workspace plan · <span style="color:var(--mint)">no training</span></div>
             </div>
             <aside class="ai-side">
-              <div class="ai-sec">
-                <div class="ai-sec-h">Capabilities <span class="ai-hint">what Clawd can touch</span></div>
-                <div id="connectors"></div>
-              </div>
               <div class="ai-sec grow">
-                <div class="ai-sec-h">Tool activity <span class="ai-hint">click any event to inspect</span></div>
+                <div class="ai-sec-h">Activity <span class="ai-hint">what Clawd did</span></div>
                 <div class="ai-feed" id="aiFeed"><div class="feed-idle mono">no activity</div></div>
                 <button class="btn stop" id="aiStop" style="display:none">■ Stop Clawd</button>
               </div>
@@ -305,7 +305,7 @@
 <div id="toasts"></div>
 <div id="linktip" class="linktip mono"></div>
 
-<script src="content.js"></script>
-<script src="game.js"></script>
+<script src="content.js?v=1797459143"></script>
+<script src="game.js?v=1797459143"></script>
 </body>
 </html>
