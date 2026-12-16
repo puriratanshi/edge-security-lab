@@ -81,8 +81,8 @@ function renderHome(){
       `<h3>${esc(L.name)}</h3>`+
       `<div class="lv-sub">${esc(L.brief.title)}</div>`+
       (locked
-        ? `<div class="lv-lock">🔒 pass level ${i} to unlock</div><div class="lv-best">locked</div>`
-        : `<div class="lv-best">${best? `best <b>${best.pts}</b> / ${best.max} pts` : "not attempted"} · pass at ${L.passPct}%</div>`);
+        ? `<div class="lv-lock">🔒 finish level ${i} to unlock</div><div class="lv-best">locked</div>`
+        : `<div class="lv-best">${best? `best <b>${best.pts}</b> / ${best.max} pts` : "not attempted"}</div>`);
     if(!locked) el.addEventListener("click", ()=>openBrief(i));
     wrap.appendChild(el);
   });
@@ -921,18 +921,17 @@ function renderDebrief(){
   const pts=sts.reduce((a,s)=>a+(s.res.points||0),0);
   const max=sts.reduce((a,s)=>a+(s.item.max||0),0);
   const pct=Math.max(0, Math.round(pts/max*100));
-  const passed = pct>=L.passPct;
   store.setBest(L.id, pts, max);
-  if(passed && store.unlocked < L.id+1 && L.id<3) store.unlocked = L.id+1;
+  if(store.unlocked < L.id+1 && L.id<3) store.unlocked = L.id+1;
 
   $("#dbLv").textContent = L.name.toUpperCase()+" · DEBRIEF";
   const titleEl = $("#dbTitle");
   delete titleEl.dataset.split;
-  titleEl.textContent = passed
-    ? (L.id===3? "You made it through ship week."
-       : pct>=90? "A clean day. They do happen."
-       : "Day survived. Mostly.")
-    : "That day ended badly.";
+  titleEl.textContent =
+      L.id===3? "You made it through ship week."
+    : pct>=90? "A clean day. They do happen."
+    : pct>=60? "Day survived. Mostly."
+    : "Well. That was a day.";
   splitWords(titleEl);
   // count-up
   const ptsEl = $("#dbPts");
@@ -946,10 +945,10 @@ function renderDebrief(){
   $("#dbMax").textContent = "/ "+max+" pts";
   const bar=$("#dbBar"); bar.style.width="0";
   setTimeout(()=>bar.style.width=Math.min(pct,100)+"%", 80);
-  $("#dbPassmark").style.left = L.passPct+"%";
+  $("#dbPassmark").style.display="none";
   const v=$("#dbVerdict");
-  v.textContent = passed? (pct>=90? "Clean run — "+pct+"%" : "Passed — "+pct+"%") : "Breached — "+pct+"% (need "+L.passPct+"%)";
-  v.className = "db-verdict "+(passed?"pass":"fail");
+  v.textContent = (pct>=90? "Clean run — " : pct>=60? "Survived — " : "Rough day — ")+pct+"%";
+  v.className = "db-verdict "+(pct>=60?"pass":"fail");
 
   const cards=$("#dbCards"); cards.innerHTML="";
   // attacks first, then legit
@@ -980,8 +979,7 @@ function renderDebrief(){
   });
 
   const next=$("#dbNext");
-  if(!passed){ next.textContent="Replay the day"; next.onclick=()=>{ openBrief(G.levelIdx); }; }
-  else if(L.id<3){ next.textContent="Start "+LEVELS[G.levelIdx+1].name; next.onclick=()=>openBrief(G.levelIdx+1); }
+  if(L.id<3){ next.textContent="Start "+LEVELS[G.levelIdx+1].name; next.onclick=()=>openBrief(G.levelIdx+1); }
   else {
     const b=store.best;
     const total=[1,2,3].reduce((a,k)=>a+(b[k]?b[k].pts:0),0);

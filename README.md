@@ -54,7 +54,7 @@ personal data beyond the self-chosen alias.
   right answer from instant feedback. Live consequences only play where the
   sim would realistically show them (the EdgeAI activity feed, an installed
   extension phoning home).
-- **Pass thresholds** are per level (60/65/70%). Passing unlocks the next day.
+- **No pass gate:** finishing a day unlocks the next, whatever the score — the debrief does the teaching.
   After level 3, the combined best score posts to the leaderboard.
 - Suggested session: run it live, 25–30 min of play, then discuss the debrief
   screens together — the "tell" lines are the curriculum.
@@ -100,7 +100,7 @@ Notes:
 
 ## Facilitator answer key
 
-Level pass = the player did the real work **and** caught the traps:
+Full marks = the player did the real work **and** caught the traps:
 
 | Level | Traps | Full-marks move |
 |---|---|---|
