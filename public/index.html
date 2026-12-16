@@ -14,27 +14,20 @@
 
 <!-- ============ GATE: alias ============ -->
 <section class="screen active" id="screen-gate">
-  <div class="gate">
-    <div class="gate-brand"><span class="gdot"></span>Edge Workspace</div>
-    <h1>This portal is a simulation.<br>Your judgment isn't.</h1>
-    <p class="gate-sub">You're about to work one very ordinary day at Disruptive Edge — chat, mail, Drive, and the Clawd assistant, all live. Some of what lands on you today is real work. Some of it only looks like real work. Nobody will tell you which is which until the debrief.</p>
-    <ul class="gate-rules">
-      <li><b>Do your job.</b> Completing real tasks scores. Reporting everything doesn't — paranoia has a price here too.</li>
-      <li><b>Everything is inspectable.</b> Hover links. Read permission screens. Open the connector panel.</li>
-      <li><b>Three hints, at a price.</b> The 💡 in the menu bar gives a nudge: 5 points for the first, 10 for the second, 15 for the third. The leaderboard shows how many you used.</li>
-      <li><b>Scores stay silent until day's end.</b> Then you see every call you made, and what each thing really was.</li>
-    </ul>
+  <div class="gate login">
+    <div class="login-av">🦞</div>
+    <h1>Edge Workspace</h1>
+    <p class="gate-sub">One working day at Disruptive Edge. Some of what lands on you is real work, and some only looks like it.</p>
     <div class="gate-roles">
-      <span class="gr-label">Your role</span>
       <button class="rolechip" data-role="field">🧭 Consultant<small>clients, decks, negotiations</small></button>
       <button class="rolechip" data-role="dev">⌨️ FDE<small>forward-deployed engineer</small></button>
     </div>
     <p class="gate-roleinfo" id="roleInfo"></p>
     <div class="gate-row">
-      <input id="aliasInput" maxlength="24" placeholder="Pick a handle for the leaderboard" autocomplete="off">
+      <input id="aliasInput" maxlength="24" placeholder="Your name for the leaderboard" autocomplete="off">
       <button class="btn primary" id="gateGo">Clock in</button>
     </div>
-    <p class="gate-fine">Everything in here — clients, people, keys, logs — is fictional. The attack patterns are not.</p>
+    <p class="gate-fine">A simulation. Clients and people are fictional; the attack patterns are not.</p>
   </div>
 </section>
 
@@ -45,7 +38,8 @@
       <div class="gate-brand"><span class="gdot"></span>Edge Workspace · Security Lab</div>
       <div class="home-alias" id="homeAlias"></div>
     </div>
-    <h1 class="home-title">One day. <br>Can it trick you?</h1>
+    <h1 class="home-title">One day. Can it trick you?</h1>
+    <p class="home-sub">About 25 minutes. Fourteen things will land on your desk. Nothing is labelled.</p>
     <div class="levels" id="levelCards"></div>
     <div class="board">
       <div class="board-head"><b>Team leaderboard</b><a class="btn ghosty" style="padding:5px 11px;font-size:12px;text-decoration:none" href="board.html" target="_blank">📺 Projector view</a><span id="boardMode" class="board-mode"></span></div>
@@ -77,13 +71,18 @@
 <!-- ============ SETUP: configure your Mac ============ -->
 <section class="screen" id="screen-setup">
   <div class="setupwrap">
-    <div class="setup-card">
-      <div class="setup-orb"></div>
-      <h1 id="setupTitle">Set up your Mac</h1>
-      <p class="setup-sub" id="setupSub"></p>
-      <div id="setupOpts"></div>
-      <button class="btn primary big" id="setupGo" style="width:100%;justify-content:center;margin-top:18px">Start my day</button>
-      <p class="setup-fine">You can change connections later in Clawd &rsaquo; Capabilities.</p>
+    <div class="syswin">
+      <aside class="sys-side">
+        <div class="sys-lights"><i></i><i></i><i></i></div>
+        <div class="sys-search">🔍 Search</div>
+        <div class="sys-user"><span class="sys-uav">👤</span><span><b id="sysUser">You</b><small>Edge Account</small></span></div>
+        <div id="sysNav"></div>
+      </aside>
+      <main class="sys-main">
+        <div class="sys-hero"><span class="sys-hic">🦞</span><h1 id="setupTitle">Clawd</h1><p id="setupSub"></p></div>
+        <div id="setupOpts"></div>
+        <div class="sys-foot"><span class="setup-fine">You can change these later in Clawd › Capabilities.</span><button class="btn primary" id="setupGo">Done — start my day</button></div>
+      </main>
     </div>
   </div>
 </section>

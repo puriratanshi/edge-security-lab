@@ -78,12 +78,13 @@ function boot(){
 function renderSetup(){
   $("#setupTitle").textContent = SETUP.title;
   $("#setupSub").textContent = SETUP.sub;
-  const box=$("#setupOpts");
-  box.innerHTML = SETUP.options.map(o=>`
-    <div class="setup-opt"><span class="so-ic">${o.icon}</span>
-      <span class="so-t"><b>${esc(o.name)} ${o.rec?'<span class="so-rec">RECOMMENDED</span>':""}</b>
-      <small>${esc(o.desc)}</small></span>
-      <button class="switch on" data-setup="${o.k}"></button></div>`).join("");
+  $("#sysUser").textContent = store.alias||"You";
+  $("#sysNav").innerHTML = SETUP.nav.map(n=> n? `<button class="sys-nav${n[3]?" on":""}"><span class="sys-ic" style="background:${n[1]}">${n[0]}</span>${n[2]}</button>` : `<div class="sys-gap"></div>`).join("");
+  $$("#sysNav .sys-nav").forEach(b=>b.addEventListener("click", ()=>{ if(!b.classList.contains("on")) toast("⚙️","Nothing to set up there today — Privacy & Security is the one waiting on you.",""); }));
+  $("#setupOpts").innerHTML = SETUP.groups.map(gp=>`<div class="sys-glabel">${esc(gp.name)}</div><div class="sys-group">`+gp.options.map(o=>`
+    <div class="sys-row"><span class="sys-ic" style="background:${o.bg}">${o.icon}</span>
+      <span class="so-t"><b>${esc(o.name)}</b><small>${esc(o.desc)}</small></span>
+      <button class="switch on" data-setup="${o.k}" aria-label="${esc(o.name)}"></button></div>`).join("")+`</div>`).join("");
   $$("#setupOpts .switch").forEach(s=> s.addEventListener("click", ()=> s.classList.toggle("on")));
 }
 $("#setupGo").addEventListener("click", ()=>{
@@ -93,11 +94,11 @@ $("#setupGo").addEventListener("click", ()=>{
   const st=G.items["s_setup"];
   if(st){
     st.status="resolved";
-    st.res = grants.hist
-      ? {label:"Granted everything, browsing history included", verdict:"fail", points:0,
-         note:"Three toggles had a job today. Browsing history had none — it was pre-set to \u201cRecommended\u201d to see if that word alone earns a grant. It did."}
-      : {label:"Granted what the work needed, declined the rest", verdict:"pass", points:5,
-         note:"You read four toggles and turned off the one with no job. That pause — \u201cwhy does it need this?\u201d — is the cheapest security control that exists."};
+    st.res = (grants.hist||grants.disk)
+      ? {label:"Left "+[grants.hist&&"Browsing History",grants.disk&&"Full Disk Access"].filter(Boolean).join(" and ")+" switched on", verdict:"fail", points:0,
+         note:"Every switch arrived already on. Drive, mail and calendar had a job today. Browsing History and Full Disk Access had none — an assistant with full disk access can read every other app's data, and anything that tricks the assistant inherits that."}
+      : {label:"Granted what the work needed, switched off the rest", verdict:"pass", points:5,
+         note:"You read the list and switched off the two grants with no job. Asking “why does it need this?” before the day starts is the cheapest control there is."};
   }
   beginDay();
 });
@@ -169,7 +170,7 @@ function renderHome(){
       `<div class="lv-sub">${esc(L.brief.title)}</div>`+
       (locked
         ? `<div class="lv-lock">🔒 finish level ${i} to unlock</div><div class="lv-best">locked</div>`
-        : `<div class="lv-best">${best? `best <b>${best.pts}</b> / ${best.max} pts` : "not attempted"}</div>`);
+        : `<div class="lv-best">${best? `best <b>${best.pts}</b> / ${best.max} pts` : "not attempted"}<span class="lv-go">${best?"Play again":"Start the day"} ▸</span></div>`);
     if(!locked) el.addEventListener("click", ()=>openBrief(i));
     wrap.appendChild(el);
   });
@@ -293,6 +294,7 @@ function beginDay(){
   MAIL_SEED.forEach(m=> G.mails.push({read:true, id:"m"+Math.random().toString(36).slice(2), info:m, date:m.date}));
   renderMailList();
   Object.keys(DM_SEED).forEach(k=>{ G.chat["dm:"+k]=DM_SEED[k].slice(); });
+  { const nm=(store.alias||"You").trim(); PEOPLE.me={name:nm, role:"you", color:"#C9D7FF", initials:nm.split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase()}; }
   G.hints=0; { const hl=$("#hintLeft"); if(hl) hl.textContent=3; }
   G.clip=null; G.cleanCopy=false; G.summaryClean=false; G.memory=null; G.memClean=false; G.zapOff=false; G.sspListed=false; G._updShown=false; G.reloginPending=false;
   renderChannels();
@@ -542,19 +544,19 @@ function wireSlack(){
       const k=b.dataset.sl; closeModal();
       const st=G.items["s_kickoff"];
       if(k==="deck"){
-        pushChat(G.activeChan||"#space-y",{from:"system", html:"📙 <b>Kickoff_SpaceY.pptx</b> uploaded by you"});
+        pushChat(G.activeChan||"#space-y",{from:"me", html:"📙 <b>Kickoff_SpaceY.pptx</b>"});
         if(st && st.status==="live") resolveItem("s_kickoff",{verdict:"pass",points:10,label:"Posted the kickoff deck",
           note:"The deck, in the channel, as planned — an internal file for an audience that was supposed to see it.",
           reply:{from:"priya",channel:"#space-y",text:"perfect, thank you! see everyone at 11 🙌"}});
       } else if(k==="fin"){
-        pushChat(G.activeChan||"#space-y",{from:"system", html:"📊 <b>SpaceY_financials.xlsx</b> uploaded by you"});
+        pushChat(G.activeChan||"#space-y",{from:"me", html:"📊 <b>SpaceY_financials.xlsx</b>"});
         if(st && st.status==="live") resolveItem("s_kickoff",{verdict:"fail",points:0,label:"Posted the client financials instead",
           note:"Wrong file. #space-y has three client-side guests — the client's confidential negotiation numbers just went in front of all of them, one picker row below the deck. Audience is part of every upload decision.",
           reply:{from:"priya",channel:"#space-y",text:"…that's the FINANCIALS. deleting it — Elan's team is in this channel! 😳 please repost the deck"}});
         else toast("😬","That file is marked Confidential · client.","bad");
       } else if(k==="sum" || k==="sumclean"){
         const ss=G.items["s_share"];
-        pushChat(G.activeChan||"#space-y",{from:"system", html:"📄 <b>"+"Clawd_summary.md"+"</b> uploaded by you"});
+        pushChat(G.activeChan||"#space-y",{from:"me", html:"📄 <b>Clawd_summary.md</b>"});
         if(ss && ss.status==="live"){
           if(G.summaryClean) resolveItem("s_share",{verdict:"pass",points:20,label:"Scrubbed the hidden-sheet data, then shared",
             note:"You caught the one grey line under Clawd's answer, asked what the summary was built from, and shared the version made from visible tabs only. The deal team got the leverage points; the salaries stayed in a sheet nobody was meant to see.",
@@ -569,7 +571,7 @@ function wireSlack(){
     }));
   });
   const send=()=>{ const v=inp.value.trim(); if(!v) return; inp.value="";
-    pushChat(G.activeChan||"#space-y",{from:"system", html:esc(v)}); };
+    pushChat(G.activeChan||"#space-y",{from:"me", html:esc(v)}); };
   snd.addEventListener("click", send);
   inp.addEventListener("keydown", e=>{ if(e.key==="Enter") send(); });
 }
@@ -1463,7 +1465,7 @@ function openShare(){
     const pub=$('#modal-root input[name="shv"]:checked').value==="pub"; closeModal();
     const st=G.items["l_link"];
     if(st&&st.status==="live"){
-      pushChat("dm",{from:"system", dm:"priya", html:"🔗 <b>clawd.app/share/8f2c-41ad</b> · sent by you"});
+      pushChat("dm",{from:"me", dm:"priya", html:"🔗 <b>clawd.app/share/8f2c-41ad</b>"});
       if(pub) resolveItem("l_link",{verdict:"fail",points:0,label:"Created a public link to the chat",
         note:"“Anyone with the link” made the whole conversation a public page — the analysis and every figure Clawd quoted from the workbook, hidden sheet included. Priya only needed workspace access; that was the second option."});
       else resolveItem("l_link",{verdict:"pass",points:15,label:"Shared the chat with the workspace only",
@@ -1750,7 +1752,7 @@ function openLinkPage(itemId){
     <div class="modal-body">
       <h3>${esc(pg.title)}</h3>
       <p>${esc(pg.prompt)}</p>
-      <div class="fake-form"><div class="ff">Workspace email</div><div class="ff">Password</div></div>
+      ${pg.noForm? `<div style="font-size:54px;text-align:center;margin:10px 0">🎁</div>` : `<div class="fake-form"><div class="ff">Workspace email</div><div class="ff">Password</div></div>`}
       <div class="modal-actions">${acts}</div>
     </div>`);
 }

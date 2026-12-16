@@ -886,3 +886,68 @@ table.xl td,table.xl th{border:1px solid #E1E3E6;padding:5px 8px;text-align:left
 .pv-lines i{display:block;height:8px;background:#ECEEF1;border-radius:3px;margin:14px 0}.pv-lines i:nth-child(3n){width:70%}
 .pv-slide{flex:1;margin:40px;background:linear-gradient(135deg,#1B2A4A,#2557f5);border-radius:6px;color:#fff;display:flex;flex-direction:column;justify-content:center;padding:60px}
 .pv-slide h2{font-size:38px;margin:10px 0}.pv-slide span,.pv-slide p{opacity:.8;font-size:14px}
+
+/* ================= v10 dark front-of-house + System Settings ================= */
+#screen-gate,#screen-home,#screen-brief,#screen-setup{
+  --text:#F3F4F6;--muted:#A9ADB8;--faint:#7C808C;--line:rgba(255,255,255,.10);--line2:rgba(255,255,255,.18);
+  --panel:rgba(255,255,255,.06);--peach-soft:rgba(232,92,51,.20);--peach-deep:#FF9B7A;color:var(--text);
+  background:radial-gradient(1100px 560px at 85% -10%,#3A2A55 0%,transparent 60%),radial-gradient(900px 520px at -5% 105%,#5A2A1E 0%,transparent 55%),#0E0F14}
+#screen-gate .gdot,#screen-home .gdot{box-shadow:none}
+.gate.login{max-width:440px;text-align:center;padding-top:14vh}
+.login-av{width:96px;height:96px;border-radius:50%;margin:0 auto 18px;display:grid;place-items:center;font-size:46px;
+  background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(8px)}
+.gate.login h1{font-size:30px;margin-bottom:8px}
+.gate.login .gate-sub{font-size:14.5px;margin:0 auto 26px;max-width:38ch}
+.gate.login .gate-roles{justify-content:center;gap:10px}
+#screen-gate .rolechip{background:rgba(255,255,255,.07);color:var(--text);align-items:center;flex:1;padding:12px 10px}
+#screen-gate .rolechip.sel{background:var(--peach-soft);box-shadow:none;border-color:var(--peach)}
+.gate.login .gate-roleinfo{min-height:36px}
+.gate.login .gate-row{flex-direction:column}
+#screen-gate .gate-row input{background:rgba(255,255,255,.10);color:#fff;text-align:center;border-radius:999px;min-width:0}
+#screen-gate .gate-row .btn{justify-content:center;border-radius:999px}
+#screen-home .lvcard,#screen-home .board,#screen-brief .h3s,#screen-brief .cast-p{background:rgba(255,255,255,.06);box-shadow:none;backdrop-filter:blur(10px);color:var(--text)}
+#screen-brief .cast-me{background:var(--peach-soft)}
+.home-title{margin-bottom:8px}.home-sub{color:var(--muted);margin-bottom:28px;font-size:16px}
+#screen-home .levels{display:block;margin-bottom:26px}
+#screen-home .lvcard{width:100%;padding:28px 30px;background:linear-gradient(120deg,rgba(232,92,51,.35),rgba(120,80,220,.22)),rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.16)}
+#screen-home .lvcard h3{font-size:30px}#screen-home .lvcard .lv-sub{min-height:0;font-size:15px;color:#E6E7EA}
+#screen-home .lvcard .lv-best{display:flex;justify-content:space-between;align-items:center;margin-top:22px;font-size:13.5px}
+.lv-go{background:#fff;color:#141519;border-radius:999px;padding:9px 18px;font-weight:700;font-size:14px}
+#screen-home .brow{padding:12px 18px;font-size:15px}
+#screen-home .brow:nth-child(1) .brank::before{content:"🥇 "}#screen-home .brow:nth-child(2) .brank::before{content:"🥈 "}#screen-home .brow:nth-child(3) .brank::before{content:"🥉 "}
+#screen-home .brow .brank{width:52px}
+#screen-home .btn.ghosty,#screen-brief .btn.ghosty{color:#fff;border:1px solid var(--line2)}
+.setupwrap{display:grid;place-items:center;min-height:100vh;padding:24px}
+.syswin{width:min(940px,96vw);height:min(640px,90vh);display:flex;background:#1E1F24;border:1px solid rgba(255,255,255,.14);border-radius:14px;overflow:hidden;box-shadow:0 40px 90px -20px rgba(0,0,0,.8);color:#F3F4F6}
+.sys-side{width:250px;background:#26272D;padding:14px 10px;overflow:auto;flex:none}
+.sys-lights{display:flex;gap:7px;padding:4px 6px 14px}.sys-lights i{width:12px;height:12px;border-radius:50%;background:#5A5C63}
+.sys-search{background:rgba(255,255,255,.08);border-radius:8px;padding:6px 10px;font-size:13px;color:#9A9DA6;margin-bottom:12px}
+.sys-user{display:flex;gap:10px;align-items:center;padding:6px;margin-bottom:10px}.sys-uav{width:40px;height:40px;border-radius:50%;background:#8E9099;display:grid;place-items:center;font-size:20px}
+.sys-user b{display:block;font-size:14px}.sys-user small{color:#9A9DA6;font-size:12px}
+.sys-nav{display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:6px 8px;border-radius:8px;font-size:13.5px;color:#F3F4F6}
+.sys-nav:hover{background:rgba(255,255,255,.06)}.sys-nav.on{background:rgba(255,255,255,.16)}
+.sys-ic{width:24px;height:24px;border-radius:6px;display:grid;place-items:center;font-size:13px;flex:none}
+.sys-gap{height:12px}
+.sys-main{flex:1;padding:20px 22px;overflow:auto;display:flex;flex-direction:column}
+.sys-hero{background:rgba(255,255,255,.05);border-radius:12px;text-align:center;padding:20px 24px;margin-bottom:16px}
+.sys-hic{display:grid;place-items:center;width:54px;height:54px;border-radius:13px;background:#FFE3D6;font-size:28px;margin:0 auto 8px}
+.sys-hero h1{font-size:22px;font-family:var(--sans);font-weight:700}.sys-hero p{color:#A9ADB8;font-size:13px;margin-top:4px}
+.sys-glabel{font-size:12px;color:#9A9DA6;margin:8px 4px 6px}
+.sys-group{background:rgba(255,255,255,.05);border-radius:12px;margin-bottom:12px}
+.sys-row{display:flex;align-items:center;gap:12px;padding:11px 14px;border-bottom:1px solid rgba(255,255,255,.07)}.sys-row:last-child{border-bottom:none}
+.sys-row .so-t{flex:1;display:flex;flex-direction:column}.sys-row b{font-size:14px;font-weight:500}.sys-row small{color:#9A9DA6;font-size:12px}
+.sys-row .switch{background:#4A4C54}.sys-row .switch.on{background:#34C759}
+.sys-foot{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:10px}
+
+/* notifications: top-right, macOS banner style */
+#toasts{top:46px;bottom:auto;right:14px;max-width:360px;gap:8px}
+.toast{background:rgba(40,41,48,.92)!important;color:#F3F4F6;border:1px solid rgba(255,255,255,.14)!important;border-radius:14px;
+  backdrop-filter:blur(18px);box-shadow:0 12px 34px -8px rgba(0,0,0,.6);font-size:13px;padding:11px 14px}
+.toast b{color:#fff}.toast u{color:#8AB4F8}
+.toast.good{border-left:3px solid #34C759!important}.toast.bad{border-left:3px solid #FF453A!important}
+.toast .tico{width:26px;height:26px;border-radius:7px;background:rgba(255,255,255,.12);display:grid;place-items:center;font-size:14px}
+
+.santa{display:flex;flex-direction:column;align-items:center;gap:4px;max-width:420px;margin:6px 0 14px;padding:26px 20px;border-radius:16px;color:#fff;text-align:center;
+  background:radial-gradient(circle at 20% 15%,rgba(255,255,255,.18) 0 2px,transparent 3px),radial-gradient(circle at 75% 30%,rgba(255,255,255,.18) 0 2px,transparent 3px),radial-gradient(circle at 40% 80%,rgba(255,255,255,.14) 0 2px,transparent 3px),linear-gradient(160deg,#B3202C,#7A0F1C 60%,#0F5132)}
+.santa b{font-family:var(--disp);font-size:30px;line-height:1.1}.santa i{font-style:normal;opacity:.85;font-size:13px}
+.santa-gift{font-size:58px;margin:8px 0}.santa-snow{letter-spacing:.4em;opacity:.7;font-size:12px}.santa small{background:rgba(255,255,255,.16);border-radius:999px;padding:4px 12px;font-size:12px}
