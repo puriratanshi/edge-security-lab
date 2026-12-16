@@ -761,3 +761,6 @@ input{font-family:inherit}
 .gd-name{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gd-owner{width:110px;color:var(--muted);font-size:12.5px}
 .gd .df-meta{width:110px;margin-left:0}
+
+.ft-av.has-photo{padding:0}
+.ft-av img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}

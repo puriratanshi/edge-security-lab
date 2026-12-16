@@ -1501,7 +1501,7 @@ function openCall(it){
     `<button class="btn ${a.style==='primary'?'primary':a.style==='danger'?'danger':'ghosty'}" data-item="${it.id}" data-act="${a.id}">${esc(a.label)}</button>`).join("");
   $("#modal-root").innerHTML = `<div class="overlay"><div class="ft-call">
     <div class="ft-body">
-      <div class="ft-av" style="background:${p.color}">${p.initials}</div>
+      <div class="ft-av${p.photo?" has-photo":""}" style="background:${p.color}">${p.photo? `<img src="${esc(p.photo)}" alt="">` : p.initials}</div>
       <div class="ft-name">${esc(p.name)}</div>
       <div class="ft-sub">FaceWise Audio · mobile</div>
       <div class="ft-quote">${it.callText}</div>

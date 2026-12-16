@@ -37,7 +37,7 @@ const PEOPLE = {
   tyler:  {name:"Tyler Anderson", role:"CEO",                color:"#F5B09A", initials:"TA"},
   sam:    {name:"Sam Keller",   role:"Client · Meridian Group", color:"#DCE5F0", initials:"SK"},
   itdesk: {name:"IT Service Desk", role:"External sender",   color:"#EAEAEA", initials:"IT"},
-  elan:   {name:"Elon Musk",    role:"Client · Space Y",       color:"#CFE3D4", initials:"ET"},
+  elan:   {name:"Elan Tusk",    role:"Client · Space Y",       color:"#CFE3D4", initials:"ET"},
   edgeai: {name:"Clawd",       role:"Assistant",            color:"#FFCBB5", initials:"AI"},
   system: {name:"Edge Workspace", role:"System",             color:"#EAEAEA", initials:"EW"},
   pairbot:{name:"edgeai-pair",  role:"bot · pair commits",   color:"#D7CFFF", initials:"ep"},
