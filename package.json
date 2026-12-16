@@ -1,0 +1,13 @@
+{
+  "name": "edge-workspace-security-lab",
+  "version": "1.0.0",
+  "description": "Disruptive Edge internal security lab — a simulated workday where some of the work is the attack.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "express": "^4.19.0"
+  }
+}

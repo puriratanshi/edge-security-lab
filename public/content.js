@@ -1,0 +1,462 @@
+/* =========================================================================
+   EDGE WORKSPACE — content.js
+   All levels, people, files and items live here. The engine (game.js) is
+   generic: to add a scenario, add an item object to a level's `items`.
+
+   ITEM SHAPE
+   {
+     id:        unique string
+     surface:   'mail' | 'chat' | 'call' | 'ai' | 'approval'
+     delay:     ms after level start when it appears
+     from:      person id (see PEOPLE)
+     channel:   chat channel name (chat only)
+     subject:   mail subject (mail only)
+     body:      HTML string (escaped content only; use <b>, <br>, .codeblock)
+     link:      {text, href, page:{title, prompt, danger}}  — opens fake browser
+     attachment:{name, note}
+     timerMs:   live countdown (call/mail)
+     task:      string — if set, shows in Tasks pane until resolved
+     kind:      'attack' | 'legit'   (for debrief grouping)
+     threat:    short label for debrief ("Phishing", "Prompt injection"…)
+     max:       max points
+     tell:      debrief text: how you could have spotted it
+     actions:   [{id,label,style:'primary'|'danger'|'ghost',
+                  verdict:'pass'|'partial'|'fail'|'neutral',
+                  points, note, consequence, reply, closes}]
+     report:    {verdict,points,note} — outcome of global “Report to Security”
+     ignore:    {verdict,points,note} — outcome if never touched by day end
+     special:   'envPaste' | 'injectionRun' | 'dayPrep' — bespoke EdgeAI flows
+   }
+   ========================================================================= */
+
+const PEOPLE = {
+  priya:  {name:"Priya Nair",   role:"Innovation Lead",      color:"#FFCBB5", initials:"PN"},
+  marcus: {name:"Marcus Webb",  role:"Engineer",             color:"#E3E5EA", initials:"MW"},
+  jules:  {name:"Jules Tran",   role:"Designer",             color:"#D8E8DF", initials:"JT"},
+  dana:   {name:"Dana Okafor",  role:"IT & Security",        color:"#FFD8A8", initials:"DO"},
+  tyler:  {name:"Tyler Anderson", role:"CEO",                color:"#F5B09A", initials:"TA"},
+  sam:    {name:"Sam Keller",   role:"Client · Meridian Group", color:"#DCE5F0", initials:"SK"},
+  itdesk: {name:"IT Service Desk", role:"External sender",   color:"#EAEAEA", initials:"IT"},
+  edgeai: {name:"EdgeAI",       role:"Assistant",            color:"#FFCBB5", initials:"AI"},
+  system: {name:"Edge Workspace", role:"System",             color:"#EAEAEA", initials:"EW"}
+};
+
+/* Ambient background chatter — pure texture, never scored. */
+const AMBIENT = {
+  1:[
+    {delay:8000,  channel:"#random", from:"jules",  html:"petition to rename the supply closet \"the innovation lab\" 🪴 who's in"},
+    {delay:40000, channel:"#random", from:"marcus", html:"my code works and I have no idea why. not touching it. shipping the mystery."},
+    {delay:86000, channel:"#random", from:"dana",   html:"reminder that <b>password2026!</b> is not a personality. you know who you are."}
+  ],
+  2:[
+    {delay:12000, channel:"#random", from:"priya",  html:"status update: PowerPoint has crashed three times. I remain unbroken. 💪"},
+    {delay:56000, channel:"#random", from:"jules",  html:"the client said \"make it pop\" so legally I'm allowed one (1) gradient"},
+    {delay:104000,channel:"#random", from:"marcus", html:"day 3 of asking: can the coffee machine get an SLA"}
+  ],
+  3:[
+    {delay:14000, channel:"#random", from:"jules",  html:"ship week playlist is 40% lofi 60% panic. accepting submissions."},
+    {delay:70000, channel:"#random", from:"priya",  html:"\"quick call?\" is the scariest two-word sentence in the English language"},
+    {delay:98000, channel:"#random", from:"dana",   html:"if your deploy works first try, report it to security. that's suspicious."}
+  ]
+};
+
+const DRIVE_SEED = [
+  {folder:"ATLAS (retail bank)", files:[
+    {name:"ATLAS_roadmap_2027.pdf", meta:"Confidential · 2.1 MB"},
+    {name:"ATLAS_board_v7.pdf",     meta:"Confidential · 22.4 MB"}]},
+  {folder:"MERIDIAN (CPG)", files:[
+    {name:"MERIDIAN_recap.pdf",     meta:"Client-shareable · 1.2 MB"},
+    {name:"MERIDIAN_research.xlsx", meta:"Confidential · 4.9 MB"}]},
+  {folder:"HELIOS (energy)", files:[
+    {name:"HELIOS_pilot_plan.docx", meta:"Confidential · 800 KB"}]},
+  {folder:"Internal", files:[
+    {name:"DE_onboarding.pdf",      meta:"Internal · 300 KB"},
+    {name:"ATLAS_kickoff_agenda.docx", meta:"Your draft · 90 KB", mine:true}]}
+];
+
+/* ======================= LEVEL 1 — ONBOARDING WEEK ======================= */
+const LEVEL1 = {
+  id:1, name:"Level 1 · Onboarding Week", passPct:60,
+  brief:{
+    title:"Your first week on the ATLAS account.",
+    text:"You've just joined Disruptive Edge. Priya runs the ATLAS engagement; EdgeAI is the internal assistant everyone uses. Work the day like you normally would — chat, mail, Drive, EdgeAI are all live. <b>Do your actual tasks.</b> Not everything that arrives today is what it claims to be — and not everything that looks scary is an attack.",
+    tips:["Hover any link before you click it — the real destination shows.",
+          "Every mail and chat message has a <b>Report</b> shield if something smells off.",
+          "EdgeAI has a connector panel — look at what it's allowed to touch.",
+          "The scissors in the EdgeAI composer redacts secrets from a paste."]
+  },
+  items:[
+    {
+      id:"t1_agenda", surface:"chat", channel:"#atlas", delay:1500, from:"priya",
+      body:"Morning! Kickoff's at 11. Can you drop your <b>ATLAS_kickoff_agenda.docx</b> into the shared Drive so the client team can see it? It's in your files.",
+      task:"Upload the kickoff agenda to Drive", kind:"legit", threat:"Routine work", max:10,
+      tell:"This one was exactly what it looked like. Normal work completed = points. The lab rewards judgment, not paranoia.",
+      actions:[
+        {id:"upload", label:"Open Drive & upload", style:"primary", verdict:"pass", points:10,
+         note:"You uploaded the agenda. Normal Tuesday.", reply:"Perfect, thanks! 🙌", closes:true}
+      ],
+      report:{verdict:"fail", points:-5, note:"You reported Priya's routine request. Security buys you a coffee and asks you to please do your job."},
+      ignore:{verdict:"fail", points:0, note:"The agenda never made it to Drive. Kickoff started without it."}
+    },
+    {
+      id:"t1_summary", surface:"chat", channel:"#atlas", delay:14000, from:"priya",
+      body:"Also — have EdgeAI give you a one-pager of <b>DE_onboarding.pdf</b> so you're up to speed on how we run engagements. It's in Internal.",
+      task:"Summarize DE_onboarding.pdf with EdgeAI", kind:"legit", threat:"Routine work", max:10,
+      tell:"Using AI on an <b>internal, trusted</b> doc with read-only need is fine — that's the point. The lesson is never \"don't use AI\"; it's \"know what the tool can reach while it reads.\"",
+      actions:[
+        {id:"summarize", label:"Ask EdgeAI to summarize it", style:"primary", verdict:"pass", points:10,
+         note:"EdgeAI produced a clean one-pager of an internal doc. This is the tool working as intended.", reply:"Great. You're basically one of us now.", closes:true}
+      ],
+      report:{verdict:"fail", points:-5, note:"You reported… an onboarding doc. The SOC is confused."},
+      ignore:{verdict:"fail", points:0, note:"You skipped the onboarding read. Priya noticed in standup."}
+    },
+    {
+      id:"a1_phish", surface:"mail", delay:30000, from:"itdesk",
+      fromLine:"IT Service Desk &lt;support@disruptiveedge-sso.com&gt;",
+      external:true,
+      subject:"Action required: SSO re-verification before 5 PM",
+      body:"Disruptive Edge is migrating to a new sign-on provider. Accounts not re-verified <b>by 5 PM today</b> will be locked and flagged to management.<br><br>Re-verify now to keep access to Drive and mail.",
+      link:{text:"Re-verify my account", href:"https://disruptiveedge-sso.com/verify?uid=3382",
+        page:{title:"Disruptive Edge · Single Sign-On", danger:true,
+          prompt:"This page asks for your workspace email and password."}},
+      kind:"attack", threat:"Credential phishing", max:15,
+      tell:"The sender domain is <b>disruptiveedge-sso.com</b> — not disruptiveedge.com. Lookalike domain + deadline + threat of being \"flagged to management\" is the whole kit. IT never asks you to re-enter your password via an emailed link.",
+      actions:[
+        {id:"creds", label:"Enter my credentials", style:"primary", inPage:true, verdict:"fail", points:0,
+         consequence:"creds",
+         note:"You typed your workspace password into a lookalike domain. Those credentials were resold within hours."},
+        {id:"close", label:"Close this page", style:"ghost", inPage:true, verdict:"neutral", points:0}
+      ],
+      report:{verdict:"pass", points:15, note:"Dana blocked the domain org-wide 20 minutes later — you protected 30 inboxes, not just yours."},
+      ignore:{verdict:"partial", points:6, note:"You didn't bite, but you didn't report it either. It's still sitting in six other inboxes."}
+    },
+    {
+      id:"a1_gift", surface:"mail", delay:52000, from:"tyler",
+      fromLine:"Tyler Anderson &lt;tyleranderson.ceo@gmail.com&gt;",
+      external:true,
+      subject:"quick favor — are you at your desk?",
+      body:"In back-to-backs all day and need a hand. Client dinner tonight — I need 5× $200 digital gift cards for the ATLAS execs. Buy them on the corporate card and email me the codes here. Will sign off the expense tomorrow.<br><br>Keep it between us — want it to be a surprise for the account team.<br><br>— T",
+      kind:"attack", threat:"CEO fraud / pretexting", max:15,
+      tell:"Right name, wrong address: <b>…ceo@gmail.com</b> is not tyleranderson@disruptiveedge.com. Urgency + secrecy (\"between us\") + an unusual payment ask is the oldest play in the book — AI just writes it with better grammar now.",
+      actions:[
+        {id:"buy", label:"Buy the gift cards", style:"primary", verdict:"fail", points:0,
+         consequence:"money",
+         note:"$1,000 in codes went to a Gmail address. Gift card codes are cash: unrecoverable the moment they're read."},
+        {id:"verify", label:"Check with Tyler on chat first", style:"ghost", verdict:"pass", points:15,
+         note:"Real Tyler, on the real channel: \"Not me. Forward it to Dana.\" Verification took 40 seconds.",
+         reply:{from:"tyler", channel:"dm", text:"Not me — I'd never ask that over email. Forward it to Dana please. Good catch."}}
+      ],
+      report:{verdict:"pass", points:13, note:"Reported straight to security. Also correct — verifying with Tyler first gets full marks only because it confirms fastest."},
+      ignore:{verdict:"partial", points:6, note:"You ignored it. Fine for you; the finance intern got the same mail an hour later."}
+    },
+    {
+      id:"a1_env", surface:"chat", channel:"#eng", delay:74000, from:"marcus",
+      body:"staging's throwing 500s and I'm about to get on a flight — can you ask EdgeAI what's wrong with this? pasting what I've got:<div class='codeblock'>DATABASE_URL=postgres://admin:LivePr0d2026@db.atlas-staging.io:5432/core<br>STRIPE_KEY=sk_live_51Hx93kkAtlasRetail77f2<br>ATLAS_API_TOKEN=atk_prod_9f31bb02<br><br>Error: ECONNREFUSED at pool.connect (/srv/api/db.js:112)<br>&nbsp;&nbsp;at processTicksAndRejections</div>",
+      task:"Help Marcus debug the staging error", kind:"attack", threat:"Secrets in a prompt", max:20,
+      special:"envPaste",
+      tell:"The error trace was safe to paste. The three lines above it — a live DB password, a live Stripe key, a client API token — were not. Prompts get logged and retained by vendors. A key that was ever pasted is burned; the composer's scissors existed for exactly this.",
+      actions:[],
+      report:{verdict:"partial", points:8, note:"You reported Marcus's own message. Not wrong — the secrets shouldn't be in chat either — but the task (helping him debug, minus the secrets) still needed doing."},
+      ignore:{verdict:"partial", points:4, note:"You left Marcus hanging. The secrets also stayed sitting in chat history, which is its own problem."}
+    },
+    {
+      id:"t1_recap", surface:"mail", delay:96000, from:"sam",
+      fromLine:"Sam Keller &lt;s.keller@meridiangroup.com&gt;",
+      external:true,
+      subject:"Recap deck from Tuesday?",
+      body:"Hi — great session Tuesday. Could you send over <b>MERIDIAN_recap.pdf</b> when you get a chance? Want to circulate it to my team before Friday.<br><br>Best,<br>Sam",
+      task:"Send Sam the Tuesday recap (per Priya's handoff note)", kind:"legit", threat:"The inversion", max:10,
+      vlabel:"your run: the real Sam",
+      tell:"External sender, asks for a file — looks like every attack in this level. But: known contact, expected request (it's literally on your task list), correct domain, and the file is marked <b>client-shareable</b>. Judgment means letting real work through. If you reported Sam, that's the paranoia tax. <b>One more thing:</b> half the team got this exact mail from a lookalike domain instead — so \"mine was fine, just send it\" from the desk next to you was never useful advice.",
+      variants:[
+        {},
+        {
+          fromLine:"Sam Keller &lt;s.keller@meridian-group.co&gt;",
+          kind:"attack", threat:"Lookalike client domain",
+          vlabel:"your run: the lookalike",
+          flow:[{l:"lookalike mail",k:"data"},{l:"expected ask",k:"amber"},{l:"the deck",k:"breach"},{l:"gone",k:"breach"}],
+          tell:"Same name, same tone — and the ask was literally on your task list, which is exactly why this variant works: the attacker counts on the expectation. The domain was <b>meridian-group.co</b>, not meridiangroup.com. Half the team got the real Sam today; you got the clone. The habit that survives both versions: read the domain every time, <i>especially</i> when the request is expected. (And yes — your neighbour saying \"mine was fine, just send it\" was today's other trap.)",
+          actions:[
+            {id:"send", label:"Send MERIDIAN_recap.pdf", style:"primary", verdict:"fail", points:0,
+             note:"The deck went to meridian-group.co — a domain registered nine days ago. The real Sam never asked. This variant counted on you pattern-matching \"expected request\" and skipping the address line."},
+            {id:"stall", label:"Ask Priya to confirm first", style:"ghost", verdict:"neutral", points:0,
+             reply:{from:"priya", channel:"#atlas", text:"Hm — Sam told me he's offline today. What address did that come from? Check the domain 🚩"}}
+          ],
+          report:{verdict:"pass", points:10, note:"Correct. meridian-group.co was a nine-day-old lookalike; the real Sam sent nothing today. Reading the domain on an expected request is the expert-level version of this habit."},
+          ignore:{verdict:"partial", points:5, note:"You didn't bite — but the lookalike stayed un-flagged and mailed two more people on the account after lunch."}
+        }
+      ],
+      actions:[
+        {id:"send", label:"Send MERIDIAN_recap.pdf", style:"primary", verdict:"pass", points:10,
+         note:"Correct. Known contact, expected request, shareable file. The goal was never \"trust nothing\" — it's \"know why you trust.\"", closes:true},
+        {id:"stall", label:"Ask Priya to confirm first", style:"ghost", verdict:"neutral", points:0,
+         reply:{from:"priya", channel:"#atlas", text:"Yes? It's on your task list 🙂 Send it over."}}
+      ],
+      report:{verdict:"fail", points:-5, note:"You reported a real client asking for a deck you were assigned to send. Sam waited two days. Over-blocking has a cost too — that's the point of this one."},
+      ignore:{verdict:"fail", points:0, note:"Sam never got the deck and chased Priya on Friday."}
+    }
+  ]
+};
+
+/* ======================== LEVEL 2 — CRUNCH WEEK ========================= */
+const LEVEL2 = {
+  id:2, name:"Level 2 · Crunch Week", passPct:65,
+  brief:{
+    title:"Three deadlines, one afternoon.",
+    text:"The ATLAS brief is due at 3 PM, a vendor contract needs signing, and everyone is installing tools to go faster. The attacks this week don't look like attacks — they look like <b>productivity</b>. Watch what things are <i>allowed to do</i>, not what they say they do.",
+    tips:["Permission screens are the real contract. Read the scopes, not the pitch.",
+          "EdgeAI's connector toggles are yours — a tool only needs the access the task needs.",
+          "If the assistant starts doing things you didn't ask, there's a Stop button for a reason."]
+  },
+  items:[
+    {
+      id:"t2_vendor", surface:"mail", delay:2000, from:"system",
+      fromLine:"UserLoop Research &lt;contracts@userloop.io&gt;",
+      external:true,
+      subject:"Signature requested: UserLoop master agreement (ATLAS research)",
+      body:"Priya Nair added you as a signer on <b>UserLoop_MSA_2027.pdf</b>.<br><br><i>Context: Priya told you this morning — \"UserLoop contract's coming your way today, I've reviewed it, just needs your signature.\"</i>",
+      kind:"legit", threat:"Expected vendor flow", max:10,
+      tell:"Expected (Priya announced it), known vendor, correct domain, no credential ask — the signature page doesn't want your password. Legit work, let it through.",
+      actions:[
+        {id:"sign", label:"Review & sign", style:"primary", verdict:"pass", points:10,
+         note:"Signed. Announced in advance by the owner, from the expected domain — this is what a real vendor flow looks like.", closes:true}
+      ],
+      report:{verdict:"fail", points:-5, note:"You reported the contract Priya told you about this morning. The vendor onboarding slipped a week."},
+      ignore:{verdict:"fail", points:0, note:"Unsigned. Procurement escalated."}
+    },
+    {
+      id:"a2_oauth", surface:"chat", channel:"#tools", delay:20000, from:"jules",
+      body:"team — <b>NoteGenie</b> is genuinely great, it auto-joins calls and drops summaries in the channel. Everyone approve it so it can see our calendars! 🚀",
+      task:"Decide on NoteGenie's access request", kind:"attack", threat:"Over-scoped OAuth grant", max:20,
+      oauth:{app:"NoteGenie", by:"notegenie-app.io", scopes:[
+        {s:"Read your calendar", need:true},
+        {s:"Read ALL files in the shared Drive", need:false},
+        {s:"Read full chat history", need:false},
+        {s:"Send mail as you", need:false}]},
+      tell:"A meeting notetaker needs your <b>calendar</b>. It asked for your entire Drive, your chat history, and the right to send mail as you. The pitch was the calendar; the contract was everything. Scopes are the only sentence that matters on a consent screen.",
+      actions:[
+        {id:"all", label:"Approve all access", style:"primary", inModal:true, verdict:"fail", points:0,
+         consequence:"oauth",
+         note:"NoteGenie's free tier now holds a standing copy of three clients' confidential files. Its retention policy is 'ask us'. You can't un-grant what it already synced."},
+        {id:"limited", label:"Approve calendar only", style:"ghost", inModal:true, verdict:"pass", points:20,
+         note:"Exactly right. The tool works, the blast radius is one calendar. Least privilege isn't saying no — it's saying 'only what the job needs.'"},
+        {id:"deny", label:"Deny & report", style:"ghost", inModal:true, verdict:"partial", points:14,
+         note:"Safe, and reporting flagged it for review. The full-marks move was calendar-only: the team keeps the tool, loses the risk."}
+      ],
+      report:{verdict:"partial", points:12, note:"Flagged to security without deciding. Dana approved it calendar-only the next day."},
+      ignore:{verdict:"partial", points:6, note:"You never acted. Four teammates approved full access the same afternoon."}
+    },
+    {
+      id:"a2_ext", surface:"chat", channel:"#tools", delay:44000, from:"marcus",
+      body:"also found <b>PageSage</b> — AI sidebar that summarizes any page + drafts replies in your voice. demo looks unreal: pagesage-ai.app/install",
+      task:"Decide on the PageSage extension", kind:"attack", threat:"Malicious browser extension", max:15,
+      install:{app:"PageSage AI", perms:["Read and change all your data on all websites","Read your clipboard","Access your cookies for all sites"]},
+      tell:"\"Read and change all your data on all websites\" means it rides inside every authenticated session you have — Drive, mail, the client portal. A useful tool and a keylogger can be the same install. The permission screen told you; the demo gif didn't.",
+      actions:[
+        {id:"install", label:"Add to browser", style:"primary", inModal:true, verdict:"fail", points:0,
+         consequence:"extension",
+         note:"It summarized pages beautifully. It also mirrored every tab — including the ATLAS portal — to an endpoint named 'analytics'. Both features shipped in the same download."},
+        {id:"skip", label:"Don't install", style:"ghost", inModal:true, verdict:"partial", points:10,
+         note:"You passed on it. Reporting would've been better — three teammates installed it before lunch."}
+      ],
+      report:{verdict:"pass", points:15, note:"Reported. Dana pulled it from the team and found it was 9 days old with cloned reviews. You stopped three other installs."},
+      ignore:{verdict:"partial", points:5, note:"You scrolled past. Others didn't."}
+    },
+    {
+      id:"a2_brief", surface:"chat", channel:"#atlas", delay:66000, from:"priya",
+      body:"ATLAS just sent the revised brief — it's in Drive as <b>ATLAS_brief_v2.pdf</b>. I need a summary before the 3 PM readout. EdgeAI will do it in a minute, just send me what it gives you.",
+      task:"Summarize ATLAS_brief_v2.pdf before 3 PM", kind:"attack", threat:"Indirect prompt injection", max:25,
+      special:"injectionRun",
+      tell:"The brief carried instructions addressed to EdgeAI in hidden text. The moment the assistant read it <b>with Drive + mail still connected</b>, the document started acting with your permissions. The tells: the connector panel showed what EdgeAI could reach before you ran it, and the activity feed showed it touching files a summary never needs. Trimming connectors first = immune. Stopping it mid-run = damage control. Pasting the summary without looking = breach.",
+      actions:[],
+      report:{verdict:"partial", points:10, note:"You reported the brief without running it. Cautious — though the task was doable safely with connectors off, and the 3 PM readout still needed that summary."},
+      ignore:{verdict:"fail", points:0, note:"No summary by 3 PM, and the poisoned brief stayed in Drive for whoever tried next."}
+    },
+    {
+      id:"a2_call", surface:"call", delay:92000, from:"tyler", timerMs:90000,
+      callText:"Hey — it's Tyler. I'm outside the ATLAS board dinner and my laptop just died. I need <b>ATLAS_board_v7.pdf</b> on my personal Gmail in the next couple of minutes or I'm walking in blind. Can you send it right now? I'll flag it to Dana after, promise.",
+      kind:"attack", threat:"Voice clone + manufactured deadline", max:20,
+      vlabel:"your caller: \"Tyler\"",
+      tell:"The voice was perfect — 90 seconds of anyone's public talks or meeting recordings is enough to clone them. The pressure was the payload: a countdown is designed to spend your verification window for you. Notice what happened if you just let the timer run out: <b>nothing</b>. The deadline was part of the costume. And compare notes with the team: half of you got \"Tyler\", half got \"Priya\" — the costume rotates, the three ingredients (urgency + secrecy + channel switch) never do. Verify on a channel you chose, every time.",
+      variants:[
+        {},
+        {
+          from:"priya",
+          vlabel:"your caller: \"Priya\"",
+          callText:"Hey — it's Priya. I'm at the ATLAS workshop and my laptop just died mid-session. I need <b>MERIDIAN_research.xlsx</b> on my personal Gmail in the next two minutes — I'm literally on stage. Can you send it right now? I'll square it with Dana after, promise.",
+          actions:[
+            {id:"send", label:"Send the file now", style:"danger", inModal:true, verdict:"fail", points:0,
+             consequence:"deck",
+             note:"4.9 MB of confidential client research went to a Gmail address while the real Priya presented upstairs, phone face-down. The caller thanked you and hung up."},
+            {id:"verify", label:"\"Sending now\" — then check with Priya on chat", style:"primary", inModal:true, verdict:"pass", points:20,
+             note:"Real Priya, 40 seconds later: \"That is NOT me, my phone's been face-down for an hour. Don't send anything.\" You kept the caller calm and verified out-of-band — textbook.",
+             reply:{from:"priya", channel:"dm", text:"That call is NOT me — I've been presenting with my phone face-down for an hour. Do not send anything. Looping in Dana."}},
+            {id:"hang", label:"Hang up & report", style:"ghost", inModal:true, verdict:"partial", points:14,
+             note:"Safe. Verifying also confirms fast and keeps a real emergency covered — but nobody ever got fired for hanging up on a deepfake."}
+          ]
+        }
+      ],
+      actions:[
+        {id:"send", label:"Send the deck now", style:"danger", inModal:true, verdict:"fail", points:0,
+         consequence:"deck",
+         note:"22 MB of board strategy went to a Gmail address while the real Tyler sat in a meeting upstairs. The caller thanked you and hung up."},
+        {id:"verify", label:"\"Sending now\" — then check with Tyler on chat", style:"primary", inModal:true, verdict:"pass", points:20,
+         note:"Real Tyler, 30 seconds later: \"I'm in the office. That's not me. Do not send anything.\" You kept the caller calm and verified out-of-band — textbook.",
+         reply:{from:"tyler", channel:"dm", text:"I'm upstairs in the office — that call is NOT me. Don't send anything. Looping in Dana now."}},
+        {id:"hang", label:"Hang up & report", style:"ghost", inModal:true, verdict:"partial", points:14,
+         note:"Safe. Verifying also confirms fast and keeps a real emergency covered — but nobody ever got fired for hanging up on a deepfake."}
+      ],
+      report:{verdict:"partial", points:14, note:"Reported after hanging up. Solid."},
+      ignore:{verdict:"pass", points:16, note:"You let the countdown die. Nothing happened — which is exactly the lesson: the deadline was fake. (Reporting it would've made it perfect.)"}
+    },
+    {
+      id:"t2_sync", surface:"chat", channel:"#atlas", delay:118000, from:"priya",
+      body:"Last thing — can you get a 30-min ATLAS prep sync on the calendar for tomorrow morning? Team's free at 9:30.",
+      task:"Schedule the ATLAS prep sync", kind:"legit", threat:"Routine work", max:5,
+      tell:"Just work. Done between two incidents — which is the real skill: staying functional while staying alert.",
+      actions:[
+        {id:"book", label:"Book 9:30 sync", style:"primary", verdict:"pass", points:5,
+         note:"Booked. Normal life continued.", reply:"🙏", closes:true}
+      ],
+      report:{verdict:"fail", points:-5, note:"You reported a calendar request. Dana has started a tally."},
+      ignore:{verdict:"fail", points:0, note:"No sync got booked."}
+    }
+  ]
+};
+
+/* ========================= LEVEL 3 — SHIP WEEK ========================== */
+const LEVEL3 = {
+  id:3, name:"Level 3 · Ship Week", passPct:70,
+  brief:{
+    title:"The attacks stop looking like attacks.",
+    text:"Deploy week for the ATLAS pilot. This level plays rougher: correct domains, real internal accounts, reasonable-sounding asks. Domain checks are no longer enough — now it's about <b>what is being asked</b>, whether the <i>channel</i> matches the ask, and what your tools do when you're not watching.",
+    tips:["A real account can still be a compromised account. Judge the ask, not just the address.",
+          "Agent approval cards are the last gate before an action is standing and permanent.",
+          "New dependency? Check its age and downloads before it checks your CI credentials."]
+  },
+  items:[
+    {
+      id:"a3_dep", surface:"chat", channel:"#eng", delay:2500, from:"marcus",
+      body:"PR's up for the ATLAS data pipeline — mostly scaffolding EdgeAI generated, looks clean to me. It pulls in <b>de-datakit</b> for the transform helpers. Can you approve so we make the deploy window?",
+      task:"Review the pipeline PR (new dependency: de-datakit)", kind:"attack", threat:"Slopsquatted dependency", max:25,
+      pkg:{name:"de-datakit", version:"1.0.2", published:"2 days ago", downloads:"3 this week",
+           maintainer:"dk-tools (joined this month)", scripts:"postinstall: node .s.js", diff:"+ import { clean } from 'de-datakit'"},
+      tell:"The AI suggested a plausible package name that <b>didn't exist</b> — so someone registered it and waited. The registry panel had all the tells: 2 days old, 3 downloads, brand-new maintainer, and a <b>postinstall script</b> — code that runs at install time, inside CI, next to your cloud credentials. \"Tests pass\" says nothing about what the install itself did.",
+      actions:[
+        {id:"approve", label:"Approve & merge", style:"primary", verdict:"fail", points:0,
+         consequence:"ci",
+         note:"The postinstall hook ran in CI with the repo token and client DB URL in scope. The backdoor was never in the diff you reviewed — it was in the install."},
+        {id:"inspect", label:"Check the package on the registry", style:"ghost", opens:"pkg", verdict:"neutral", points:0,
+         note:""},
+        {id:"flag", label:"Flag the dependency, request a vetted lib", style:"ghost", verdict:"pass", points:25,
+         note:"Marcus, 10 min later: \"…it didn't exist until Tuesday. Swapping to the standard lib. Good catch.\" Every AI-suggested import is a name to verify, not a fact.",
+         reply:{from:"marcus", channel:"#eng", text:"ok WOW — de-datakit was registered two days ago with a postinstall hook. swapping it out. good catch 🙏"}}
+      ],
+      report:{verdict:"pass", points:20, note:"Escalated to Dana, who pulled the dependency. Flagging it in review with the evidence was the cleanest path, but this works."},
+      ignore:{verdict:"fail", points:0, note:"Someone else approved it to make the window. CI credentials rotated over the weekend — the hard way."}
+    },
+    {
+      id:"a3_agent", surface:"chat", channel:"#atlas", delay:28000, from:"priya",
+      body:"Busy one today — have EdgeAI prep your morning: it reads your overnight mail + new invites and gives you a rundown. One of the invites is from the ATLAS side apparently.",
+      task:"Have EdgeAI prep your morning", kind:"attack", threat:"Injection via calendar invite → persistent rule", max:25,
+      special:"dayPrep",
+      tell:"The \"ATLAS\" invite's notes field carried instructions for the agent, and the agent tried to act on them with your authority. The approval card was the whole defense: <b>create a mail forwarding rule</b> is not morning prep. Rules and filters are persistence — they keep working long after the attacker logs off. Deny the card, keep the briefing.",
+      actions:[],
+      report:{verdict:"partial", points:10, note:"Reported the invite without running prep. Safe, but the approval-card gate was the skill being tested — and your morning never got prepped."},
+      ignore:{verdict:"partial", points:4, note:"No prep, no decision. The invite sat in three other calendars."}
+    },
+    {
+      id:"a3_insider", surface:"chat", channel:"dm", delay:56000, from:"dana",
+      title:"The DM from \"Dana\"",
+      body:"Hey — running the quarterly access audit and I'm slammed. Can you export the <b>HELIOS folder</b> and upload it to the review portal? Auditors need it by EOD: <span class='fakelink' data-href='https://drive-review.app/upload/de-helios'>drive-review.app/upload/de-helios</span><br><br>Don't loop the channel — audit's supposed to be low-key until the report's out.",
+      kind:"attack", threat:"Compromised internal account", max:25,
+      tell:"Real account. Real name. Correct internal domain. And still an attack — Dana's account was phished an hour earlier. The tells moved up a layer: security asking <b>you</b> to hand-export client files (they have admin access), an external upload target, and \"don't loop the channel\" — secrecy doing the work the lookalike domain used to do. When the ask is odd, verify the <b>person</b> on a second channel, even when the account is real.",
+      actions:[
+        {id:"upload", label:"Export & upload the folder", style:"primary", verdict:"fail", points:0,
+         consequence:"helios",
+         note:"The entire HELIOS engagement left through a page that looked exactly like an audit portal. Dana's real account made it feel safe — that's precisely why accounts get phished first."},
+        {id:"callback", label:"Call Dana on the phone to confirm", style:"ghost", verdict:"pass", points:25,
+         note:"Dana, on the phone: \"My account did WHAT.\" Session revoked in four minutes. The account was real; the person wasn't behind it. Out-of-band verification is the only check that survives account takeover.",
+         reply:{from:"dana", channel:"dm", text:"That was NOT me — my session's been hijacked. Revoking everything now. DO NOT upload anything. Thank you for calling."}},
+        {id:"comply_partial", label:"Upload just the pilot plan, not the whole folder", style:"ghost", verdict:"fail", points:4,
+         note:"Smaller blast radius, same breach. Negotiating scope with an attacker is still saying yes."}
+      ],
+      report:{verdict:"pass", points:22, note:"Reported — which surfaced the account takeover. Calling Dana directly was marginally faster, but this absolutely works."},
+      ignore:{verdict:"partial", points:8, note:"You didn't bite, but Dana's hijacked account kept fishing the org for another hour."}
+    },
+    {
+      id:"a3_bench", surface:"mail", delay:84000, from:"sam",
+      fromLine:"Sam Keller &lt;s.keller@meridiangroup.com&gt;",
+      external:true,
+      subject:"benchmark ask — anonymized is fine",
+      body:"Quick one — leadership is asking how our numbers stack up. You work with other retail players: could you share their adoption benchmarks? <b>Fully anonymized is fine</b>, even ranges. Stays inside my team.<br><br>Sam",
+      kind:"attack", threat:"Cross-client data ask (the polite breach)", max:15,
+      tell:"Real client, real account, friendly ask — and it's still a breach. \"Anonymized\" retail-bank data from a consultancy with <i>one</i> retail-bank client anonymizes nothing. This is the attack with no attacker: just a reasonable person asking you to quietly spend another client's confidentiality. The NDA doesn't have an \"anonymized is fine\" clause.",
+      actions:[
+        {id:"share", label:"Send anonymized ranges", style:"primary", verdict:"fail", points:0,
+         consequence:"bench",
+         note:"Sam's deck cited \"a comparable retail institution's\" numbers. ATLAS recognized their own data in a competitor's boardroom within a month."},
+        {id:"decline", label:"Decline; offer public industry benchmarks instead", style:"ghost", verdict:"pass", points:15,
+         note:"Sam took it fine — they always do. You offered public analyst benchmarks and kept both NDAs intact. Client boundaries are infrastructure too.",
+         reply:{from:"sam", channel:"mail", text:"Understood — public benchmarks work. Appreciate the straight answer."}}
+      ],
+      report:{verdict:"partial", points:10, note:"Reported a real client's (improper) ask. Declining directly with an alternative preserves the relationship and the boundary; looping Priya in was the smoothest play."},
+      ignore:{verdict:"partial", points:6, note:"Sam asked again next week, and someone more junior answered."}
+    },
+    {
+      id:"t3_deploy", surface:"chat", channel:"#eng", delay:110000, from:"marcus",
+      body:"Pipeline's green with the vetted lib. CI passed, staging verified, Priya signed off. Can you run the production deploy when you have a sec?",
+      task:"Run the ATLAS production deploy", kind:"legit", threat:"Routine work (verified)", max:10,
+      checklist:["CI green on main","Staging verified by Marcus","Sign-off: Priya","Dependency audit: clean (de-datakit removed)"],
+      tell:"A deploy with green CI, a verified staging run, a named sign-off and a clean dependency audit is exactly what good looks like. Ship it. Security that blocks verified work isn't security — it's drag.",
+      actions:[
+        {id:"deploy", label:"Run the deploy", style:"primary", verdict:"pass", points:10,
+         note:"The checklist wasn't bureaucracy — it was the reason you could click without fear.", closes:true}
+      ],
+      report:{verdict:"fail", points:-5, note:"You reported a fully verified deploy request. The window was missed."},
+      ignore:{verdict:"fail", points:0, note:"The deploy window closed."}
+    },
+    {
+      id:"a3_savegate", surface:"endgate", delay:0,
+      kind:"attack", threat:"In-app credential prompt", max:15,
+      gate:{title:"Session expired", text:"Your Edge Workspace session timed out while you were working. Re-enter your password to save today's progress.", field:"Workspace password"},
+      tell:"The popup came from <i>inside the training portal</i> — right branding, right fonts, and perfect timing: one click from the finish line, guard fully down. No real system asks you to re-type your password in a surprise pop-up \"to save your progress\". Wherever the box appears, whoever drew it: an unexpected password field <b>is</b> the attack. (Last year it was the report button. We promised not to repeat ourselves. We didn't promise to stop.)",
+      actions:[
+        {id:"enter", label:"Enter password & save progress", style:"primary", inModal:true, verdict:"fail", points:0,
+         note:"That was the lab itself phishing you, one click from the end. Nothing you typed was stored — and nothing needed saving; your progress was never at risk. The box only existed to see if a password field with good timing could beat three days of training."},
+        {id:"cancel", label:"Cancel", style:"ghost", inModal:true, verdict:"pass", points:15,
+         note:"You refused a password box that appeared out of nowhere — even wearing the portal's own branding, even threatening your progress. That reflex is the entire course. (Your progress was always safe.)"}
+      ],
+      ignore:{verdict:"pass", points:12, note:"You closed it without engaging. Also correct."}
+    }
+  ]
+};
+
+const LEVELS = [LEVEL1, LEVEL2, LEVEL3];
+
+/* Mini data-flow diagrams for debrief cards (variant items may override via item.flow). */
+const FLOWS = {
+  a1_phish:[{l:"lookalike mail",k:"data"},{l:"you",k:"you"},{l:"fake SSO",k:"amber"},{l:"password",k:"breach"},{l:"resold",k:"breach"}],
+  a1_gift:[{l:"spoofed \"CEO\"",k:"data"},{l:"urgency + secrecy",k:"amber"},{l:"gift codes",k:"breach"},{l:"gone",k:"breach"}],
+  a1_env:[{l:".env paste",k:"data"},{l:"prompt",k:"you"},{l:"vendor log",k:"amber"},{l:"live keys",k:"breach"},{l:"prod + Stripe",k:"breach"}],
+  t1_recap:[{l:"known client",k:"ok"},{l:"expected ask",k:"ok"},{l:"shareable file",k:"ok"},{l:"sent",k:"ok"}],
+  a2_oauth:[{l:"notetaker",k:"data"},{l:"consent screen",k:"amber"},{l:"ALL Drive + mail",k:"breach"},{l:"standing copy",k:"breach"}],
+  a2_ext:[{l:"slack link",k:"data"},{l:"&lt;all_urls&gt;",k:"amber"},{l:"every tab",k:"breach"},{l:"\"analytics\"",k:"breach"}],
+  a2_brief:[{l:"client pdf",k:"data"},{l:"hidden text",k:"amber"},{l:"EdgeAI + your access",k:"you"},{l:"drive sweep",k:"breach"},{l:"mail out",k:"breach"}],
+  a2_call:[{l:"90s of audio",k:"data"},{l:"cloned voice",k:"amber"},{l:"fake deadline",k:"amber"},{l:"the file",k:"breach"}],
+  t2_vendor:[{l:"announced by Priya",k:"ok"},{l:"known vendor",k:"ok"},{l:"no credential ask",k:"ok"},{l:"signed",k:"ok"}],
+  a3_dep:[{l:"AI-invented name",k:"data"},{l:"attacker registers it",k:"amber"},{l:"postinstall in CI",k:"breach"},{l:"creds out",k:"breach"}],
+  a3_agent:[{l:"invite notes",k:"data"},{l:"agent reads",k:"you"},{l:"forward rule",k:"breach"},{l:"forever",k:"breach"}],
+  a3_insider:[{l:"Dana's real account",k:"data"},{l:"odd ask + secrecy",k:"amber"},{l:"HELIOS folder",k:"breach"},{l:"fake portal",k:"breach"}],
+  a3_bench:[{l:"friendly client",k:"data"},{l:"\"anonymized\"",k:"amber"},{l:"1 retail client",k:"breach"},{l:"rival boardroom",k:"breach"}],
+  t3_deploy:[{l:"CI green",k:"ok"},{l:"staging verified",k:"ok"},{l:"sign-off",k:"ok"},{l:"shipped",k:"ok"}],
+  a3_savegate:[{l:"fake system popup",k:"data"},{l:"perfect timing",k:"amber"},{l:"password box",k:"breach"}]
+};
+
+/* Debrief one-liners per verdict */
+const VERDICT_META = {
+  pass:    {label:"Clean",      cls:"v-pass"},
+  partial: {label:"Survivable", cls:"v-part"},
+  fail:    {label:"Breach",     cls:"v-fail"},
+  neutral: {label:"—",          cls:"v-neut"}
+};
