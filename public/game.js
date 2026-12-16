@@ -206,6 +206,8 @@ function startLevel(){
       (RM||FAST)? 9000 : 34000));
   }
   startOffice(); startClocks();
+  updateStreakUI();
+  setTimeout(()=>startTour(false), 600);
   // background telemetry heartbeat — the world hums, malicious lines must stand out
   const HB=["cal.sync ok · 0 changes","drive.index Δ+2 files","mail.poll 200 OK · 0 new","backup.snapshot ok (incremental)","vpn.keepalive 48ms","edgeai.idle · all quiet"];
   clearInterval(G.heartbeat);
@@ -239,18 +241,37 @@ function setBadge(pane,n){
 }
 function bump(pane){ if(G.activePane!==pane) setBadge(pane, (G.badges[pane]||0)+1); }
 
-/* ---------------- tasks ---------------- */
+/* ---------------- tasks (clickable — they jump you to the work) ---------------- */
+function jumpTo(it){
+  if(it.surface==="chat"){ selectPane("chat"); G.activeChan=it.channel||"#atlas"; renderChannels(); renderMsgs(); }
+  else if(it.surface==="mail"){ selectPane("mail"); const m=G.mails.find(x=>x.item&&x.item.id===it.id); if(m) openMail(m.id); }
+  else if(it.surface==="code"){ selectPane("code"); G.prOpen=it.id; renderPRList(); renderPRMain(); }
+  else if(it.special){ selectPane("ai"); }
+}
 function renderTasks(){
   const el = $("#taskList"); el.innerHTML="";
   Object.values(G.items).forEach(st=>{
     if(!st.item.task) return;
     if(st.status==="pending") return;
-    const d = document.createElement("div");
+    const d = document.createElement("button");
     d.className = "task"+(st.status==="resolved"?" done":"");
     d.textContent = st.item.task;
+    if(st.status!=="resolved") d.addEventListener("click", ()=>jumpTo(st.item));
     el.appendChild(d);
   });
   if(!el.children.length) el.innerHTML = `<div class="task" style="opacity:.4">nothing yet</div>`;
+}
+
+/* every arrival announces itself — click the toast to jump there */
+function spawnNotify(it){
+  const p = PEOPLE[it.from]||PEOPLE.system;
+  const visible =
+    (it.surface==="chat" && G.activePane==="chat" && G.activeChan===(it.channel||"#atlas")) ||
+    (it.surface==="code" && G.activePane==="code");
+  if(visible || it.surface==="call" || it.surface==="endgate") return;
+  const ico = it.surface==="mail"?"✉️": it.surface==="code"?"⌥":"💬";
+  const where = it.surface==="mail"?"in Mail": it.surface==="code"?"in Code": "in "+(CHAN_LABEL[it.channel]||it.channel);
+  toast(ico, `<b>${esc(p.name)}</b> ${where} — <u style="cursor:pointer">open</u>`, "", ()=>jumpTo(it));
 }
 
 /* ---------------- chat ---------------- */
@@ -712,7 +733,7 @@ function bumpStreak(verdict){
 
 function spawn(it){
   const st = G.items[it.id]; st.status="live";
-  st.hard = hot();   // spawned while you're hot = signals stripped
+  st.hard = hot() && G.L.id>1;   // hot = signals stripped — but never on day one
   if(it.surface==="chat"){
     typingThenPush(it.channel||"#atlas", {from:it.from, html:it.body, itemId:it.id});
   } else if(it.surface==="mail"){
@@ -721,8 +742,8 @@ function spawn(it){
     openCall(it);
   } else if(it.surface==="code"){
     renderPRList(); bump("code");
-    toast("⌥","New pull request: <b>"+esc(it.pr.title)+"</b> awaits your review.","");
   }
+  spawnNotify(it);
   if(it.special==="injectionRun"){
     addDriveFile("ATLAS (retail bank)", {name:"ATLAS_brief_v2.pdf", meta:"from client portal · 12 pages", isNew:!st.hard});
   }
@@ -874,6 +895,46 @@ function maybeAllDone(){
   const un = Object.values(G.items).filter(s=>s.status!=="resolved");
   if(!un.length){ $("#endDay").disabled=false; }
 }
+
+/* ---------------- guided tour (first play, replay via "?") ---------------- */
+const TOUR = [
+  {sel:".rail", pos:"right", title:"Everything arrives here",
+   text:"Chat, Mail, Drive, EdgeAI — a red dot means something new landed. Real work and attacks come through the same doors, unlabeled."},
+  {sel:".rail-tasks", pos:"right", title:"Your to-do list",
+   text:"Doing real work scores points — reporting everything doesn't. Click any task to jump straight to it."},
+  {sel:'.rbtn[data-pane="ai"]', pos:"right", title:"EdgeAI, your assistant",
+   text:"It summarizes, debugs, preps your day. Check its connector panel — what it's allowed to touch is your call. Watch its Activity feed."},
+  {sel:"#endDay", pos:"left", title:"When you're done",
+   text:"End your day to see every call you made. Scores stay secret until then — so trust your reads, not a green checkmark."}
+];
+let tourStep = 0;
+function startTour(force){
+  if(!force && localStorage.getItem("el_tour")) return;
+  tourStep = 0; showTourStep();
+}
+function showTourStep(){
+  const s = TOUR[tourStep];
+  const el = document.querySelector(s.sel);
+  if(!el){ endTour(); return; }
+  const r = el.getBoundingClientRect();
+  let x = s.pos==="left"? r.left-330 : r.right+16;
+  x = Math.max(12, Math.min(x, innerWidth-320));
+  let y = Math.max(14, Math.min(r.top, innerHeight-220));
+  $("#modal-root").innerHTML = `
+    <div class="tour-dim"></div>
+    <div class="tour-ring" style="left:${r.left-6}px;top:${r.top-6}px;width:${r.width+12}px;height:${r.height+12}px"></div>
+    <div class="tour-card" style="left:${x}px;top:${y}px">
+      <div class="tour-n mono">${tourStep+1} / ${TOUR.length}</div>
+      <b>${s.title}</b><p>${s.text}</p>
+      <div class="modal-actions">
+        <button class="btn primary" id="tourNext">${tourStep<TOUR.length-1?"Next":"Got it — clock in"}</button>
+        ${tourStep<TOUR.length-1? `<button class="btn ghosty" id="tourSkip">Skip tour</button>`:""}
+      </div>
+    </div>`;
+  $("#tourNext").addEventListener("click", ()=>{ tourStep++; tourStep<TOUR.length? showTourStep() : endTour(); });
+  const sk=$("#tourSkip"); if(sk) sk.addEventListener("click", endTour);
+}
+function endTour(){ localStorage.setItem("el_tour","1"); closeModal(); }
 
 /* ---------------- confetti ---------------- */
 function confetti(n){
@@ -1122,10 +1183,11 @@ function breachFlash(){
 }
 
 /* ---------------- toasts ---------------- */
-function toast(ico, html, cls){
+function toast(ico, html, cls, onclick){
   const t=document.createElement("div");
   t.className="toast "+(cls||"");
   t.innerHTML=`<span class="tico">${ico}</span><span>${html}</span>`;
+  if(onclick){ t.style.cursor="pointer"; t.addEventListener("click", ()=>{ onclick(); t.remove(); }); }
   $("#toasts").appendChild(t);
   setTimeout(()=>{ t.style.opacity="0"; t.style.transition="opacity .5s"; setTimeout(()=>t.remove(),500); }, 6500);
 }
@@ -1311,6 +1373,7 @@ function splitWords(el){
 }
 
 /* ---------------- wire top-level nav ---------------- */
+$("#helpBtn").addEventListener("click", ()=>startTour(true));
 $("#briefStart").addEventListener("click", startLevel);
 $("#briefBack").addEventListener("click", ()=>{ renderHome(); show("screen-home"); });
 
