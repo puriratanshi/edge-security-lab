@@ -157,8 +157,19 @@
 
           <!-- GMAUL (in Safari) -->
           <div class="pane" id="pane-mail">
-            <aside class="mail-list" id="mailList"></aside>
-            <div class="mail-read" id="mailRead"><div class="mail-empty">Select a message</div></div>
+            <div class="gmx">
+              <div class="gmx-top"><span class="gmx-burger">☰</span><span class="gmx-logo"><i>M</i> Gmaul</span>
+                <div class="gmx-search">🔍 <span>Search mail</span></div><span class="gmx-ic">❔</span><span class="gmx-ic">⚙️</span><span class="gmx-me" id="gmxMe">Y</span></div>
+              <div class="gmx-body">
+                <aside class="gmx-nav"><button class="gmx-compose">✏️ &nbsp;Compose</button>
+                  <div class="gmx-f on">📥 Inbox <b id="gmxCount"></b></div><div class="gmx-f">☆ Starred</div><div class="gmx-f">🕒 Snoozed</div><div class="gmx-f">➤ Sent</div><div class="gmx-f">📄 Drafts</div><div class="gmx-f">⚠ Spam</div><div class="gmx-f">🗑 Trash</div></aside>
+                <div class="gmx-main" id="gmxMain">
+                  <div class="gmx-listbar"><span>☐ ▾</span><span>⟳</span><span>⋮</span><span class="gmx-range" id="gmxRange"></span></div>
+                  <div class="mail-list" id="mailList"></div>
+                  <div class="mail-read" id="mailRead"></div>
+                </div>
+              </div>
+            </div>
           </div>
 
           <!-- DOOGLE DRIVE -->
@@ -183,12 +194,17 @@
           <!-- CLAWD -->
           <div class="pane" id="pane-ai">
             <aside class="cl-rail">
-              <button class="cl-new">✚ &nbsp;New chat</button>
+              <div class="cl-brand"><span>▯</span> Clawd</div>
+              <button class="cl-new">＋ &nbsp;New</button>
+              <button class="cl-rb" data-cljoke="Search">⌕ &nbsp;Search</button>
+              <button class="cl-rb" data-cljoke="Projects">▤ &nbsp;Projects</button>
+              <button class="cl-rb" id="clSkills">✦ &nbsp;Skills</button>
+              <button class="cl-rb" id="clMemory">◔ &nbsp;Memory</button>
               <div class="sl-label">Recents</div>
               <div class="cl-chat-i on">Space Y engagement</div>
               <div class="cl-chat-i">Untitled</div>
               <div class="cl-chat-i">draft: partner one-pager</div>
-              <div class="cl-rail-foot"><button class="cl-rb" id="clMemory">Memory</button><button class="cl-rb" id="clSkills">Skills</button></div>
+              <div class="cl-acct"><span id="clAcct">Y</span><small>Disruptive Edge · Team</small></div>
             </aside>
             <div class="ai-main"><button class="cl-share" id="clShare">Share</button>
               <div class="ai-chat" id="aiChat"></div>

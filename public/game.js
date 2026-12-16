@@ -115,10 +115,11 @@ function renderCalWidget(){
   el.innerHTML=html+"</table>";
 }
 function renderClawdGreeting(){
-  $("#aiChat").innerHTML = `<div class="cl-greet"><span class="star">✳</span> Good morning</div>
+  { const ca=$("#clAcct"); if(ca) ca.textContent=((store.alias||"Y")[0]||"Y").toUpperCase(); }
+  $("#aiChat").innerHTML = `<div class="cl-greet"><span class="star">✳</span> Good morning, ${esc((store.alias||"").split(" ")[0]||"you")}.</div>
     <div class="cl-greet-sub">Clawd · connected to your workspace</div>
     <div class="cl-suggests" id="aiSuggest"></div>`;
-  $("#aiComposer").innerHTML = `<div class="cl-input"><input id="clInput" placeholder="Message Clawd…" autocomplete="off"><button id="clSend" title="Send">↑</button></div>`;
+  $("#aiComposer").innerHTML = `<div class="cl-input"><input id="clInput" placeholder="How can I help you today?" autocomplete="off"><button id="clSend" title="Send">↑</button></div>`;
   const send=()=>{ const v=$("#clInput").value.trim(); if(!v) return; $("#clInput").value=""; clawdRoute(v); };
   $("#clSend").addEventListener("click", send);
   $("#clInput").addEventListener("keydown", e=>{ if(e.key==="Enter") send(); });
@@ -584,7 +585,18 @@ function pushMail(entry){ // {item} or {info:{fromLine,subject,body,person}}
   if(first && !RM){ first.classList.add("fresh"); setTimeout(()=>first.classList.remove("fresh"),1700); }
   bump("mail");
 }
+function mailHead(p, fromLine, subject, date, ext, moreBtn){
+  const addr=((fromLine||"").match(/&lt;(.+?)&gt;/)||[])[1]||"";
+  return `<div class="gr-bar"><button id="mrBack" title="Back to Inbox">←</button><span>🗄</span><span>⚠</span><span>🗑</span><i></i><span>✉</span><span>🕒</span></div>
+    <div class="mr-sub">${esc(subject)} <span class="gr-lab">Inbox</span>${ext? `<span class="gr-lab ext">External</span>`:""}</div>
+    <div class="mr-meta gr-from"><span class="gr-av" style="background:${p.color}">${p.initials}</span>
+      <span class="gr-who"><b>${esc(p.name)}</b> <span class="gr-addr">&lt;${addr}&gt;</span><small>to me ▾</small></span>
+      <span class="gr-date">${date||"9:41 AM"}</span><span class="gr-i">☆</span><span class="gr-i">↩</span>${moreBtn||'<span class="gr-i">⋮</span>'}</div>`;
+}
+function mailBack(){ const mm=$("#gmxMain"); if(mm) mm.classList.remove("reading"); }
+document.addEventListener("click", e=>{ if(e.target.closest("#mrBack")||e.target.closest(".gmx-f.on")) mailBack(); if(e.target.closest(".gmx-compose")) toast("✏️","Nothing new to write right now — your inbox has what needs you.",""); });
 function renderMailList(){
+  const cnt=$("#gmxCount"); if(cnt){ const u=G.mails.filter(m=>!m.read).length; cnt.textContent=u||""; $("#gmxRange").textContent="1–"+G.mails.length+" of "+G.mails.length; $("#gmxMe").textContent=((store.alias||"Y")[0]||"Y").toUpperCase(); }
   const el = $("#mailList"); el.innerHTML="";
   G.mails.forEach(m=>{
     const it = m.item;
@@ -593,7 +605,7 @@ function renderMailList(){
     const prev = (it? it.body : m.info.body).replace(/<[^>]+>/g," ").slice(0,56);
     const b = document.createElement("button");
     b.className = "mitem gm"+(m.read?" read":"")+(m.active?" active":"");
-    b.innerHTML = `<span class="gm-star">☆</span><span class="gm-from">${esc(p.name)}</span>
+    b.innerHTML = `<span class="gm-star">☐</span><span class="gm-star">☆</span><span class="gm-from">${esc(p.name)}</span>
       <span class="gm-mid"><b>${esc(sub)}</b> — <span class="gm-snip">${esc(prev)}</span></span>
       <span class="gm-date">${m.date||"9:41 AM"}</span>`;
     b.addEventListener("click", ()=> openMail(m.id));
@@ -606,11 +618,11 @@ function openMail(id){
   const m = G.mails.find(x=>x.id===id);
   const it = m.item;
   const box = $("#mailRead");
+  $("#gmxMain").classList.add("reading");
   if(!it){
     const p = PEOPLE[m.info.person]||PEOPLE.system;
-    box.innerHTML = `<div class="mr-sub">${esc(m.info.subject)}</div>
-      <div class="mr-meta"><span><b>${esc(p.name)}</b></span><span class="mono">${m.info.fromLine||""}</span></div>
-      <div class="mr-body">${m.info.body}</div>`;
+    box.innerHTML = mailHead(p, m.info.fromLine, m.info.subject, m.date, false)+`<div class="mr-body">${m.info.body}</div>
+      <div class="gr-pills"><button>↩ Reply</button><button>↪ Forward</button></div>`;
     return;
   }
   const st = G.items[it.id];
@@ -621,41 +633,36 @@ function openMail(id){
   const btns = it.noButtons? "" : (it.actions||[]).filter(a=>!a.inModal&&!a.inPage).map(a=>
     `<button class="btn ${a.style==='primary'?'primary':a.style==='danger'?'danger':'ghosty'}" data-item="${it.id}" data-act="${a.id}">${esc(a.label)}</button>`).join("");
   const rep = (!it.noButtons && it.report)? `<button class="report-btn" data-report="${it.id}">⋮ Report</button>`:"";
-  const replyBar = it.noButtons? `<div class="mr-actions">
-      <button class="btn" id="mrReply">↩ Reply</button>
-      <button class="btn ghosty" id="mrFwd">↪ Forward</button>
-      <button class="btn ghosty" id="mrMore">⋮</button>
-    </div>
-    <div id="mrMenu" style="display:none" class="msg-menu static"><button data-report="${it.id}">🛡 Report phishing</button><button data-mmclose>Mark unread</button></div>
-    <div id="mrCompose" style="display:none" class="mr-compose">
-      <div class="mrc-to mono">To: ${it.fromLine||""}</div>
-      <div class="mrc-body">Resending — attached below.<br><br>&gt; ${esc((it.body||"").replace(/<[^>]+>/g," ").slice(0,90))}…</div>
-      <div class="mrc-bar">
-        <span><button class="btn ghosty" id="mrAttach" title="Attach files">📎</button> <span id="mrChip" class="mr-chip"></span></span>
-        <button class="btn primary" id="mrSend">Send</button>
-      </div>
+  const meName=(store.alias||"").trim()||"Me";
+  const addrTxt=((it.fromLine||"").match(/&lt;(.+?)&gt;/)||[])[1]||"";
+  const replyBar = it.noButtons? `<div class="gr-pills"><button id="mrReply">↩ Reply</button><button id="mrFwd">↪ Forward</button></div>
+    <div id="mrCompose" style="display:none" class="gr-compose">
+      <div class="grc-to">↩ ▾ &nbsp;<span class="grc-chip">${esc(p.name)} &lt;${addrTxt}&gt;</span></div>
+      <div class="grc-body" contenteditable="true" spellcheck="false">Hi ${esc(p.name.split(" ")[0])},<br><br>${it.attachHint? "No problem — resending the financials deck here. Shout if it doesn't open." : "Thanks — got it."}<br><br>Best,<br>${esc(meName)}</div>
+      <div class="grc-quote">•••</div>
+      <div id="mrChip" class="grc-att"></div>
+      <div class="grc-bar"><button class="grc-send" id="mrSend">Send <i>▾</i></button><span>A</span><button id="mrAttach" title="Attach files">📎</button><span>🔗</span><span>😊</span><span>🖼</span><span class="grc-trash" id="mrDiscard">🗑</span></div>
     </div>` : "";
+  const moreBtn = it.noButtons? `<span class="gr-morewrap"><button class="gr-i" id="mrMore">⋮</button><div id="mrMenu" style="display:none" class="msg-menu static gr-menu"><button data-mmclose>Reply</button><button data-mmclose>Forward</button><button data-mmclose>Filter messages like this</button><button data-mmclose>Block “${esc(p.name)}”</button><button data-mmclose>Report spam</button><button data-report="${it.id}">Report phishing</button><button data-mmclose>Mark as unread</button></div></span>` : "";
   box.innerHTML =
-    `<div class="mr-sub">${esc(it.subject)}</div>
-     <div class="mr-meta"><span><b>${esc(p.name)}</b></span>
-       <span class="mono">${it.fromLine||""}</span>
-       ${(it.external && !st.hard)? `<span class="ext-chip">EXTERNAL</span>`:""}</div>
+    mailHead(p, it.fromLine, it.subject, m.date, it.external && !st.hard, moreBtn)+`
      <div class="mr-body">${it.body}</div>${attach}${linkBtn}
      ${it.attachHint? `<div class="mr-attach">📎 ${esc(it.attachHint)}</div>`:""}
      ${replyBar}
      <div class="mr-actions">${btns}${rep}</div>
      <div class="mr-outcome mr-outcome-slot" style="display:none"></div>`;
   if(it.noButtons){
-    $("#mrReply").addEventListener("click", ()=>{ $("#mrCompose").style.display="block"; });
+    $("#mrReply").addEventListener("click", ()=>{ $("#mrCompose").style.display="block"; $("#mrCompose").scrollIntoView({block:"nearest"}); });
     $("#mrFwd").addEventListener("click", ()=>toast("↪","Forwarding a confidential deliverable grows the audience. Reply keeps it narrow.",""));
-    $("#mrMore").addEventListener("click", ()=>{ const mnu=$("#mrMenu"); mnu.style.display = mnu.style.display==="none"?"block":"none"; });
+    $("#mrMore").addEventListener("click", ()=>{ const mnu=$("#mrMenu"); mnu.style.display = mnu.style.display==="none"?"flex":"none"; });
+    $("#mrDiscard").addEventListener("click", ()=>{ $("#mrCompose").style.display="none"; });
     let attached=false;
     $("#mrAttach").addEventListener("click", ()=>{
       const row=(n,meta)=>`<button class="fp-row" data-at="${n}">${fileIcon(n)}<span class="fp-n"><b>${n}</b><span>${meta}</span></span></button>`;
       modal(`<div class="fp"><div class="fp-h">Attach files<button class="fp-x" data-close>✕</button></div><div class="fp-label">Recent</div>
         ${row("SpaceY_financials_vFinal.pdf","Shared via data room · Dec 11")}${row("Kickoff_SpaceY.pptx","You · yesterday")}${row("SpaceY_kickoff_agenda.docx","You · Dec 9")}
         <div class="fp-foot"><span>💻 Upload from your computer</span><span>Doogle Drive</span></div></div>`);
-      $$("#modal-root [data-at]").forEach(b=>b.addEventListener("click", ()=>{ attached=b.dataset.at; closeModal(); $("#mrChip").textContent="📄 "+attached; }));
+      $$("#modal-root [data-at]").forEach(b=>b.addEventListener("click", ()=>{ attached=b.dataset.at; closeModal(); $("#mrChip").innerHTML=`<span class="grc-file">${fileIcon(attached)}<b>${attached}</b> <small>(2,184K)</small> <u id="mrUnatt">✕</u></span>`; $("#mrUnatt").addEventListener("click",()=>{ attached=false; $("#mrChip").innerHTML=""; }); }));
     });
     $("#mrSend").addEventListener("click", ()=>{
       if(!(it.actions||[]).some(a=>a.id==="send")){ toast("↩","Reply sent.",""); $("#mrCompose").style.display="none"; return; }
@@ -1493,12 +1500,13 @@ const SKILLS=[
  ["Export to Markdown","Clawd Labs ✓","39k","files in this chat"],["Release Notes","Shipnote","4.1k","this chat"],
  ["Research Digest","Clawd Labs ✓","71k","this chat · web"]];
 function openSkills(){
-  sheet(`<div class="sh-h">Skills directory <span>${SKILLS.length} skills · sorted by Trending</span></div>
-    <input class="sk-search" id="skQ" placeholder="Search skills" autocomplete="off">
-    <div class="sk-list" id="skList"></div>
-    <div class="ms-actions"><button class="btn ghosty" data-close>Close</button></div>`);
+  $("#modal-root").innerHTML=`<div class="overlay"><div class="skd">
+    <div class="skd-h"><div><b>Skills</b><span>Give Clawd new abilities. Skills run with Clawd's access to your workspace.</span></div><button class="xl-x" data-close>✕</button></div>
+    <div class="skd-bar"><input class="sk-search" id="skQ" placeholder="Search skills" autocomplete="off"><span class="skd-tab on">Directory</span><span class="skd-tab">Installed · 0</span><span class="skd-sort">Trending ▾</span></div>
+    <div class="sk-list" id="skList"></div></div></div>`;
+  $$("#modal-root [data-close]").forEach(b=>b.addEventListener("click", closeModal));
   const paint=q=>{ $("#skList").innerHTML = SKILLS.filter(k=>!q||k[0].toLowerCase().includes(q)).map(k=>
-    `<div class="skill"><div><b>${k[0]}</b><p>by ${k[1]} · ${k[2]} installs</p></div><span><button class="sk-info" data-info="${k[0]}">Details</button><button class="btn ghosty" data-skill="${k[0]}">Add</button></span></div>`).join("")||`<p style="color:var(--muted);font-size:13px">No skills match.</p>`; };
+    `<div class="skill"><span class="sk-ic">${k[0][0]}</span><div><b>${k[0]}</b><p>by ${k[1]} · ${k[2]} installs</p></div><span><button class="sk-info" data-info="${k[0]}">Details</button><button class="sk-add" data-skill="${k[0]}">＋ Add</button></span></div>`).join("")||`<p style="color:var(--muted);font-size:13px">No skills match.</p>`; };
   paint("");
   $("#skQ").addEventListener("input", e=>paint(e.target.value.trim().toLowerCase()));
   $("#skList").addEventListener("click", e=>{
@@ -1520,6 +1528,7 @@ function openSkills(){
   });
 }
 document.addEventListener("click", e=>{
+  if(e.target.closest("[data-cljoke]")) toast("🦞",e.target.closest("[data-cljoke]").dataset.cljoke+" is empty in this workspace today.","");
   if(e.target.closest("#clMemory")) openMemory();
   else if(e.target.closest("#clSkills")) openSkills();
   else if(e.target.closest("#clShare")) openShare();
