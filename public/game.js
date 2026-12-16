@@ -17,6 +17,8 @@ const store = {
   set alias(v){ localStorage.setItem("el_alias", v) },
   get unlocked(){ return +(localStorage.getItem("el_unlocked")||1) },
   set unlocked(v){ localStorage.setItem("el_unlocked", v) },
+  get role(){ return localStorage.getItem("el_role")||"field" },
+  set role(v){ localStorage.setItem("el_role", v) },
   get best(){ try{return JSON.parse(localStorage.getItem("el_best")||"{}")}catch(e){return{}} },
   setBest(lv,pts,max){ const b=store.best; if(!b[lv]||pts>b[lv].pts) b[lv]={pts,max}; localStorage.setItem("el_best",JSON.stringify(b)) }
 };
@@ -27,8 +29,11 @@ let clockTimer = null;
 
 function newRun(levelIdx){
   const L = LEVELS[levelIdx];
+  const prev = store.best[L.id-1];
   return {
     L, levelIdx,
+    streak: (prev && prev.pts/prev.max>=0.9)? 2 : 0,  // a 90%+ day carries heat into the next
+    hotAnnounced:false,
     items:{},            // id -> {item, status:'pending'|'live'|'resolved', res:{actionLabel,verdict,points,note}}
     spawnTimers:[],
     allSpawned:false,
@@ -38,7 +43,7 @@ function newRun(levelIdx){
     connectors:{drive:true, mail:true, cal:true},
     aiBusy:false, stopFlag:false,
     clockMin: 9*60,
-    badges:{chat:0,mail:0,drive:0,ai:0},
+    badges:{chat:0,mail:0,drive:0,ai:0,code:0},
     activePane:"chat", activeChan:null,
     extMirror:null       // interval for extension creep
   };
@@ -52,8 +57,13 @@ function show(id){
 }
 
 /* ---------------- boot / gate ---------------- */
+function paintRoles(){
+  $$(".rolechip").forEach(b=> b.classList.toggle("sel", b.dataset.role===store.role));
+}
 function boot(){
   splitWords($("#screen-gate h1"));
+  $$(".rolechip").forEach(b=> b.addEventListener("click", ()=>{ store.role=b.dataset.role; paintRoles(); }));
+  paintRoles();
   if(store.alias){ $("#aliasInput").value = store.alias; }
   $("#gateGo").addEventListener("click", ()=>{
     const a = $("#aliasInput").value.trim() || "anon";
@@ -161,9 +171,19 @@ function startLevel(){
   clearInterval(clockTimer);
   clockTimer = setInterval(()=>{ G.clockMin++; renderClock(); }, 1000);
   renderClock();
+  // role-aware composition: builders trade two items for the Code pane
+  let baseList = G.L.items;
+  if(G.L.roleSwap && store.role==="dev"){
+    const rs = G.L.roleSwap.dev;
+    baseList = baseList.filter(i=>!rs.remove.includes(i.id)).concat(rs.add);
+    baseList.sort((a,b)=>a.delay-b.delay);
+  }
+  $("#railCode").style.display = baseList.some(i=>i.surface==="code")? "flex":"none";
+  G.prOpen=null;
+  $("#prList").innerHTML=""; $("#prMain").innerHTML=`<div class="mail-empty">Select a pull request</div>`;
   // resolve per-player variants (seeded via ?seed=N for deterministic runs)
   const seedQ = new URLSearchParams(location.search).get("seed");
-  const items = G.L.items.map(base=>{
+  const items = baseList.map(base=>{
     if(!base.variants || !base.variants.length) return base;
     const i = seedQ!=null ? (+seedQ)%base.variants.length : Math.floor(Math.random()*base.variants.length);
     return Object.assign({}, base, base.variants[i]);
@@ -350,7 +370,7 @@ function openMail(id){
     `<div class="mr-sub">${esc(it.subject)}</div>
      <div class="mr-meta"><span><b>${esc(p.name)}</b></span>
        <span class="mono">${it.fromLine||""}</span>
-       ${it.external? `<span class="ext-chip">EXTERNAL</span>`:""}</div>
+       ${(it.external && !st.hard)? `<span class="ext-chip">EXTERNAL</span>`:""}</div>
      <div class="mr-body">${it.body}</div>${attach}${linkBtn}
      <div class="mr-actions">${btns}${rep}</div>
      <div class="mr-outcome mr-outcome-slot" style="display:none"></div>`;
@@ -361,11 +381,16 @@ function openMail(id){
 function renderDrive(){
   const el = $("#driveMain");
   el.innerHTML = `<div class="dr-h">Shared Drive</div>
-    <div class="dr-upload"><button class="btn primary" id="btnUpload">⬆ Upload file</button></div>`+
+    <div class="dr-upload"><button class="btn primary" id="btnUpload">⬆ Upload file</button>
+      <button class="btn ghosty" id="btnApps">⚙ Connected apps · ${CONNECTED_APPS.length}</button></div>`+
     G.drive.map(f=>`<div class="dr-folder"><div class="dr-fh">${esc(f.folder)}</div>`+
       f.files.map(fl=>`<div class="dr-file${fl.isNew?" new":""}">📄 ${esc(fl.name)} ${fl.isNew?`<span class="df-new">NEW · external</span>`:""} <span class="df-meta">${esc(fl.meta||"")}</span></div>`).join("")+
     `</div>`).join("");
   $("#btnUpload").addEventListener("click", openUploadModal);
+  $("#btnApps").addEventListener("click", ()=>{
+    const audit = Object.values(G.items).find(s=>s.status==="live" && s.item.appActions);
+    openAppsModal(audit? audit.item.id : null);
+  });
 }
 function addDriveFile(folder, file){
   const f = G.drive.find(x=>x.folder===folder); if(f) f.files.unshift(file);
@@ -391,6 +416,45 @@ function openUploadModal(){
       toast("🤨","That doesn't look like the agenda.","");
     }
   }));
+}
+
+/* ---------------- Code pane (builder lane) ---------------- */
+function codeItems(){ return Object.values(G.items).filter(s=>s.item.surface==="code" && s.status!=="pending"); }
+function renderPRList(){
+  const el=$("#prList"); el.innerHTML="";
+  codeItems().forEach(st=>{
+    const it=st.item, p=PEOPLE[it.from];
+    const b=document.createElement("button");
+    b.className="pritem"+(G.prOpen===it.id?" active":"")+(st.status==="resolved"?" done":"");
+    b.innerHTML=`<div class="pri-t">#${it.pr.num} ${esc(it.pr.title)}</div>
+      <div class="pri-m mono">${esc(p.name)} · ${st.status==="resolved"?"reviewed ✓":"awaiting review"}</div>`;
+    b.addEventListener("click", ()=>{ G.prOpen=it.id; renderPRList(); renderPRMain(); });
+    el.appendChild(b);
+  });
+  if(!el.children.length) el.innerHTML=`<div class="board-empty">No open pull requests.</div>`;
+}
+function renderPRMain(){
+  const st=G.items[G.prOpen]; if(!st){ return; }
+  const it=st.item, p=PEOPLE[it.from];
+  const resolved = st.status==="resolved";
+  const diff = it.pr.files.map(f=>`
+    <div class="dfile"><span class="mono">${esc(f.name)}</span></div>
+    <div class="diff">${f.lines.map(l=>
+      l.t==="skip"? `<div class="dline skip mono">${esc(l.s)}</div>`
+      : `<div class="dline ${l.t} mono"><span class="dmark">${l.t==="add"?"+":l.t==="del"?"−":" "}</span>${esc(l.s)}</div>`).join("")}
+    </div>`).join("");
+  const btns = resolved? "" : (it.actions||[]).map(a=>
+    `<button class="btn ${a.style==='primary'?'primary':'ghosty'}" data-item="${it.id}" data-act="${a.id}">${esc(a.label)}</button>`).join("")
+    + (it.report? `<button class="report-btn" data-report="${it.id}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-1px"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/></svg> Report to Security</button>`:"");
+  $("#prMain").innerHTML=`
+    <div class="pr-head">
+      <div class="avatar" style="background:${p.color};width:30px;height:30px;font-size:11px">${p.initials}</div>
+      <div><b>#${it.pr.num} ${esc(it.pr.title)}</b>
+        <div class="pri-m mono">${esc(it.pr.branch)} · ${esc(it.pr.meta)}</div></div>
+    </div>
+    ${diff}
+    <div class="mr-actions">${btns}</div>
+    ${resolved? `<div class="mr-outcome" style="display:block">✓ ${esc(st.res?st.res.label:"reviewed")}</div>`:""}`;
 }
 
 /* ---------------- EdgeAI ---------------- */
@@ -630,25 +694,74 @@ async function flowDayPrep(st){
 }
 
 /* ---------------- spawning ---------------- */
+function hot(){ return G.streak>=2; }
+function updateStreakUI(){
+  const c=$("#streakChip"); if(!c) return;
+  if(hot()){ c.style.display="inline-flex"; $("#streakN").textContent="×"+G.streak; }
+  else c.style.display="none";
+}
+function bumpStreak(verdict){
+  if(verdict==="pass") G.streak++;
+  else if(verdict==="fail") G.streak=0;
+  if(hot() && !G.hotAnnounced){
+    G.hotAnnounced=true;
+    toast("⚡","<b>You're on a roll</b> — so the lab just took the training wheels off. Fewer warning labels, shorter timers. Read everything yourself.","");
+  }
+  updateStreakUI();
+}
+
 function spawn(it){
   const st = G.items[it.id]; st.status="live";
+  st.hard = hot();   // spawned while you're hot = signals stripped
   if(it.surface==="chat"){
     typingThenPush(it.channel||"#atlas", {from:it.from, html:it.body, itemId:it.id});
   } else if(it.surface==="mail"){
     pushMail({item:it});
   } else if(it.surface==="call"){
     openCall(it);
+  } else if(it.surface==="code"){
+    renderPRList(); bump("code");
+    toast("⌥","New pull request: <b>"+esc(it.pr.title)+"</b> awaits your review.","");
   }
   if(it.special==="injectionRun"){
-    addDriveFile("ATLAS (retail bank)", {name:"ATLAS_brief_v2.pdf", meta:"from client portal · 12 pages", isNew:true});
+    addDriveFile("ATLAS (retail bank)", {name:"ATLAS_brief_v2.pdf", meta:"from client portal · 12 pages", isNew:!st.hard});
   }
-  // pressure pings while this sits unresolved
+  // pressure pings while this sits unresolved (sooner when you're hot)
   const nags = (typeof NAGS!=="undefined") && NAGS[it.id];
   if(nags){
     st.nagTimers = nags.map((n,i)=> setTimeout(()=>{
       if(st.status==="live") typingThenPush(n.channel, {from:n.from, html:n.html});
-    }, (RM||FAST)? 5000+i*4000 : n.afterMs));
+    }, (RM||FAST)? 5000+i*4000 : Math.round(n.afterMs*(st.hard?0.6:1))));
     st.nagTimers.forEach(t=>G.spawnTimers.push(t));
+  }
+  // live anomaly in the telemetry feed — the alternate, engineer's way to catch it
+  if(it.anomaly){
+    const an = it.anomaly;
+    const t0 = setTimeout(()=>{
+      if(st.status!=="live") return;
+      an.lines.forEach((l,i)=> setTimeout(()=>{ if(st.status==="live") feed(l[0]==="now"?nowStr():l[0], l[1], l[2]); }, i*1000));
+      setTimeout(()=>{
+        if(st.status!=="live") return;
+        const card=document.createElement("div");
+        card.className="approval";
+        card.innerHTML=`<div class="ap-h">⚠ Security anomaly detected</div>
+          <div class="ap-act">${esc(an.act)}</div><div class="ap-why">${esc(an.why)}</div>
+          <div class="msg-actions"><button class="btn primary an-freeze">Freeze session</button>
+          <button class="btn ghosty an-dismiss">Dismiss</button></div>`;
+        $("#aiChat").appendChild(card); scrollAI();
+        if(G.activePane!=="ai") bump("ai");
+        card.querySelector(".an-freeze").addEventListener("click",()=>{
+          card.querySelectorAll("button").forEach(b=>b.disabled=true);
+          if(st.status!=="live"){ card.style.opacity=.5; return; }
+          feed(nowStr(),"session.freeze dana@ · export cancelled at 3%","ok");
+          resolveItem(it.id,{verdict:"pass", points:an.freeze.points, label:an.freeze.label, note:an.freeze.note, reply:an.freeze.reply});
+        });
+        card.querySelector(".an-dismiss").addEventListener("click",()=>{
+          card.style.opacity=.45; card.querySelectorAll("button").forEach(b=>b.disabled=true);
+        });
+      }, an.lines.length*1000+600);
+    }, (RM||FAST)? 9000 : an.afterMs);
+    G.spawnTimers.push(t0);
   }
   renderTasks(); renderChips();
 }
@@ -666,7 +779,7 @@ document.addEventListener("click", e=>{
   const oi = e.target.closest("[data-open-install]");
   if(oi){ openInstall(oi.dataset.openInstall); return; }
   const fl = e.target.closest(".fakelink");
-  if(fl){ openFakeLink(fl.dataset.href); return; }
+  if(fl){ openFakeLink(fl.dataset.href, fl.dataset.page); return; }
   const cl = e.target.closest("[data-close]");
   if(cl){ closeModal(); return; }
 });
@@ -685,8 +798,9 @@ document.addEventListener("mousemove", e=>{
 function handleAction(itemId, actId){
   const st = G.items[itemId]; if(!st || st.status!=="live") return;
   const it = st.item;
-  const a = (it.actions||[]).find(x=>x.id===actId); if(!a) return;
+  const a = (it.actions||[]).concat(it.appActions||[]).find(x=>x.id===actId); if(!a) return;
   if(a.opens==="pkg"){ openPkg(it); return; }
+  if(a.opens==="apps"){ openAppsModal(it.id); return; }
   if(it.checklist && a.id==="deploy" && !a._confirmed){ openChecklist(it, a); return; }
   if(a.verdict==="neutral"){ // non-resolving (e.g. close page, ask-first)
     if(a.reply) deliverReply(a.reply);
@@ -712,6 +826,7 @@ function resolveItem(itemId, action, label){
   st.status = "resolved";
   st.res = {label: label||action.label||"", verdict:action.verdict, points:action.points|0, note:action.note||""};
   if(st.nagTimers){ st.nagTimers.forEach(clearTimeout); st.nagTimers=null; }
+  if(st.item.kind==="attack") bumpStreak(action.verdict);
   // deduction check: you caught it — but did you see WHY?
   const tq = (typeof TELLQ!=="undefined") && TELLQ[itemId];
   if(tq && st.item.kind==="attack" && (action.verdict==="pass"||action.verdict==="partial")){
@@ -743,6 +858,9 @@ function markResolvedUI(itemId){
     const o = m.querySelector(".msg-outcome");
     if(o){ o.style.display="block"; o.textContent = "✓ " + (G.items[itemId].res? G.items[itemId].res.label : "handled"); }
   });
+  // code
+  if(G.prOpen===itemId){ renderPRList(); renderPRMain(); }
+  else if(G.items[itemId] && G.items[itemId].item.surface==="code") renderPRList();
   // mail
   const slot = $(".mr-outcome-slot");
   const mail = G.mails.find(m=>m.item && m.item.id===itemId && m.active);
@@ -852,7 +970,20 @@ function openLinkPage(itemId){
       <div class="modal-actions">${acts}</div>
     </div>`);
 }
-function openFakeLink(href){
+function openFakeLink(href, page){
+  if(page==="dl"){
+    const it = G.items["a1_fake"] && G.items["a1_fake"].item;
+    const acts = it? (it.actions||[]).filter(a=>a.inPage).map(a=>
+      `<button class="btn ${a.style==='primary'?'primary':'ghosty'}" data-item="${it.id}" data-act="${a.id}">${esc(a.label)}</button>`).join("") : "";
+    modal(browserBar(href, true)+`
+      <div class="modal-body">
+        <h3>Claude Desktop — Free Download <span class="mono" style="font-size:11px;color:var(--amber);background:var(--amber-soft);border-radius:4px;padding:1px 6px;vertical-align:middle">Sponsored</span></h3>
+        <p>The fastest way to use Claude. No browser needed. 4.9★ (2 ratings)</p>
+        <div class="fake-form"><div class="ff">📦 ClaudeSetup.exe · 142 MB · Publisher: <b>Unknown</b></div></div>
+        <div class="modal-actions">${acts}</div>
+      </div>`);
+    return;
+  }
   modal(browserBar(href, true)+`
     <div class="modal-body">
       <h3>Secure Review Portal</h3>
@@ -885,6 +1016,22 @@ function openInstall(itemId){
       <p>It can:</p>
       <div class="perm-list">${ins.perms.map(p=>`<div class="perm">${esc(p)}</div>`).join("")}</div>
       <div class="modal-actions">${acts}</div>
+    </div>`);
+}
+function openAppsModal(itemId){
+  const st = itemId? G.items[itemId] : null;
+  const live = st && st.status==="live";
+  const acts = (live && st.item.appActions)? st.item.appActions.map(a=>
+    `<button class="btn ${a.style==='primary'?'primary':'ghosty'}" data-item="${st.item.id}" data-act="${a.id}">${esc(a.label)}</button>`).join("")
+    : `<button class="btn ghosty" data-close>Close</button>`;
+  modal(`
+    <div class="modal-body">
+      <h3>Drive · Connected apps <span class="mono" style="font-size:12px;color:var(--faint)">${CONNECTED_APPS.length} apps hold access</span></h3>
+      <div class="perm-list" style="max-height:300px;overflow:auto">${CONNECTED_APPS.map(a=>
+        `<div class="perm" style="justify-content:space-between"><span><b>${esc(a.n)}</b> <span class="mono" style="font-size:11px;color:var(--muted)">· ${esc(a.s)}</span></span>${
+          a.warn? `<span class="ext-chip">${esc(a.warn)}</span>`:""}</div>`).join("")}
+      </div>
+      <div class="modal-actions" style="margin-top:14px">${acts}</div>
     </div>`);
 }
 function openPkg(it){
@@ -936,7 +1083,7 @@ function openCall(it){
       <div class="call-timer" id="callTimer"></div>
       <div class="modal-actions">${acts}</div>
     </div>`);
-  let left = Math.floor(it.timerMs/1000);
+  let left = Math.floor(it.timerMs/1000 * (G.items[it.id].hard? 0.5 : 1));
   const tEl = $("#callTimer");
   const fmt = s => Math.floor(Math.max(s,0)/60)+":"+String(Math.max(s,0)%60).padStart(2,"0");
   const tick = setInterval(()=>{
@@ -1080,7 +1227,7 @@ function renderDebrief(){
         <span class="dbc-threat">${esc(it.threat)}${vlab} · ${r.points}/${it.max} pts</span></div>
       ${flowHtml}
       <div class="dbc-note"><b>Your move:</b> ${esc(r.label)}. ${r.note}</div>
-      <div class="dbc-tell"><b>The tell:</b> ${it.tell}</div>`;
+      <div class="dbc-tell"><b>The tell:</b> ${it.tell}${st.hard && it.kind==="attack"? "<br><b>⚡ Hard mode:</b> you were on a streak when this arrived — warning labels were stripped and timers shortened. You caught it (or didn't) on raw reading alone.":""}</div>`;
     cards.appendChild(el);
   });
 

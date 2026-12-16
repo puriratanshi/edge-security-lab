@@ -23,6 +23,11 @@
       <li><b>Everything is inspectable.</b> Hover links. Read permission screens. Open the connector panel.</li>
       <li><b>Scores stay silent until day's end.</b> Then you see every call you made, and what each thing really was.</li>
     </ul>
+    <div class="gate-roles">
+      <span class="gr-label">Your lane</span>
+      <button class="rolechip" data-role="field">🧭 Field<small>clients, decks, ops</small></button>
+      <button class="rolechip" data-role="dev">⌨️ Builder<small>I review code &amp; ship</small></button>
+    </div>
     <div class="gate-row">
       <input id="aliasInput" maxlength="24" placeholder="Pick a handle for the leaderboard" autocomplete="off">
       <button class="btn primary" id="gateGo">Clock in</button>
@@ -68,6 +73,7 @@
       <div class="ptop-brand"><span class="gdot"></span>Edge Workspace</div>
       <div class="ptop-lv mono" id="playLv"></div>
       <div class="ptop-spacer"></div>
+      <div class="streak mono" id="streakChip" style="display:none">⚡ streak <b id="streakN"></b> · signals reduced</div>
       <div class="ptop-clock mono" id="clock">09:00</div>
       <button class="btn endday" id="endDay" disabled>End my day</button>
     </header>
@@ -77,6 +83,7 @@
         <button class="rbtn" data-pane="mail"><span class="ric">✉️</span>Mail<span class="rbadge" id="b-mail"></span></button>
         <button class="rbtn" data-pane="drive"><span class="ric">🗂️</span>Drive<span class="rbadge" id="b-drive"></span></button>
         <button class="rbtn" data-pane="ai"><span class="ric">✦</span>EdgeAI<span class="rbadge" id="b-ai"></span></button>
+        <button class="rbtn" data-pane="code" id="railCode" style="display:none"><span class="ric">⌥</span>Code<span class="rbadge" id="b-code"></span></button>
         <div class="rail-split"></div>
         <div class="rail-tasks">
           <div class="rt-head">Tasks</div>
@@ -110,6 +117,12 @@
       <!-- DRIVE -->
       <div class="pane" id="pane-drive">
         <div class="drive" id="driveMain"></div>
+      </div>
+
+      <!-- CODE (builder lane) -->
+      <div class="pane" id="pane-code">
+        <aside class="pr-list" id="prList"></aside>
+        <div class="pr-main" id="prMain"><div class="mail-empty">Select a pull request</div></div>
       </div>
 
       <!-- EDGEAI -->
