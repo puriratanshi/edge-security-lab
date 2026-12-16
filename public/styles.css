@@ -607,7 +607,7 @@ input{font-family:inherit}
 .so-rec{font-size:9.5px;font-family:var(--mono);color:var(--peach-deep);background:var(--peach-soft);
   border:1px solid var(--peach-pastel);border-radius:5px;padding:1px 6px;letter-spacing:.05em}
 .setup-fine{color:var(--faint);font-size:11.5px;margin-top:14px}
-/* ---------- Slouch (Slack-like) ---------- */
+/* ---------- Slaack (Slack-like) ---------- */
 .slouch-rail{width:208px;background:#3F0E40;color:#CFC3CF;display:flex;flex-direction:column;padding:0 0 10px}
 .sl-ws{font-weight:800;color:#fff;font-size:14.5px;padding:13px 15px;border-bottom:1px solid rgba(255,255,255,.14)}
 .sl-ws span{opacity:.6;font-size:11px}
@@ -720,7 +720,7 @@ input{font-family:inherit}
 .ms-src{font-size:10px;color:var(--faint);margin-bottom:16px}
 .ms-actions{display:flex;gap:10px;justify-content:flex-end}
 .ms-actions .btn{padding:7px 16px;font-size:13px}
-/* Slouch message hover tools */
+/* Slaack message hover tools */
 .msg-body{position:relative;flex:1}
 .msg-tools{position:absolute;top:-10px;right:0;display:none;background:#fff;border:1px solid var(--line2);border-radius:8px;
   box-shadow:var(--shadow);padding:2px}
@@ -764,3 +764,36 @@ input{font-family:inherit}
 
 .ft-av.has-photo{padding:0}
 .ft-av img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+
+/* ================= v7 ================= */
+.fp{width:min(520px,94vw);background:#fff;border-radius:12px;overflow:hidden;text-align:left}
+.fp-h{display:flex;justify-content:space-between;align-items:center;padding:16px 20px 10px;font-weight:800;font-size:17px}
+.fp-x{font-size:14px;color:var(--muted);padding:4px 8px;border-radius:6px}.fp-x:hover{background:var(--panel)}
+.fp-search{margin:0 20px 10px;border:1px solid var(--line2);border-radius:8px;padding:8px 12px;font-size:13px;color:var(--faint)}
+.fp-label{padding:6px 20px;font-size:12px;color:var(--muted);font-weight:600}
+.fp-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:9px 20px}
+.fp-row:hover{background:#F1F5FF}
+.fp-n{display:flex;flex-direction:column;font-size:14px}.fp-n b{font-weight:600}.fp-n span{font-size:12px;color:var(--muted)}
+.fp-foot{display:flex;gap:22px;border-top:1px solid var(--line);padding:12px 20px;margin-top:8px;font-size:13px;color:var(--muted)}
+.mac-sheet.wide{width:min(520px,94vw);text-align:left}
+.sh-h{font-weight:800;font-size:16px;margin-bottom:12px}.sh-h span{display:block;font-weight:400;font-size:12px;color:var(--muted);margin-top:2px}
+.tool{border:1px solid var(--line2);background:#fff;border-radius:9px;padding:9px 12px;margin-bottom:8px}
+.tool p{margin:3px 0 0;font-size:12px;color:var(--muted);line-height:1.45;text-align:left}
+.mem{display:flex;justify-content:space-between;gap:10px;align-items:center;background:#fff;border:1px solid var(--line2);border-radius:9px;padding:9px 12px;margin-bottom:7px;font-size:13px}
+.mem i{font-style:normal;font-size:10px;color:var(--faint);margin-left:6px}.mem button{color:var(--faint)}
+.sh-opt{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid var(--line2);border-radius:9px;padding:10px 12px;margin-bottom:8px;font-size:13px;cursor:pointer}
+.sh-opt span{color:var(--muted);font-size:12px}.sh-opt b{color:var(--text);font-size:13.5px}
+.skill{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#fff;border:1px solid var(--line2);border-radius:10px;padding:11px 13px;margin-bottom:8px}
+.skill p{margin:2px 0 0;font-size:11.5px;color:var(--muted);text-align:left}.sk-tag{font-size:10px;background:var(--peach-soft);border-radius:999px;padding:1px 7px;margin-left:4px}
+.cl-rail-foot{margin-top:auto;display:flex;flex-direction:column;gap:2px;padding-top:12px}
+.cl-rail{display:flex;flex-direction:column}
+.cl-rb{text-align:left;padding:7px 10px;border-radius:8px;font-size:13px;color:var(--muted)}.cl-rb:hover{background:rgba(20,21,25,.06)}
+.ai-main{position:relative}
+.cl-share{position:absolute;top:10px;right:14px;z-index:3;border:1px solid var(--line2);background:#fff;border-radius:8px;padding:4px 11px;font-size:12.5px}
+.conn-tools{text-decoration:underline;cursor:pointer}
+.gd-zap,.gd-add{font-size:11.5px;border:1px solid var(--line2);border-radius:999px;padding:1px 9px;margin-left:6px;background:#fff}
+.gd-add{border-radius:7px;color:#1a73e8}
+.draft{border:1px solid var(--line2);border-radius:10px;margin-top:10px;overflow:hidden;background:#fff}
+.df-row{padding:7px 12px;border-bottom:1px solid var(--line);font-size:12.5px}.df-row span{color:var(--faint);display:inline-block;width:58px}
+.df-row button{color:var(--faint);margin-left:6px}
+.df-body{padding:12px;font-size:13.5px}.df-bar{padding:8px 12px;border-top:1px solid var(--line);text-align:right}
