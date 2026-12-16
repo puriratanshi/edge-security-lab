@@ -71,22 +71,38 @@
   </div>
 </section>
 
-<!-- ============ PLAY: EdgeOS desktop ============ -->
+<!-- ============ SETUP: configure your Mac ============ -->
+<section class="screen" id="screen-setup">
+  <div class="setupwrap">
+    <div class="setup-card">
+      <div class="setup-orb"></div>
+      <h1 id="setupTitle">Set up your Mac</h1>
+      <p class="setup-sub" id="setupSub"></p>
+      <div id="setupOpts"></div>
+      <button class="btn primary big" id="setupGo" style="width:100%;justify-content:center;margin-top:18px">Start my day</button>
+      <p class="setup-fine">You can change connections later in Clawd &rsaquo; Capabilities.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PLAY: the Mac ============ -->
 <section class="screen" id="screen-play">
-  <div class="portal desktop">
+  <div class="portal desktop v5">
     <header class="menubar">
       <span class="mb-logo">🍊</span>
-      <b class="mb-app" id="winAppName">EdgeOS</b>
+      <b class="mb-app" id="winAppName">Finder</b>
+      <span class="mb-menu">File</span><span class="mb-menu">Edit</span><span class="mb-menu">View</span><span class="mb-menu">Help</span>
       <span class="ptop-lv mono" id="playLv"></span>
       <div class="ptop-spacer"></div>
       <button class="ghost-help" id="helpBtn" title="Replay the tour">?</button>
-      <div class="streak mono" id="streakChip" style="display:none">⚡ streak <b id="streakN"></b> · signals reduced</div>
+      <div class="streak mono" id="streakChip" style="display:none">⚡ <b id="streakN"></b></div>
       <span class="mb-ico">🛜</span><span class="mb-ico">🔋</span>
       <div class="ptop-clock mono" id="clock">09:00</div>
       <button class="btn endday" id="endDay" disabled>End my day</button>
     </header>
+
     <div class="pbody deskbody">
-      <!-- desktop furniture -->
+      <!-- left: sticky + office -->
       <aside class="deskside">
         <div class="sticky" id="stickyTasks">
           <div class="sticky-h">to-do ✎</div>
@@ -99,89 +115,136 @@
         <div class="clocks" id="worldClocks"></div>
       </aside>
 
+      <!-- right: desktop icons + widget -->
+      <aside class="deskicons">
+        <div class="cal-widget" id="calWidget"></div>
+        <button class="dicon" data-open="drive"><span class="dicon-img">📁</span><span class="dicon-lbl">ATLAS Engagement</span></button>
+        <button class="dicon" data-open="drive"><span class="dicon-img">📊</span><span class="dicon-lbl">ATLAS_financials.xlsx</span></button>
+        <button class="dicon" data-open="drive"><span class="dicon-img">📙</span><span class="dicon-lbl">Kickoff_ATLAS.pptx</span></button>
+        <button class="dicon" id="diconBoard"><span class="dicon-img">🏆</span><span class="dicon-lbl">Leaderboard</span></button>
+      </aside>
+
       <!-- the active app window -->
-      <div class="macwin" id="macwin">
+      <div class="macwin" id="macwin" style="display:none">
         <div class="winbar">
-          <span class="tl r"></span><span class="tl y"></span><span class="tl g"></span>
-          <span class="wintitle" id="winTitle">Slick</span>
+          <button class="tl r" id="winClose" title="Close"></button><span class="tl y"></span><span class="tl g"></span>
+          <span class="wintitle" id="winTitle"></span>
         </div>
         <div class="win-urlbar mono" id="winUrl" style="display:none"></div>
         <div class="winbody">
 
-      <!-- CHAT -->
-      <div class="pane active" id="pane-chat">
-        <aside class="chan-list" id="chanList"></aside>
-        <div class="chan-main">
-          <div class="chan-title" id="chanTitle">#atlas</div>
-          <div class="msgs" id="msgs"></div>
-        </div>
-      </div>
-
-      <!-- MAIL -->
-      <div class="pane" id="pane-mail">
-        <aside class="mail-list" id="mailList"></aside>
-        <div class="mail-read" id="mailRead">
-          <div class="mail-empty">Select a message</div>
-        </div>
-      </div>
-
-      <!-- DRIVE -->
-      <div class="pane" id="pane-drive">
-        <div class="drive" id="driveMain"></div>
-      </div>
-
-      <!-- CODE (builder lane) -->
-      <div class="pane" id="pane-code">
-        <aside class="pr-list" id="prList"></aside>
-        <div class="pr-main" id="prMain"><div class="mail-empty">Select a pull request</div></div>
-      </div>
-
-      <!-- EDGEAI -->
-      <div class="pane" id="pane-ai">
-        <div class="ai-main">
-          <div class="ai-chat" id="aiChat">
-            <div class="ai-hello">
-              <div class="ai-orb"></div>
-              <div><b>EdgeAI</b><br><span>Connected to your workspace. Ask me to read, draft, summarize, or prep.</span></div>
+          <!-- SLOUCH -->
+          <div class="pane" id="pane-chat">
+            <aside class="slouch-rail">
+              <div class="sl-ws">Disruptive Edge <span>▾</span></div>
+              <div class="sl-nav"><span>🧵 Threads</span><span>🔔 Activity</span><span>🔖 Later</span></div>
+              <div class="sl-label">Channels</div>
+              <div id="chanList" class="chan-list"></div>
+            </aside>
+            <div class="chan-main">
+              <div class="chan-title" id="chanTitle">#atlas</div>
+              <div class="msgs" id="msgs"></div>
+              <div class="sl-composer">
+                <button class="sl-attach" id="slackAttach" title="Attach a file">＋</button>
+                <input class="sl-input" id="slackInput" placeholder="Message #atlas" autocomplete="off">
+                <button class="sl-send" id="slackSend" title="Send">➤</button>
+              </div>
             </div>
           </div>
-          <div class="ai-chips" id="aiChips"></div>
-          <div class="ai-composer" id="aiComposer"></div>
-        </div>
-        <aside class="ai-side">
-          <div class="ai-sec">
-            <div class="ai-sec-h">Connectors <span class="ai-hint">what EdgeAI can touch</span></div>
-            <div id="connectors"></div>
-          </div>
-          <div class="ai-sec grow">
-            <div class="ai-sec-h">Activity <span class="ai-hint">every tool call, live</span></div>
-            <div class="ai-feed" id="aiFeed"><div class="feed-idle mono">no activity</div></div>
-            <button class="btn stop" id="aiStop" style="display:none">■ Stop Clod</button>
-          </div>
-        </aside>
-      </div>
 
-      <!-- BROK (free-tier AI, parody) -->
-      <div class="pane" id="pane-brok">
-        <div class="brok">
-          <div class="brok-banner">⚠️ <b>Brok Free</b> — conversations may be used to train Brok. Brok remembers. Brok never forgets. <u>Upgrade</u></div>
-          <div class="ai-chat" id="brokChat">
-            <div class="ai-hello"><div class="ai-orb brok-orb"></div>
-              <div><b>Brok</b><br><span>sup. drop files or ask me anything. i'm basically free for a reason.</span></div></div>
+          <!-- GMAUL (in Safari) -->
+          <div class="pane" id="pane-mail">
+            <aside class="mail-list" id="mailList"></aside>
+            <div class="mail-read" id="mailRead"><div class="mail-empty">Select a message</div></div>
           </div>
-          <div class="ai-chips"><button class="chip" id="brokUpload">📎 Upload from oogle rive</button></div>
-        </div>
-      </div>
+
+          <!-- DOOGLE DRIVE -->
+          <div class="pane" id="pane-drive">
+            <div class="gd">
+              <div class="gd-top"><span class="gd-logo">🗂️ <b>Doogle</b> Drive</span>
+                <div class="gd-search">🔍 <span>Search in Drive</span></div></div>
+              <div class="gd-body">
+                <aside class="gd-nav">
+                  <button class="gd-new">＋ &nbsp;New</button>
+                  <div class="gd-nav-i on">📁 My Drive</div>
+                  <div class="gd-nav-i">👥 Shared with me</div>
+                  <div class="gd-nav-i">🕒 Recent</div>
+                  <div class="gd-nav-i">🗑 Trash</div>
+                  <div class="gd-store"><div class="gd-bar"><i style="width:62%"></i></div>9.3 GB of 15 GB used</div>
+                </aside>
+                <div class="drive" id="driveMain"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- CLAWD -->
+          <div class="pane" id="pane-ai">
+            <aside class="cl-rail">
+              <button class="cl-new">✚ &nbsp;New chat</button>
+              <div class="sl-label">Recents</div>
+              <div class="cl-chat-i on">ATLAS engagement</div>
+              <div class="cl-chat-i">Untitled</div>
+              <div class="cl-chat-i">draft: partner one-pager</div>
+            </aside>
+            <div class="ai-main">
+              <div class="ai-chat" id="aiChat"></div>
+              <div class="ai-chips" id="aiChips"></div>
+              <div class="ai-composer" id="aiComposer"></div>
+              <div class="cl-model mono">Clawd Sonnet 5 · Workspace plan · <span style="color:var(--mint)">no training</span></div>
+            </div>
+            <aside class="ai-side">
+              <div class="ai-sec">
+                <div class="ai-sec-h">Capabilities <span class="ai-hint">what Clawd can touch</span></div>
+                <div id="connectors"></div>
+              </div>
+              <div class="ai-sec grow">
+                <div class="ai-sec-h">Tool activity <span class="ai-hint">click any event to inspect</span></div>
+                <div class="ai-feed" id="aiFeed"><div class="feed-idle mono">no activity</div></div>
+                <button class="btn stop" id="aiStop" style="display:none">■ Stop Clawd</button>
+              </div>
+            </aside>
+          </div>
+
+          <!-- BROK -->
+          <div class="pane" id="pane-brok">
+            <div class="brok">
+              <div class="brok-banner">⚠️ <b>Brok Free</b> — conversations may be used to train Brok. Brok remembers. Brok never forgets. <u>Upgrade</u></div>
+              <div class="ai-chat" id="brokChat">
+                <div class="ai-hello"><div class="ai-orb brok-orb"></div>
+                  <div><b>Brok</b><br><span>sup. drop files or ask me anything. i'm basically free for a reason.</span></div></div>
+              </div>
+              <div class="ai-chips"><button class="chip" id="brokUpload">📎 Upload from Doogle Drive</button></div>
+            </div>
+          </div>
+
+          <!-- REPELLIT -->
+          <div class="pane" id="pane-code">
+            <aside class="pr-list" id="prList"></aside>
+            <div class="pr-main" id="prMain"><div class="mail-empty">Select a pull request</div></div>
+          </div>
+
+          <!-- SAFARI: partner pricing page + Clawd extension -->
+          <div class="pane" id="pane-web">
+            <div class="web-page" id="webPage">
+              <div class="mail-empty">No page open. Links from Slouch and Gmaul open here.</div>
+            </div>
+            <aside class="web-ext" id="webExt" style="display:none">
+              <div class="we-head"><span class="we-orb"></span><b>Clawd</b> <span class="mono" style="font-size:10px;color:var(--faint)">for Chrome</span></div>
+              <div class="we-body" id="weBody"></div>
+            </aside>
+          </div>
 
         </div><!-- /winbody -->
       </div><!-- /macwin -->
 
       <!-- dock -->
       <nav class="dock" id="dock">
-        <button class="rbtn dockapp" data-pane="chat" title="Slick"><span class="dockic">💬</span><span class="docklbl">Slick</span><span class="rbadge" id="b-chat"></span></button>
-        <button class="rbtn dockapp" data-pane="mail" title="Gmaul (Safari)"><span class="dockic">🧭</span><span class="docklbl">Gmaul</span><span class="rbadge" id="b-mail"></span></button>
-        <button class="rbtn dockapp" data-pane="drive" title="oogle rive"><span class="dockic">🗂️</span><span class="docklbl">oogle rive</span><span class="rbadge" id="b-drive"></span></button>
-        <button class="rbtn dockapp" data-pane="ai" title="Clod"><span class="dockic">✦</span><span class="docklbl">Clod</span><span class="rbadge" id="b-ai"></span></button>
+        <button class="rbtn dockapp" data-pane="desk" title="Finder"><span class="dockic">🖥️</span><span class="docklbl">Finder</span></button>
+        <button class="rbtn dockapp" data-pane="chat" title="Slouch"><span class="dockic">💬</span><span class="docklbl">Slouch</span><span class="rbadge" id="b-chat"></span></button>
+        <button class="rbtn dockapp" data-pane="mail" title="Gmaul"><span class="dockic">✉️</span><span class="docklbl">Gmaul</span><span class="rbadge" id="b-mail"></span></button>
+        <button class="rbtn dockapp" data-pane="web" title="Safari"><span class="dockic">🧭</span><span class="docklbl">Safari</span><span class="rbadge" id="b-web"></span></button>
+        <button class="rbtn dockapp" data-pane="drive" title="Doogle Drive"><span class="dockic">🗂️</span><span class="docklbl">Drive</span><span class="rbadge" id="b-drive"></span></button>
+        <button class="rbtn dockapp" data-pane="ai" title="Clawd"><span class="dockic">🦞</span><span class="docklbl">Clawd</span><span class="rbadge" id="b-ai"></span></button>
         <button class="rbtn dockapp" data-pane="brok" title="Brok"><span class="dockic">🤪</span><span class="docklbl">Brok</span><span class="rbadge" id="b-brok"></span></button>
         <button class="rbtn dockapp" data-pane="code" id="railCode" style="display:none" title="Repellit"><span class="dockic">⌥</span><span class="docklbl">Repellit</span><span class="rbadge" id="b-code"></span></button>
         <span class="dock-sep"></span>

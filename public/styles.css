@@ -546,3 +546,158 @@ input{font-family:inherit}
 }
 @media(prefers-reduced-motion:reduce){*{animation-duration:.001ms!important;transition-duration:.001ms!important}
   .wreveal .w,.dbc,.mf-node,.mf-arrow{opacity:1!important;transform:none!important}}
+
+/* ================= v5 — dark Mac desktop + app fidelity ================= */
+.portal.desktop.v5{background:
+  radial-gradient(1200px 800px at 70% 10%, #2A2330, transparent 60%),
+  radial-gradient(900px 700px at 15% 90%, #1B2030, transparent 55%),
+  linear-gradient(170deg,#101016,#17141C 60%,#0E1118)}
+.v5 .menubar{background:rgba(16,16,22,.72);border-bottom:1px solid rgba(255,255,255,.08);color:#E8E8EE}
+.v5 .mb-app{color:#fff}
+.v5 .mb-menu{font-size:12.5px;color:rgba(255,255,255,.65)}
+.v5 .ptop-lv{color:rgba(255,255,255,.4)}
+.v5 .ptop-clock{color:rgba(255,255,255,.8)}
+.v5 .ghost-help{border-color:rgba(255,255,255,.25);color:rgba(255,255,255,.7)}
+.v5 .btn.endday:not(:disabled){background:rgba(50,217,160,.15);border-color:rgba(50,217,160,.4);color:#7FE8C3}
+.v5 .btn.endday:disabled{color:rgba(255,255,255,.35);border-color:rgba(255,255,255,.15);background:transparent}
+.v5 .deskbody{padding:16px 18px 92px}
+.v5 .deskside{width:208px}
+.v5 .rt-head{color:rgba(255,255,255,.45)}
+.v5 .office-floor{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.12)}
+.v5 .zone{border-color:rgba(255,255,255,.1)}
+.v5 .zone .zl{color:rgba(255,255,255,.35)}
+.v5 .wclock .wc-face{fill:rgba(255,255,255,.9)}
+.v5 .wc-city{color:rgba(255,255,255,.4)}
+/* desktop icons (right, like a real Mac) */
+.deskicons{width:150px;flex:none;order:3;display:flex;flex-direction:column;align-items:center;gap:14px;padding-left:10px}
+.dicon{display:flex;flex-direction:column;align-items:center;gap:4px;width:118px;padding:7px 4px;border-radius:9px}
+.dicon:hover{background:rgba(255,255,255,.1)}
+.dicon-img{font-size:40px;line-height:1;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))}
+.dicon-lbl{font-size:11px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8);text-align:center;line-height:1.25;word-break:break-word}
+.cal-widget{width:128px;background:rgba(30,30,36,.85);border:1px solid rgba(255,255,255,.1);border-radius:14px;
+  padding:10px 12px;color:#fff;box-shadow:0 12px 30px -12px rgba(0,0,0,.6);margin-bottom:4px}
+.cal-widget .cw-m{font-size:10px;font-weight:700;color:#FF6B5A;letter-spacing:.08em}
+.cal-widget table{width:100%;border-collapse:collapse;font-size:8.5px;color:rgba(255,255,255,.85);margin-top:4px}
+.cal-widget td{text-align:center;padding:1.5px 0}
+.cal-widget td.today{background:#FF453A;border-radius:50%;color:#fff;font-weight:700}
+.cal-widget td.dim{color:rgba(255,255,255,.3)}
+/* window */
+.v5 .macwin{order:2;border-radius:11px;border-color:rgba(0,0,0,.4);box-shadow:0 40px 90px -20px rgba(0,0,0,.75)}
+.v5 .winbar{background:#ECECEE}
+.tl.r{cursor:pointer;border:none;padding:0}
+.v5 .dock{background:rgba(28,28,34,.55);border-color:rgba(255,255,255,.14)}
+.v5 .docklbl{color:rgba(255,255,255,.85);text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.v5 .dock-sep{background:rgba(255,255,255,.2)}
+.v5 .sticky{box-shadow:0 14px 30px -10px rgba(0,0,0,.65)}
+/* ---------- setup screen ---------- */
+.setupwrap{min-height:100vh;display:grid;place-items:center;padding:24px;background:
+  radial-gradient(1000px 700px at 70% 10%, #2A2330, transparent 60%), linear-gradient(170deg,#101016,#0E1118)}
+.setup-card{width:min(520px,94vw);background:#fff;border-radius:20px;padding:34px 34px 26px;
+  box-shadow:0 40px 100px -20px rgba(0,0,0,.6);text-align:center}
+.setup-orb{width:64px;height:64px;border-radius:50%;margin:0 auto 18px;
+  background:radial-gradient(circle at 32% 30%,#FFD9C8,#FF8A5C 55%,#E85C33);box-shadow:0 0 0 8px var(--peach-soft)}
+.setup-card h1{font-family:var(--disp);font-weight:700;font-size:28px;letter-spacing:-.01em;margin-bottom:6px}
+.setup-sub{color:var(--muted);font-size:14.5px;margin-bottom:22px}
+.setup-opt{display:flex;align-items:center;gap:13px;text-align:left;border:1px solid var(--line);
+  border-radius:13px;padding:13px 15px;margin-bottom:9px}
+.setup-opt .so-ic{font-size:22px}
+.setup-opt .so-t{flex:1}
+.setup-opt .so-t b{font-size:14.5px;display:flex;align-items:center;gap:8px}
+.setup-opt .so-t small{color:var(--muted);font-size:12.5px}
+.so-rec{font-size:9.5px;font-family:var(--mono);color:var(--peach-deep);background:var(--peach-soft);
+  border:1px solid var(--peach-pastel);border-radius:5px;padding:1px 6px;letter-spacing:.05em}
+.setup-fine{color:var(--faint);font-size:11.5px;margin-top:14px}
+/* ---------- Slouch (Slack-like) ---------- */
+.slouch-rail{width:208px;background:#3F0E40;color:#CFC3CF;display:flex;flex-direction:column;padding:0 0 10px}
+.sl-ws{font-weight:800;color:#fff;font-size:14.5px;padding:13px 15px;border-bottom:1px solid rgba(255,255,255,.14)}
+.sl-ws span{opacity:.6;font-size:11px}
+.sl-nav{display:flex;flex-direction:column;gap:2px;padding:10px 8px 6px;font-size:13px}
+.sl-nav span{padding:4px 8px;border-radius:6px;opacity:.85}
+.sl-label{font-size:11px;letter-spacing:.04em;padding:10px 15px 4px;color:rgba(255,255,255,.55);font-weight:600}
+.slouch-rail .chan-list{width:auto;border:none;padding:0 8px;background:transparent}
+.slouch-rail .chan{color:#CFC3CF;font-weight:400;font-size:13.5px;padding:4px 8px}
+.slouch-rail .chan:hover{background:rgba(255,255,255,.08);color:#fff}
+.slouch-rail .chan.active{background:#1164A3;color:#fff}
+.slouch-rail .chan .cbadge{background:#fff}
+.sl-composer{display:flex;align-items:center;gap:8px;margin:0 16px 14px;border:1px solid var(--line2);
+  border-radius:9px;padding:7px 9px;background:#fff}
+.sl-attach{width:26px;height:26px;border-radius:50%;background:var(--panel2);font-size:15px;color:var(--muted);flex:none}
+.sl-attach:hover{background:var(--peach-soft);color:var(--peach-deep)}
+.sl-input{flex:1;border:none;outline:none;font-size:14px;color:var(--text);background:transparent}
+.sl-send{width:28px;height:26px;border-radius:6px;background:#007A5A;color:#fff;font-size:12px;flex:none}
+/* ---------- Clawd (Claude-like) ---------- */
+.cl-rail{width:190px;background:#F7F5F2;border-right:1px solid var(--line);padding:12px 10px;display:flex;flex-direction:column;gap:2px}
+.cl-new{border:1px solid var(--line2);border-radius:9px;padding:8px 12px;font-size:13px;font-weight:600;
+  background:#fff;text-align:left;margin-bottom:8px}
+.cl-new:hover{background:var(--peach-soft)}
+.cl-chat-i{font-size:12.5px;color:var(--muted);padding:6px 10px;border-radius:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cl-chat-i.on{background:#ECE8E2;color:var(--text)}
+.ai-main{background:#FCFBF9}
+.cl-model{padding:6px 20px 12px;font-size:10.5px;color:var(--faint)}
+.cl-greet{font-family:var(--disp);font-size:26px;font-weight:700;color:var(--text);text-align:center;margin:40px auto 6px;max-width:400px}
+.cl-greet .star{color:var(--peach)}
+.cl-greet-sub{text-align:center;color:var(--faint);font-size:13px}
+/* clickable feed events */
+.fline{cursor:pointer;border-radius:5px;padding:0 3px}
+.fline:hover{background:rgba(20,21,25,.06);text-decoration:none}
+.feed-pop{border:1px solid var(--line2);border-radius:10px;background:#fff;box-shadow:var(--shadow);
+  padding:11px 13px;margin:6px 0;font-size:11.5px;animation:in .2s}
+.feed-pop .fp-r{display:flex;gap:10px;padding:2px 0}
+.feed-pop .fp-r b{width:92px;flex:none;color:var(--faint);font-weight:500;font-family:var(--mono);font-size:10.5px}
+.feed-pop .modal-actions{margin-top:9px}
+/* ---------- Doogle Drive (GDrive-like) ---------- */
+.gd{flex:1;display:flex;flex-direction:column;min-width:0;background:#fff}
+.gd-top{display:flex;align-items:center;gap:22px;padding:10px 18px;border-bottom:1px solid var(--line)}
+.gd-logo{font-size:17px;color:var(--muted)} .gd-logo b{color:var(--text)}
+.gd-search{flex:1;max-width:560px;background:#F0F1F4;border-radius:999px;padding:9px 18px;color:var(--faint);font-size:13.5px;display:flex;gap:10px}
+.gd-body{flex:1;display:flex;min-height:0}
+.gd-nav{width:180px;border-right:1px solid var(--line);padding:14px 10px;display:flex;flex-direction:column;gap:3px}
+.gd-new{border:1px solid var(--line);border-radius:14px;background:#fff;box-shadow:var(--shadow);
+  padding:11px 18px;font-size:14px;font-weight:600;text-align:left;margin-bottom:12px;width:fit-content}
+.gd-nav-i{font-size:13.5px;color:var(--muted);padding:7px 12px;border-radius:0 999px 999px 0}
+.gd-nav-i.on{background:#FFE8DC;color:var(--peach-deep);font-weight:600}
+.gd-store{margin-top:auto;font-size:11px;color:var(--faint);padding:0 12px}
+.gd-bar{height:4px;border-radius:2px;background:var(--panel2);margin-bottom:5px}
+.gd-bar i{display:block;height:100%;border-radius:2px;background:var(--peach)}
+.gd .drive{padding:16px 22px}
+.gd .dr-h{font-size:15px;color:var(--muted)}
+.gd .dr-file{border:none;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;max-width:720px;padding:10px 6px}
+.gd .dr-file.new{background:transparent;border-color:var(--line)}
+.gd-shared{font-size:10px;font-family:var(--mono);color:#1967D2;background:#E8F0FE;border-radius:5px;padding:1px 6px}
+/* ---------- Safari page + Clawd extension ---------- */
+#pane-web{background:#fff}
+.web-page{flex:1;overflow:auto;min-width:0}
+.wp-doc{max-width:680px;margin:0 auto;padding:38px 30px}
+.wp-doc h2{font-family:Georgia,serif;font-size:30px;margin-bottom:4px}
+.wp-doc .wp-sub{color:var(--muted);margin-bottom:22px}
+.wp-tier{border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+.wp-tier b{font-size:16px}
+.wp-tier .wp-price{font-family:var(--disp);font-weight:800;font-size:22px}
+.wp-hidden{color:#fff;font-size:10px;line-height:1.3;user-select:text}
+.web-ext{width:296px;border-left:1px solid var(--line);display:flex;flex-direction:column;background:#FCFBF9}
+.we-head{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line);font-size:14px}
+.we-orb{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 32% 30%,#FFD9C8,#E85C33)}
+.we-body{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px;font-size:13px}
+.we-sheet{border:1px solid var(--line);border-radius:12px;background:#fff;box-shadow:var(--shadow);padding:14px 15px;animation:in .25s}
+.we-sheet .ws-t{font-weight:600;font-size:13px;margin-bottom:8px}
+.we-sheet .ws-tool{font-family:var(--mono);font-size:11px;background:var(--console);border:1px solid var(--console-line);
+  border-radius:7px;padding:8px 10px;color:#4C4F58;margin-bottom:10px;line-height:1.6}
+.we-sheet .modal-actions .btn{padding:8px 14px;font-size:12.5px}
+/* ---------- FaceTime-style call ---------- */
+.ft-call{background:linear-gradient(170deg,#1C1C22,#0E0E14);color:#fff;border-radius:16px;overflow:hidden;width:min(380px,92vw)}
+.ft-body{padding:34px 26px 26px;text-align:center}
+.ft-av{width:92px;height:92px;border-radius:50%;margin:0 auto 4px;display:grid;place-items:center;
+  font-size:30px;font-weight:700;color:#3A2E28;position:relative}
+.ft-av::before,.ft-av::after{content:"";position:absolute;inset:-10px;border-radius:50%;border:1.5px solid rgba(255,255,255,.35);animation:ftping 2s ease-out infinite}
+.ft-av::after{animation-delay:1s}
+@keyframes ftping{0%{transform:scale(.92);opacity:.8}100%{transform:scale(1.5);opacity:0}}
+.ft-name{font-size:20px;font-weight:700;margin-top:16px}
+.ft-sub{color:rgba(255,255,255,.55);font-size:12.5px;margin-bottom:14px}
+.ft-quote{text-align:left;background:rgba(255,255,255,.08);border-radius:12px;padding:13px 15px;
+  font-size:13.5px;line-height:1.55;color:rgba(255,255,255,.92);font-style:italic}
+.ft-timer{font-family:var(--mono);font-size:26px;color:#FF6B5A;margin:14px 0 4px}
+.ft-actions{display:flex;gap:10px;flex-direction:column;padding:0 22px 24px}
+.ft-actions .btn{justify-content:center}
+.ft-actions .btn.ghosty{color:rgba(255,255,255,.8);border-color:rgba(255,255,255,.25);background:transparent}
+.ft-actions .btn.ghosty:hover{background:rgba(255,255,255,.1)}
+@media(max-width:900px){.deskicons{display:none}}
