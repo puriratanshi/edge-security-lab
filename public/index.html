@@ -17,17 +17,19 @@
   <div class="gate">
     <div class="gate-brand"><span class="gdot"></span>Edge Workspace</div>
     <h1>This portal is a simulation.<br>Your judgment isn't.</h1>
-    <p class="gate-sub">You're about to work one very ordinary day at Disruptive Edge — chat, mail, Drive, and the EdgeAI assistant, all live. Some of what lands on you today is real work. Some of it only looks like real work. Nobody will tell you which is which until the debrief.</p>
+    <p class="gate-sub">You're about to work one very ordinary day at Disruptive Edge — chat, mail, Drive, and the Clawd assistant, all live. Some of what lands on you today is real work. Some of it only looks like real work. Nobody will tell you which is which until the debrief.</p>
     <ul class="gate-rules">
       <li><b>Do your job.</b> Completing real tasks scores. Reporting everything doesn't — paranoia has a price here too.</li>
       <li><b>Everything is inspectable.</b> Hover links. Read permission screens. Open the connector panel.</li>
+      <li><b>Three hints, at a price.</b> The 💡 in the menu bar gives a nudge: 5 points for the first, 10 for the second, 15 for the third. The leaderboard shows how many you used.</li>
       <li><b>Scores stay silent until day's end.</b> Then you see every call you made, and what each thing really was.</li>
     </ul>
     <div class="gate-roles">
-      <span class="gr-label">Your lane</span>
-      <button class="rolechip" data-role="field">🧭 Field<small>clients, decks, ops</small></button>
-      <button class="rolechip" data-role="dev">⌨️ Builder<small>I review code &amp; ship</small></button>
+      <span class="gr-label">Your role</span>
+      <button class="rolechip" data-role="field">🧭 Consultant<small>clients, decks, negotiations</small></button>
+      <button class="rolechip" data-role="dev">⌨️ FDE<small>forward-deployed engineer</small></button>
     </div>
+    <p class="gate-roleinfo" id="roleInfo"></p>
     <div class="gate-row">
       <input id="aliasInput" maxlength="24" placeholder="Pick a handle for the leaderboard" autocomplete="off">
       <button class="btn primary" id="gateGo">Clock in</button>
@@ -59,10 +61,11 @@
     <h1 id="briefTitle"></h1>
     <p class="brief-text" id="briefText"></p>
     <div class="how3">
-      <div class="h3s"><b>① Work the day</b><small>Chat, mail, Drive, EdgeAI — do your actual tasks. They score.</small></div>
+      <div class="h3s"><b>① Work the day</b><small>Slaack, Gmaul, Drive, Clawd — do your actual tasks. They score.</small></div>
       <div class="h3s"><b>② Trust carefully</b><small>Some of what arrives is fake. Nothing is labeled. Report what smells off.</small></div>
       <div class="h3s"><b>③ The debrief</b><small>Scores stay secret until you end the day — then every call is revealed.</small></div>
     </div>
+    <div class="cast" id="briefCast"></div>
     <div class="brief-tips" id="briefTips"></div>
     <div class="brief-nav">
       <button class="btn ghosty" id="briefBack">Back</button>
@@ -95,6 +98,7 @@
       <span class="ptop-lv mono" id="playLv"></span>
       <div class="ptop-spacer"></div>
       <button class="ghost-help" id="helpBtn" title="Replay the tour">?</button>
+      <button class="hint-btn" id="hintBtn" title="Hints cost points">💡 <span id="hintLeft">3</span></button>
       <div class="streak mono" id="streakChip" style="display:none">⚡ <b id="streakN"></b></div>
       <span class="mb-ico">🛜</span><span class="mb-ico">🔋</span>
       <div class="ptop-clock mono" id="clock">09:00</div>
@@ -191,7 +195,7 @@
               <div class="ai-chat" id="aiChat"></div>
               <div class="ai-chips" id="aiChips"></div>
               <div class="ai-composer" id="aiComposer"></div>
-              <div class="cl-model mono">Clawd Sonnet 5 · Workspace plan · <span style="color:var(--mint)">no training</span></div>
+              <div class="cl-model mono">Clawd 5.3.0 · Sonnet 5 · Workspace plan · <span style="color:var(--mint)">no training</span></div>
             </div>
             <aside class="ai-side">
               <div class="ai-sec">
@@ -249,6 +253,7 @@
         <button class="rbtn dockapp" data-pane="brok" title="Brok"><span class="dockic">🦝</span><span class="docklbl">Brok</span><span class="rbadge" id="b-brok"></span></button>
         <button class="rbtn dockapp" data-pane="code" id="railCode" style="display:none" title="Repellit"><span class="dockic">⌥</span><span class="docklbl">Repellit</span><span class="rbadge" id="b-code"></span></button>
         <span class="dock-sep"></span>
+        <button class="dockapp" id="dockTerm" title="Terminal"><span class="dockic">⬛</span><span class="docklbl">Terminal</span></button>
         <button class="dockapp deco" data-joke="DoodleSign says: nothing to sign. Suspiciously quiet, honestly."><span class="dockic">🖋️</span><span class="docklbl">DoodleSign</span></button>
         <button class="dockapp deco" data-joke="Zapper has 47 zaps running. Nobody remembers what 46 of them do."><span class="dockic">⚡</span><span class="docklbl">Zapper</span></button>
       </nav>
@@ -266,6 +271,7 @@
       <div class="db-barwrap"><div class="db-bar" id="dbBar"></div><div class="db-passmark" id="dbPassmark"></div></div>
       <div class="db-verdict" id="dbVerdict"></div>
     </div>
+    <div class="db-tiles" id="dbTiles"></div>
     <div class="db-cards" id="dbCards"></div>
     <div class="brief-nav">
       <button class="btn ghosty" id="dbRetry">Replay this day</button>

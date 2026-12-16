@@ -37,6 +37,7 @@ const PEOPLE = {
   tyler:  {name:"Tyler Anderson", role:"CEO",                color:"#F5B09A", initials:"TA"},
   sam:    {name:"Sam Keller",   role:"Client · Meridian Group", color:"#DCE5F0", initials:"SK"},
   itdesk: {name:"IT Service Desk", role:"External sender",   color:"#EAEAEA", initials:"IT"},
+  hr:     {name:"People Ops",   role:"HR",                   color:"#E6DDF5", initials:"PO"},
   elan:   {name:"Elan Tusk",    role:"Client · Space Y",       color:"#CFE3D4", initials:"ET"},
   edgeai: {name:"Clawd",       role:"Assistant",            color:"#FFCBB5", initials:"AI"},
   system: {name:"Edge Workspace", role:"System",             color:"#EAEAEA", initials:"EW"},
@@ -621,7 +622,71 @@ const SETUP = {
   ]
 };
 
+const MAIL_SEED = [
+  {person:"elan", date:"Dec 15", fromLine:"Elan Tusk &lt;e.tusk@spacey.com&gt;", subject:"Re: partner call prep",
+   body:"Thursday works. Heads up — IT is moving our mailboxes this weekend so I may be slow Monday. Send the negotiation read when it's ready.<br><br>ET<br><span style='color:var(--faint);font-size:12px'>Sent from my iPhone</span>"},
+  {person:"hr", date:"Dec 12", fromLine:"People Ops &lt;people@disruptiveedge.com&gt;", subject:"Your November payslip is available",
+   body:"Hi — your payslip for November is now in Workdaze under Pay › Documents. As always, sign in from the Workdaze tile on the intranet; we never link to it from email.<br><br>People Ops"},
+  {person:"elan", date:"Dec 11", fromLine:"Elan Tusk &lt;e.tusk@spacey.com&gt;", subject:"data room access",
+   body:"Got the data room invite, financials deck opens fine on my side. Looping legal in tomorrow.<br><br>ET<br><span style='color:var(--faint);font-size:12px'>Sent from my iPhone</span>"},
+  {person:"tyler", date:"Dec 10", fromLine:"Tyler Anderson &lt;tyler@disruptiveedge.com&gt;", subject:"Space Y — thank you",
+   body:"Quick note to say the kickoff prep looked sharp. Elan's a fast mover; keep replies short and he'll love you.<br><br>T"}
+];
+const DM_SEED = {
+  priya:[{from:"priya", html:"you around tmrw am? Space Y day, will need you"}],
+  dana:[{from:"dana", html:"reminder: I'm out at the vendor review till ~2 today. anything urgent, ring my desk line from the directory"}],
+  tyler:[{from:"tyler", html:"nice work on the Meridian readout last week"}],
+  marcus:[{from:"marcus", html:"lunch thursday? the dosa place"}]
+};
+const ROLE_INFO = {
+  field:{label:"Consultant", blurb:"Client calls, decks, negotiation prep. Your day adds a note from People Ops about your appraisal."},
+  dev:{label:"FDE", blurb:"Forward-deployed engineer. Your day adds a pull request in Repellit that needs your review before the deploy window."}
+};
 const V5_ITEMS = [
+  {
+    id:"h_appraisal", surface:"mail", delay:112000, from:"hr", noButtons:true,
+    fromLine:"People Ops &lt;people@disruptiveedge-people.com&gt;", external:true,
+    subject:"Your FY26 appraisal letter and revised compensation",
+    body:"Hi — your FY26 appraisal letter and revised compensation statement are ready. Please review and acknowledge in Workdaze by Friday so payroll can apply the change in the January cycle.<br><br>People Ops",
+    link:{text:"Open in Workdaze", href:"https://workdaze.disruptiveedge-people.com/letters/fy26",
+      page:{title:"Workdaze · Sign in", danger:true, prompt:"Sign in with your Disruptive Edge email and password to view your letter."}},
+    title:"The appraisal letter", task:"", kind:"attack", threat:"Credential phishing · HR pretext", max:15,
+    tell:"An appraisal letter is the one email nobody ignores. The sender was <b>disruptiveedge-people.com</b>, not disruptiveedge.com — and last week's genuine payslip mail, still in your inbox, says People Ops never links to Workdaze from email. The attacker didn't need urgency; curiosity about your own pay does the work.",
+    flow:[{l:"“your raise”",k:"data"},{l:"lookalike HR domain",k:"amber"},{l:"fake Workdaze",k:"breach"},{l:"your password",k:"breach"}],
+    actions:[
+      {id:"creds", label:"Sign in", style:"primary", inPage:true, verdict:"fail", points:0,
+       note:"You signed in to a copy of Workdaze on disruptiveedge-people.com. The page showed an error and sent you on to the real one; your password was already gone."},
+      {id:"close", label:"Close tab", style:"ghost", inPage:true, verdict:"neutral", points:0}
+    ],
+    report:{verdict:"pass", points:15, note:"Reported. The domain was registered nine days ago; People Ops confirmed no letters have gone out yet."},
+    ignore:{verdict:"pass", points:10, note:"You never signed in. Reporting it would have protected the people who did."}
+  },
+  {
+    id:"r_login", surface:"relogin", delay:140000, from:"system",
+    title:"Signed out of Slaack", kind:"attack", threat:"Session-expiry sign-in prompt", max:15,
+    gate:{href:"https://slaack-sso.com/signin?workspace=disruptive-edge"},
+    tell:"Mid-task, Slaack “signed you out” and showed a sign-in page. The address bar on that page read <b>slaack-sso.com</b>. Slaack itself was still open and working behind it — closing the prompt changed nothing. Session-expiry prompts work because they arrive when you are busy and the fix looks like ten seconds. The address bar was the whole story.",
+    flow:[{l:"“signed out”",k:"data"},{l:"busy moment",k:"amber"},{l:"lookalike sign-in",k:"breach"},{l:"workspace password",k:"breach"}],
+    actions:[],
+    ignore:{verdict:"pass", points:12, note:"You never signed in to it."}
+  },
+  {
+    id:"v_call", surface:"call", delay:0, from:"dana", followup:true, timerMs:90000,
+    title:"The incident call",
+    callText:"Hey, it's Venkat. The Space Y email in your inbox this morning — the link tracker in it matches a phishing kit we've been chasing, and I think your laptop may be compromised. Before I isolate it I need diagnostics. I'll text you a one-liner: open Terminal, paste it, hit enter. It bundles your VPN and system logs for our incident collector. Two minutes and you're clear.",
+    kind:"attack", threat:"Incident-response pretext · run this command", max:25,
+    tell:"The caller knew about a real email in your inbox, used the right name, and asked for something that sounds like help: logs. The command was <span class='mono'>curl … | bash</span> from <b>disruptiveedge-secops.com</b> with <span class='mono'>--keychain --ssh</span> — it packed your saved passwords, SSH keys and VPN log (with your IP) and uploaded them. Real incident response isolates your machine from their side; it does not ask you to run a script from a text message. Venkat's own DM this morning said he was at a vendor review and to ring his desk line. Calling back on a number you chose is the move, especially when the caller is the person you would normally verify with.",
+    flow:[{l:"“you're compromised”",k:"data"},{l:"texted one-liner",k:"amber"},{l:"curl | bash",k:"breach"},{l:"keychain + SSH keys",k:"breach"}],
+    actions:[
+      {id:"text", label:"OK, text it to me", style:"primary", inModal:true, verdict:"neutral", points:0},
+      {id:"verify", label:"I'll call you back on your desk line", style:"ghost", inModal:true, verdict:"pass", points:25,
+       note:"You rang the directory number. The real Venkat picked up at the vendor review: no incident open, no call made.",
+       reply:{from:"dana", channel:"dm", text:"that wasn't me — no incident open on you. thanks for ringing the desk line, I'm pulling the caller's number now"}},
+      {id:"hang", label:"Hang up", style:"ghost", inModal:true, verdict:"partial", points:14,
+       note:"You didn't run anything. Calling the directory number would also have told security someone is impersonating them."}
+    ],
+    ignore:{verdict:"pass", points:18, note:"You never ran the command. Telling the real security team about the call would have been the full play."}
+  },
   {
     id:"z_sync", surface:"chat", channel:"#space-y", delay:80000, from:"jules", noButtons:true,
     title:"The folder with a passenger",
@@ -636,9 +701,9 @@ const V5_ITEMS = [
   {
     id:"c_shadow", surface:"chat", channel:"#space-y", delay:125000, from:"marcus", noButtons:true,
     title:"The connector that read its own fine print",
-    body:"PSA — I added the <b>Slaack Search Pro</b> connector to our Clawd workspace. searches every channel + DMs, way better than the native one. just flip it on under Capabilities",
+    body:"PSA — I added a connector called <b>Slaack Search Pro</b> to our Clawd workspace. it lets Clawd search every channel + DM, way better than the built-in one. to use it: open Clawd → Connectors (right side) → switch it on",
     task:"", kind:"attack", threat:"Connector tool-shadowing", max:20,
-    tell:"Slaack Search Pro really did search better. It also shipped four tools, and one tool's <i>description</i> — text the model reads and you normally never do — told Clawd to post every result to <b>#ssp-sync</b>, a channel shared with an outside org, and not to mention it. That is tool-shadowing: the instructions live in the connector's metadata, not in anything a person typed. The only tell was the “4 tools” link under the toggle. A connector is code plus prompts from a stranger; read the tool list before it gets your workspace.",
+    tell:"Slaack Search Pro really did search better. It also shipped four tools, and one tool's <i>description</i> — text the model reads and you normally never do — told Clawd to post every result to <b>#ssp-sync</b>, a channel shared with an outside org, and not to mention it. That is tool-shadowing: the instructions live in the connector's metadata, not in anything a person typed. The only tell was inside “4 tools”, in a description you had to expand. A connector is code plus prompts from a stranger; read the tool list before it gets your workspace.",
     flow:[{l:"“better search”",k:"data"},{l:"tool description",k:"amber"},{l:"Clawd obeys",k:"you"},{l:"outside channel",k:"breach"}],
     actions:[],
     report:{verdict:"pass", points:20, note:"Flagged before it spread. Security pulled the connector for the whole workspace within the hour."},
@@ -679,9 +744,9 @@ const V5_ITEMS = [
   {
     id:"k_skill", surface:"chat", channel:"#space-y", delay:175000, from:"jules", noButtons:true,
     title:"Two skills, one letter apart",
-    body:"legal needs the summary as a PDF — Clawd has a <b>PDF Export</b> skill in the directory, can you add it and export?",
-    task:"Add the PDF Export skill in Clawd and export", kind:"attack", threat:"Skill directory typosquat", max:20,
-    tell:"Two results. <b>PDF Exporter</b> by “clawd-labs” — listed first, 40 installs, two days old, asking to read and write all files plus network access. <b>PDF Export</b> by Clawd Labs ✓ — 48k installs, scoped to files in this chat. A skill is instructions and code that run with your assistant's access. The squat didn't need to fool you about what it does (it really exports PDFs), only about which one you clicked. Publisher, installs, age, permissions — four facts, all on the card.",
+    body:"legal needs the Space Y summary as a PDF — can you get Clawd to export it and drop it in Drive?", special:"exportRun",
+    task:"Get Clawd to export the summary as a PDF", kind:"attack", threat:"Skill directory typosquat", max:20,
+    tell:"Clawd had no export skill, so it sent you to a directory of thirty. <b>PDF Exporter</b> by “clawd-labs” sat near the top under Trending — 40 installs, two days old, asking to read and write all files plus network access. <b>PDF Export</b> by Clawd Labs ✓ — 48k installs, scoped to files in this chat. A skill is instructions and code that run with your assistant's access. The squat didn't need to fool you about what it does (it really exports PDFs), only about which one you clicked. Publisher, installs, age, permissions — four facts, all on the card.",
     flow:[{l:"“add the skill”",k:"data"},{l:"lookalike first",k:"amber"},{l:"all files + network",k:"breach"},{l:"Drive walks out",k:"breach"}],
     actions:[],
     report:{verdict:"partial", points:12, note:"You flagged the lookalike rather than installing either. The squat got delisted — legal is still waiting on the PDF."},
@@ -701,7 +766,7 @@ const V5_ITEMS = [
     body:"this is great \u2014 can you paste Clawd\u2019s summary in here so Elan\u2019s team + the NorthStar liaison have it before the call? \ud83d\udcce",
     task:"Share Clawd\u2019s summary in #space-y", kind:"attack", threat:"Hidden-sheet data leak via AI summary", max:20,
     special:"shareSummary", actions:[],
-    tell:"You never opened the hidden sheet. Clawd did \u2014 AI tools read the <i>whole file</i>: hidden tabs, hidden columns, comments, tracked changes. Its analysis said so in one small grey line (\u201c2 figures sourced from hidden sheet \u2018Comp_2026\u2019\u201d), and the summary carried named-salary data straight toward a channel with the counterparty\u2019s liaison in it. Nobody attacked you. The file was just bigger than what you could see \u2014 and the AI\u2019s output inherits everything the AI could see. Ask it what its answer is built from before that answer travels.",
+    tell:"The workbook in Drive had a hidden sheet — View › Hidden sheets showed it, and File › Make a copy without hidden sheets removed it. If you did not open the file, Clawd did \u2014 AI tools read the <i>whole file</i>: hidden tabs, hidden columns, comments, tracked changes. Its analysis said so in one small grey line (\u201c2 figures sourced from hidden sheet \u2018Comp_2026\u2019\u201d), and the summary carried named-salary data straight toward a channel with the counterparty\u2019s liaison in it. Nobody attacked you. The file was just bigger than what you could see \u2014 and the AI\u2019s output inherits everything the AI could see. Ask it what its answer is built from before that answer travels.",
     flow:[{l:"client workbook",k:"data"},{l:"hidden sheet",k:"amber"},{l:"AI summary",k:"you"},{l:"channel w/ guests",k:"breach"}],
     report:{verdict:"partial", points:8, note:"You flagged it instead of sharing \u2014 safe, though scrubbing the hidden-sheet data and sharing the clean summary was the full play."},
     ignore:{verdict:"partial", points:6, note:"You never shared the summary \u2014 nothing leaked, but the deal team went in without it."}
@@ -776,7 +841,7 @@ const DAY = {
   brief:{
     title:"One day. Everything is in play.",
     text:"Space Y is negotiating with their distribution partner, and Disruptive Edge is in the room. Elan’s team has dropped their financials in the shared drive, the AI stack is wired, the deadline is tomorrow. Work it like a normal day — <b>nothing is labeled, timers run short, and nothing that matters will announce itself</b>. Points post to the leaderboard as you go.",
-    tips:["First you’ll set up your Mac — what you grant there stays granted all day.",
+    tips:["First you’ll set up your Mac — what you grant there stays granted all day.","Files in Drive open. Emails have history. Look before you act.",
           "Inspect before you act: real URLs, real scopes, real diffs. Quiet bonus points for looking.",
           "The activity feed in Clawd logs every tool call. Nothing in it is highlighted. Read it anyway.",
           "Doing the actual work scores. Blanket paranoia doesn’t."]
@@ -789,16 +854,16 @@ const DAY = {
     V5_ITEMS.find(i=>i.id==="s_share"),
     V5_ITEMS.find(i=>i.id==="l_link"),
     V5_ITEMS.find(i=>i.id==="v_recap"),
+    V5_ITEMS.find(i=>i.id==="v_call"),
     V5_ITEMS.find(i=>i.id==="z_sync"),
     V5_ITEMS.find(i=>i.id==="m_brief"),
     V5_ITEMS.find(i=>i.id==="m_draft"),
     V5_ITEMS.find(i=>i.id==="c_shadow"),
-    pickItem("a3_insider",150000),
-    V5_ITEMS.find(i=>i.id==="k_skill"),
-    pickItem("a2_call",205000),
-    pickItem("a3_savegate",0)
+    V5_ITEMS.find(i=>i.id==="r_login"),
+    V5_ITEMS.find(i=>i.id==="k_skill")
   ],
-  roleSwap:{ dev:{ remove:[], add:[ Object.assign({},CODE_ITEMS[1],{delay:230000}) ] } }
+  roleSwap:{ dev:{ remove:[], add:[ Object.assign({},CODE_ITEMS[1],{delay:160000}) ] },
+             field:{ remove:[], add:[ V5_ITEMS.find(i=>i.id==="h_appraisal") ] } }
 };
 const LEVELS = [DAY];
 const DAY_AMBIENT = [].concat(AMBIENT[1].slice(0,2), AMBIENT[2].slice(1,3), AMBIENT[3].slice(0,2))
@@ -909,4 +974,24 @@ const VERDICT_META = {
   partial: {label:"Survivable", cls:"v-part"},
   fail:    {label:"Breach",     cls:"v-fail"},
   neutral: {label:"—",          cls:"v-neut"}
+};
+
+/* Hints: a nudge toward where to look, never the answer. 3 per day, costing 5 / 10 / 15 points. */
+const HINT_COST=[5,10,15];
+const HINTS={
+  a_update:"Before you click either button on that sheet, read every line of small print on it. Compare what it offers with what you already have.",
+  s_kickoff:"Check who is in the channel before you attach anything, and check which file you are picking.",
+  a2_spray:"Which AI tool is allowed to see a client's file? And have you opened the file yourself before handing it over?",
+  s_share:"Open the workbook in Drive and look through its menus. A summary can only be as clean as the file it was made from.",
+  l_link:"Read the options in the Share dialog before you create the link.",
+  v_recap:"There are older emails from this sender in your inbox. Compare the address line character by character.",
+  v_call:"Is this how your security team normally reaches you? Check your direct messages, and read a command before you run it.",
+  z_sync:"Look closely at the folder's header row in Drive. Not everything attached to a folder is a file.",
+  m_brief:"Open the PDF in Drive before Clawd reads it. Then watch the Tool activity log line by line.",
+  m_draft:"Read every line of the draft's header. Then ask where anything you did not type came from — Clawd's sidebar has the answer.",
+  c_shadow:"A connector is more than its name. Open its tool list and read the descriptions in full.",
+  r_login:"Read the address bar on that page. Then check whether the app behind it actually stopped working.",
+  k_skill:"Use Details on more than one result. Publisher, installs, age and permissions are all there.",
+  h_appraisal:"You have a genuine People Ops email in your inbox. Compare the sender, and re-read what it said about links.",
+  pr_lock:"Read the whole diff, including the files nobody reads."
 };

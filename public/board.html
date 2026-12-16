@@ -53,7 +53,7 @@
         const changed = last[p.alias]!==undefined && last[p.alias]!==p.total;
         return `<div class="row ${i===0?"lead":""} ${changed?"flash":""}">
           <span class="rank">${i+1}</span><span class="medal">${MEDALS[i]||""}</span>
-          <span class="name">${p.alias.replace(/[<>&]/g,"")}</span>
+          <span class="name">${p.alias.replace(/[<>&]/g,"")} <small style="font-weight:400;opacity:.6">${p.hints? "💡".repeat(Math.min(p.hints,3)) : "no hints"}</small></span>
           <span class="pts">${p.total} pts</span></div>`;
       }).join("");
       last=Object.fromEntries(list.map(p=>[p.alias,p.total]));

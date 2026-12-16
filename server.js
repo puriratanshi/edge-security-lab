@@ -35,7 +35,7 @@ app.get("/api/leaderboard", (_req, res) => {
 });
 
 app.post("/api/score", (req, res) => {
-  const { alias, total, max } = req.body || {};
+  const { alias, total, max, hints, role } = req.body || {};
   if (typeof alias !== "string" || !alias.trim() ||
       !Number.isFinite(total) || !Number.isFinite(max) ||
       total < -100 || total > 10000 || max <= 0 || max > 10000) {
@@ -46,6 +46,8 @@ app.post("/api/score", (req, res) => {
     alias: alias.trim().slice(0, 24),
     total: Math.round(total),
     max: Math.round(max),
+    hints: Math.max(0, Math.min(3, Math.round(Number(hints) || 0))),
+    role: role === "dev" ? "dev" : "field",
     ts: Date.now()
   });
   // keep the file bounded
