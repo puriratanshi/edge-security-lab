@@ -1053,6 +1053,7 @@ function startClocks(){
 function splitWords(el){
   if(!el || el.dataset.split) return;
   el.dataset.split="1";
+  $$("br",el).forEach(b=>b.replaceWith(" "));
   const words=el.textContent.split(/\s+/).filter(Boolean);
   el.innerHTML = words.map((w,i)=>`<span class="w" style="animation-delay:${80+i*70}ms">${esc(w)}</span>`).join(" ");
   el.classList.add("wreveal");

@@ -1,5 +1,7 @@
 # Edge Workspace — Security Lab
 
+**Live:** https://puriratanshi.github.io/edge-security-lab/
+
 An interactive training game for Disruptive Edge. Players work what looks like a
 normal day inside a simulated internal portal (chat, mail, Drive, and the
 "EdgeAI" assistant). Real tasks and attacks arrive mixed together; scoring is
