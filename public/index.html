@@ -17,7 +17,7 @@
   <div class="gate">
     <div class="gate-brand"><span class="gdot"></span>Edge Workspace</div>
     <h1>This portal is a simulation.<br>Your judgment isn't.</h1>
-    <p class="gate-sub">You're about to work a few ordinary days at Disruptive Edge — chat, mail, Drive, and the EdgeAI assistant, all live. Some of what lands on you today is real work. Some of it only looks like real work. Nobody will tell you which is which until the debrief.</p>
+    <p class="gate-sub">You're about to work one very ordinary day at Disruptive Edge — chat, mail, Drive, and the EdgeAI assistant, all live. Some of what lands on you today is real work. Some of it only looks like real work. Nobody will tell you which is which until the debrief.</p>
     <ul class="gate-rules">
       <li><b>Do your job.</b> Completing real tasks scores. Reporting everything doesn't — paranoia has a price here too.</li>
       <li><b>Everything is inspectable.</b> Hover links. Read permission screens. Open the connector panel.</li>
@@ -43,10 +43,10 @@
       <div class="gate-brand"><span class="gdot"></span>Edge Workspace · Security Lab</div>
       <div class="home-alias" id="homeAlias"></div>
     </div>
-    <h1 class="home-title">Three days. <br>Each one plays dirtier.</h1>
+    <h1 class="home-title">One day. <br>Can it trick you?</h1>
     <div class="levels" id="levelCards"></div>
     <div class="board">
-      <div class="board-head"><b>Team leaderboard</b><span id="boardMode" class="board-mode"></span></div>
+      <div class="board-head"><b>Team leaderboard</b><a class="btn ghosty" style="padding:5px 11px;font-size:12px;text-decoration:none" href="board.html" target="_blank">📺 Projector view</a><span id="boardMode" class="board-mode"></span></div>
       <div id="boardRows" class="board-rows"></div>
     </div>
   </div>
@@ -71,37 +71,42 @@
   </div>
 </section>
 
-<!-- ============ PLAY: the portal ============ -->
+<!-- ============ PLAY: EdgeOS desktop ============ -->
 <section class="screen" id="screen-play">
-  <div class="portal">
-    <header class="ptop">
-      <div class="ptop-brand"><span class="gdot"></span>Edge Workspace</div>
-      <div class="ptop-lv mono" id="playLv"></div>
+  <div class="portal desktop">
+    <header class="menubar">
+      <span class="mb-logo">🍊</span>
+      <b class="mb-app" id="winAppName">EdgeOS</b>
+      <span class="ptop-lv mono" id="playLv"></span>
       <div class="ptop-spacer"></div>
       <button class="ghost-help" id="helpBtn" title="Replay the tour">?</button>
       <div class="streak mono" id="streakChip" style="display:none">⚡ streak <b id="streakN"></b> · signals reduced</div>
+      <span class="mb-ico">🛜</span><span class="mb-ico">🔋</span>
       <div class="ptop-clock mono" id="clock">09:00</div>
       <button class="btn endday" id="endDay" disabled>End my day</button>
     </header>
-    <div class="pbody">
-      <nav class="rail">
-        <button class="rbtn active" data-pane="chat"><span class="ric">💬</span>Chat<span class="rbadge" id="b-chat"></span></button>
-        <button class="rbtn" data-pane="mail"><span class="ric">✉️</span>Mail<span class="rbadge" id="b-mail"></span></button>
-        <button class="rbtn" data-pane="drive"><span class="ric">🗂️</span>Drive<span class="rbadge" id="b-drive"></span></button>
-        <button class="rbtn" data-pane="ai"><span class="ric">✦</span>EdgeAI<span class="rbadge" id="b-ai"></span></button>
-        <button class="rbtn" data-pane="code" id="railCode" style="display:none"><span class="ric">⌥</span>Code<span class="rbadge" id="b-code"></span></button>
-        <div class="rail-split"></div>
-        <div class="rail-tasks">
-          <div class="rt-head">Tasks</div>
+    <div class="pbody deskbody">
+      <!-- desktop furniture -->
+      <aside class="deskside">
+        <div class="sticky" id="stickyTasks">
+          <div class="sticky-h">to-do ✎</div>
           <div id="taskList"></div>
         </div>
-        <div class="rail-split"></div>
         <div class="office">
-          <div class="rt-head">Around the office</div>
+          <div class="rt-head">around the office</div>
           <div class="office-floor" id="officeFloor"></div>
         </div>
         <div class="clocks" id="worldClocks"></div>
-      </nav>
+      </aside>
+
+      <!-- the active app window -->
+      <div class="macwin" id="macwin">
+        <div class="winbar">
+          <span class="tl r"></span><span class="tl y"></span><span class="tl g"></span>
+          <span class="wintitle" id="winTitle">Slick</span>
+        </div>
+        <div class="win-urlbar mono" id="winUrl" style="display:none"></div>
+        <div class="winbody">
 
       <!-- CHAT -->
       <div class="pane active" id="pane-chat">
@@ -151,10 +156,38 @@
           <div class="ai-sec grow">
             <div class="ai-sec-h">Activity <span class="ai-hint">every tool call, live</span></div>
             <div class="ai-feed" id="aiFeed"><div class="feed-idle mono">no activity</div></div>
-            <button class="btn stop" id="aiStop" style="display:none">■ Stop EdgeAI</button>
+            <button class="btn stop" id="aiStop" style="display:none">■ Stop Clod</button>
           </div>
         </aside>
       </div>
+
+      <!-- BROK (free-tier AI, parody) -->
+      <div class="pane" id="pane-brok">
+        <div class="brok">
+          <div class="brok-banner">⚠️ <b>Brok Free</b> — conversations may be used to train Brok. Brok remembers. Brok never forgets. <u>Upgrade</u></div>
+          <div class="ai-chat" id="brokChat">
+            <div class="ai-hello"><div class="ai-orb brok-orb"></div>
+              <div><b>Brok</b><br><span>sup. drop files or ask me anything. i'm basically free for a reason.</span></div></div>
+          </div>
+          <div class="ai-chips"><button class="chip" id="brokUpload">📎 Upload from oogle rive</button></div>
+        </div>
+      </div>
+
+        </div><!-- /winbody -->
+      </div><!-- /macwin -->
+
+      <!-- dock -->
+      <nav class="dock" id="dock">
+        <button class="rbtn dockapp" data-pane="chat" title="Slick"><span class="dockic">💬</span><span class="docklbl">Slick</span><span class="rbadge" id="b-chat"></span></button>
+        <button class="rbtn dockapp" data-pane="mail" title="Gmaul (Safari)"><span class="dockic">🧭</span><span class="docklbl">Gmaul</span><span class="rbadge" id="b-mail"></span></button>
+        <button class="rbtn dockapp" data-pane="drive" title="oogle rive"><span class="dockic">🗂️</span><span class="docklbl">oogle rive</span><span class="rbadge" id="b-drive"></span></button>
+        <button class="rbtn dockapp" data-pane="ai" title="Clod"><span class="dockic">✦</span><span class="docklbl">Clod</span><span class="rbadge" id="b-ai"></span></button>
+        <button class="rbtn dockapp" data-pane="brok" title="Brok"><span class="dockic">🤪</span><span class="docklbl">Brok</span><span class="rbadge" id="b-brok"></span></button>
+        <button class="rbtn dockapp" data-pane="code" id="railCode" style="display:none" title="Repellit"><span class="dockic">⌥</span><span class="docklbl">Repellit</span><span class="rbadge" id="b-code"></span></button>
+        <span class="dock-sep"></span>
+        <button class="dockapp deco" data-joke="DoodleSign says: nothing to sign. Suspiciously quiet, honestly."><span class="dockic">🖋️</span><span class="docklbl">DoodleSign</span></button>
+        <button class="dockapp deco" data-joke="Zapper has 47 zaps running. Nobody remembers what 46 of them do."><span class="dockic">⚡</span><span class="docklbl">Zapper</span></button>
+      </nav>
     </div>
   </div>
 </section>

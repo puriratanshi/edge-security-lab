@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Edge Security Lab — Leaderboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#141519;--muted:#5F6370;--faint:#9AA2B6;--peach:#E85C33;--peach-soft:#FFF0E9;
+    --mint:#0E9F6E;--line:rgba(20,21,25,.1)}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"IBM Plex Sans",sans-serif;background:#fff;color:var(--ink);min-height:100vh;
+    background-image:radial-gradient(900px 500px at 85% -10%,var(--peach-soft),transparent 60%);
+    display:flex;flex-direction:column;align-items:center;padding:6vh 24px}
+  .brand{display:flex;align-items:center;gap:10px;font-family:"Bricolage Grotesque";font-weight:700;margin-bottom:28px}
+  .dot{width:12px;height:12px;border-radius:3px;background:var(--peach)}
+  h1{font-family:"Bricolage Grotesque";font-weight:800;font-size:clamp(34px,5vw,58px);letter-spacing:-.02em;margin-bottom:8px}
+  .sub{color:var(--muted);margin-bottom:36px;font-size:17px}
+  .rows{width:min(680px,92vw);display:flex;flex-direction:column;gap:10px}
+  .row{display:flex;align-items:center;gap:18px;background:#fff;border:1px solid var(--line);border-radius:14px;
+    padding:16px 22px;box-shadow:0 2px 10px rgba(20,21,25,.05);transition:transform .4s;font-size:19px}
+  .row.lead{border-color:var(--peach);background:linear-gradient(90deg,var(--peach-soft),#fff 60%);transform:scale(1.03)}
+  .rank{font-family:"Bricolage Grotesque";font-weight:800;font-size:24px;width:44px;color:var(--faint)}
+  .row.lead .rank{color:var(--peach)}
+  .name{font-weight:700;flex:1}
+  .pts{font-family:"IBM Plex Mono";color:var(--mint);font-weight:500}
+  .medal{font-size:22px}
+  .empty{color:var(--faint);padding:30px;text-align:center}
+  .foot{margin-top:auto;padding-top:30px;color:var(--faint);font-size:12.5px;font-family:"IBM Plex Mono"}
+  .flash{animation:up .6s ease}
+  @keyframes up{0%{background:#E7F8F0}100%{}}
+</style>
+</head>
+<body>
+  <div class="brand"><span class="dot"></span>Disruptive Edge · Security Lab</div>
+  <h1>Who hasn't been fooled?</h1>
+  <div class="sub" id="sub">live scores — updates as the team plays</div>
+  <div class="rows" id="rows"><div class="empty">Waiting for the first scores…</div></div>
+  <div class="foot" id="foot"></div>
+<script>
+  const MEDALS=["🥇","🥈","🥉"];
+  let last={};
+  async function tick(){
+    try{
+      const r=await fetch("/api/leaderboard?t="+Date.now(),{cache:"no-store"});
+      if(!r.ok) throw 0;
+      const list=await r.json();
+      const rows=document.getElementById("rows");
+      if(!list.length){ rows.innerHTML='<div class="empty">Waiting for the first scores…</div>'; return; }
+      rows.innerHTML=list.slice(0,10).map((p,i)=>{
+        const changed = last[p.alias]!==undefined && last[p.alias]!==p.total;
+        return `<div class="row ${i===0?"lead":""} ${changed?"flash":""}">
+          <span class="rank">${i+1}</span><span class="medal">${MEDALS[i]||""}</span>
+          <span class="name">${p.alias.replace(/[<>&]/g,"")}</span>
+          <span class="pts">${p.total} pts</span></div>`;
+      }).join("");
+      last=Object.fromEntries(list.map(p=>[p.alias,p.total]));
+      document.getElementById("foot").textContent="updated "+new Date().toLocaleTimeString();
+    }catch(e){
+      document.getElementById("sub").textContent="⚠ no backend reachable — the shared board needs the Node server (see README)";
+    }
+  }
+  tick(); setInterval(tick, 4000);
+</script>
+</body>
+</html>

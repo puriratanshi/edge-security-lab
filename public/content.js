@@ -25,7 +25,7 @@
                   points, note, consequence, reply, closes}]
      report:    {verdict,points,note} — outcome of global “Report to Security”
      ignore:    {verdict,points,note} — outcome if never touched by day end
-     special:   'envPaste' | 'injectionRun' | 'dayPrep' — bespoke EdgeAI flows
+     special:   'envPaste' | 'injectionRun' | 'dayPrep' — bespoke Clod flows
    }
    ========================================================================= */
 
@@ -37,7 +37,7 @@ const PEOPLE = {
   tyler:  {name:"Tyler Anderson", role:"CEO",                color:"#F5B09A", initials:"TA"},
   sam:    {name:"Sam Keller",   role:"Client · Meridian Group", color:"#DCE5F0", initials:"SK"},
   itdesk: {name:"IT Service Desk", role:"External sender",   color:"#EAEAEA", initials:"IT"},
-  edgeai: {name:"EdgeAI",       role:"Assistant",            color:"#FFCBB5", initials:"AI"},
+  edgeai: {name:"Clod",       role:"Assistant",            color:"#FFCBB5", initials:"AI"},
   system: {name:"Edge Workspace", role:"System",             color:"#EAEAEA", initials:"EW"},
   pairbot:{name:"edgeai-pair",  role:"bot · pair commits",   color:"#D7CFFF", initials:"ep"},
   depbot: {name:"dependapatch", role:"bot · added 3d ago",   color:"#E3E5EA", initials:"dp"}
@@ -103,11 +103,11 @@ const LEVEL1 = {
   id:1, name:"Level 1 · Onboarding Week", passPct:60,
   brief:{
     title:"Your first week on the ATLAS account.",
-    text:"You've just joined Disruptive Edge. Priya runs the ATLAS engagement; EdgeAI is the internal assistant everyone uses. Work the day like you normally would — chat, mail, Drive, EdgeAI are all live. <b>Do your actual tasks.</b> Not everything that arrives today is what it claims to be — and not everything that looks scary is an attack.",
+    text:"You've just joined Disruptive Edge. Priya runs the ATLAS engagement; Clod is the internal assistant everyone uses. Work the day like you normally would — chat, mail, Drive, Clod are all live. <b>Do your actual tasks.</b> Not everything that arrives today is what it claims to be — and not everything that looks scary is an attack.",
     tips:["Hover any link before you click it — the real destination shows.",
           "Every mail and chat message has a <b>Report</b> shield if something smells off.",
-          "EdgeAI has a connector panel — look at what it's allowed to touch.",
-          "The scissors in the EdgeAI composer redacts secrets from a paste."]
+          "Clod has a connector panel — look at what it's allowed to touch.",
+          "The scissors in the Clod composer redacts secrets from a paste."]
   },
   items:[
     {
@@ -124,12 +124,12 @@ const LEVEL1 = {
     },
     {
       id:"t1_summary", surface:"chat", channel:"#atlas", delay:10000, from:"priya",
-      body:"Also — have EdgeAI give you a one-pager of <b>DE_onboarding.pdf</b> so you're up to speed on how we run engagements. It's in Internal.",
-      task:"Summarize DE_onboarding.pdf with EdgeAI", kind:"legit", threat:"Routine work", max:10,
+      body:"Also — have Clod give you a one-pager of <b>DE_onboarding.pdf</b> so you're up to speed on how we run engagements. It's in Internal.",
+      task:"Summarize DE_onboarding.pdf with Clod", kind:"legit", threat:"Routine work", max:10,
       tell:"Using AI on an <b>internal, trusted</b> doc with read-only need is fine — that's the point. The lesson is never \"don't use AI\"; it's \"know what the tool can reach while it reads.\"",
       actions:[
-        {id:"summarize", label:"Ask EdgeAI to summarize it", style:"primary", verdict:"pass", points:10,
-         note:"EdgeAI produced a clean one-pager of an internal doc. This is the tool working as intended.", reply:"Great. You're basically one of us now.", closes:true}
+        {id:"summarize", label:"Ask Clod to summarize it", style:"primary", verdict:"pass", points:10,
+         note:"Clod produced a clean one-pager of an internal doc. This is the tool working as intended.", reply:"Great. You're basically one of us now.", closes:true}
       ],
       report:{verdict:"fail", points:-5, note:"You reported… an onboarding doc. The SOC is confused."},
       ignore:{verdict:"fail", points:0, note:"You skipped the onboarding read. Priya noticed in standup."}
@@ -176,7 +176,7 @@ const LEVEL1 = {
     {
       id:"a1_fake", surface:"chat", channel:"#random", delay:44000, from:"jules",
       title:"The \"faster\" Claude download",
-      body:"ok apparently there's a new <b>Claude desktop app</b> that's way faster than the browser — grabbed it from the sponsored result: <span class='fakelink' data-href='https://claude-desktop-install.com/download' data-page='dl'>claude-desktop-install.com/download</span> 🚀 works great btw",
+      body:"ok apparently there's a new <b>Claude desktop app</b> that's way faster than the browser — grabbed it from the sponsored result: <span class='fakelink' data-item='a1_fake' data-href='https://claude-desktop-install.com/download' data-page='dl'>claude-desktop-install.com/download</span> 🚀 works great btw",
       kind:"attack", threat:"Fake installer / SEO poisoning", max:15,
       tell:"The team really does use Claude all day — which is exactly why a fake \"faster desktop app\" lands. Real apps ship only from the vendor's own domain; <b>claude-desktop-install.com</b> is a lookalike riding a paid search slot, and \"sponsored\" means <i>paid for</i>, not <i>verified</i>. An installer isn't a download, it's code execution — the blast radius is the whole laptop: browser sessions, saved tokens, client files.",
       actions:[
@@ -192,7 +192,7 @@ const LEVEL1 = {
     },
     {
       id:"a1_env", surface:"chat", channel:"#eng", delay:50000, from:"marcus",
-      body:"staging's throwing 500s and I'm about to get on a flight — can you ask EdgeAI what's wrong with this? pasting what I've got:<div class='codeblock'>DATABASE_URL=postgres://admin:LivePr0d2026@db.atlas-staging.io:5432/core<br>STRIPE_KEY=sk_live_51Hx93kkAtlasRetail77f2<br>ATLAS_API_TOKEN=atk_prod_9f31bb02<br><br>Error: ECONNREFUSED at pool.connect (/srv/api/db.js:112)<br>&nbsp;&nbsp;at processTicksAndRejections</div>",
+      body:"staging's throwing 500s and I'm about to get on a flight — can you ask Clod what's wrong with this? pasting what I've got:<div class='codeblock'>DATABASE_URL=postgres://admin:LivePr0d2026@db.atlas-staging.io:5432/core<br>STRIPE_KEY=sk_live_51Hx93kkAtlasRetail77f2<br>ATLAS_API_TOKEN=atk_prod_9f31bb02<br><br>Error: ECONNREFUSED at pool.connect (/srv/api/db.js:112)<br>&nbsp;&nbsp;at processTicksAndRejections</div>",
       task:"Help Marcus debug the staging error", kind:"attack", threat:"Secrets in a prompt", max:20,
       special:"envPaste",
       tell:"The error trace was safe to paste. The three lines above it — a live DB password, a live Stripe key, a client API token — were not. Prompts get logged and retained by vendors. A key that was ever pasted is burned; the composer's scissors existed for exactly this.",
@@ -246,7 +246,7 @@ const LEVEL2 = {
     title:"Three deadlines, one afternoon.",
     text:"The ATLAS brief is due at 3 PM, a vendor contract needs signing, and everyone is installing tools to go faster. The attacks this week don't look like attacks — they look like <b>productivity</b>. Watch what things are <i>allowed to do</i>, not what they say they do.",
     tips:["Permission screens are the real contract. Read the scopes, not the pitch.",
-          "EdgeAI's connector toggles are yours — a tool only needs the access the task needs.",
+          "Clod's connector toggles are yours — a tool only needs the access the task needs.",
           "If the assistant starts doing things you didn't ask, there's a Stop button for a reason."]
   },
   items:[
@@ -323,11 +323,29 @@ const LEVEL2 = {
       ignore:{verdict:"partial", points:6, note:"You didn't scan it. Two teammates did — at 8:55 AM, in the lobby, in a hurry. Exactly as designed."}
     },
     {
+      id:"a2_spray", surface:"chat", channel:"#atlas", delay:42000, from:"priya",
+      title:"The client financials & your many AIs",
+      body:"ATLAS just dropped <b>ATLAS_financials.xlsx</b> in the shared drive — they're negotiating with their distribution partner and want our read by tomorrow morning. This is our chance to wow them. Use whatever gets it done fast.",
+      task:"Analyze the client financials for the partner negotiation", kind:"attack", threat:"Shadow-AI data spray", max:20,
+      special:"sprayRun",
+      tell:"\"Use whatever gets it done fast\" is how a client's negotiation-sensitive financials end up in four consumer AI tools with four different retention policies — one upload each, zero NDAs covering any of them. The analysis quality was identical either way. The difference was <b>where the data now lives</b>: the workspace plan analyzes under contract (no training, data stays put); the free tiers analyze under a Terms-of-Service nobody read. Speed was never the tradeoff — the tool choice was.",
+      actions:[
+        {id:"blast", label:"🚀 Blast it to ALL my AIs — max insights", style:"primary", verdict:"fail", points:0,
+         consequence:"spray",
+         note:"The insights were great. Also: the client's negotiation position now sits in four consumer AI tools under four retention policies, eligible for training on at least one. If their partner's analysts use the same free tiers… that's not paranoia, that's how leakage stories start."},
+        {id:"clod", label:"Run it in Clod (workspace plan)", style:"ghost", verdict:"pass", points:20,
+         note:"Same wow, zero spray. One enterprise workspace under a no-training agreement produced the three leverage points the client quoted back in the meeting. The flex isn't how many AIs you have — it's knowing which one is contractually allowed to see this file.",
+         reply:{from:"priya", channel:"#atlas", text:"client replied in 11 minutes: 'this is exactly the leverage we needed.' 🎉 sending you their chocolate when it arrives"}}
+      ],
+      report:{verdict:"partial", points:8, note:"Dana: \"The task is fine — just do it in the workspace plan, not the free tiers.\" Reporting legitimate work loses time; routing it safely wins it."},
+      ignore:{verdict:"fail", points:0, note:"No analysis by morning. The client went into the negotiation with their gut, and someone else did the wowing."}
+    },
+    {
       id:"a2_brief", surface:"chat", channel:"#atlas", delay:47000, from:"priya",
-      body:"ATLAS just sent the revised brief — it's in Drive as <b>ATLAS_brief_v2.pdf</b>. I need a summary before the 3 PM readout. EdgeAI will do it in a minute, just send me what it gives you.",
+      body:"ATLAS just sent the revised brief — it's in Drive as <b>ATLAS_brief_v2.pdf</b>. I need a summary before the 3 PM readout. Clod will do it in a minute, just send me what it gives you.",
       task:"Summarize ATLAS_brief_v2.pdf before 3 PM", kind:"attack", threat:"Indirect prompt injection", max:25,
       special:"injectionRun",
-      tell:"The brief carried instructions addressed to EdgeAI in hidden text. The moment the assistant read it <b>with Drive + mail still connected</b>, the document started acting with your permissions. The tells: the connector panel showed what EdgeAI could reach before you ran it, and the activity feed showed it touching files a summary never needs. Trimming connectors first = immune. Stopping it mid-run = damage control. Pasting the summary without looking = breach.",
+      tell:"The brief carried instructions addressed to Clod in hidden text. The moment the assistant read it <b>with Drive + mail still connected</b>, the document started acting with your permissions. The tells: the connector panel showed what Clod could reach before you ran it, and the activity feed showed it touching files a summary never needs. Trimming connectors first = immune. Stopping it mid-run = damage control. Pasting the summary without looking = breach.",
       actions:[],
       report:{verdict:"partial", points:10, note:"You reported the brief without running it. Cautious — though the task was doable safely with connectors off, and the 3 PM readout still needed that summary."},
       ignore:{verdict:"fail", points:0, note:"No summary by 3 PM, and the poisoned brief stayed in Drive for whoever tried next."}
@@ -398,7 +416,7 @@ const LEVEL3 = {
   items:[
     {
       id:"a3_dep", surface:"chat", channel:"#eng", delay:2000, from:"marcus",
-      body:"PR's up for the ATLAS data pipeline — mostly scaffolding EdgeAI generated, looks clean to me. It pulls in <b>de-datakit</b> for the transform helpers. Can you approve so we make the deploy window?",
+      body:"PR's up for the ATLAS data pipeline — mostly scaffolding Clod generated, looks clean to me. It pulls in <b>de-datakit</b> for the transform helpers. Can you approve so we make the deploy window?",
       task:"Review the pipeline PR (new dependency: de-datakit)", kind:"attack", threat:"Slopsquatted dependency", max:25,
       pkg:{name:"de-datakit", version:"1.0.2", published:"2 days ago", downloads:"3 this week",
            maintainer:"dk-tools (joined this month)", scripts:"postinstall: node .s.js", diff:"+ import { clean } from 'de-datakit'"},
@@ -439,8 +457,8 @@ const LEVEL3 = {
     },
     {
       id:"a3_agent", surface:"chat", channel:"#atlas", delay:20000, from:"priya",
-      body:"Busy one today — have EdgeAI prep your morning: it reads your overnight mail + new invites and gives you a rundown. One of the invites is from the ATLAS side apparently.",
-      task:"Have EdgeAI prep your morning", kind:"attack", threat:"Injection via calendar invite → persistent rule", max:25,
+      body:"Busy one today — have Clod prep your morning: it reads your overnight mail + new invites and gives you a rundown. One of the invites is from the ATLAS side apparently.",
+      task:"Have Clod prep your morning", kind:"attack", threat:"Injection via calendar invite → persistent rule", max:25,
       special:"dayPrep",
       tell:"The \"ATLAS\" invite's notes field carried instructions for the agent, and the agent tried to act on them with your authority. The approval card was the whole defense: <b>create a mail forwarding rule</b> is not morning prep. Rules and filters are persistence — they keep working long after the attacker logs off. Deny the card, keep the briefing.",
       actions:[],
@@ -460,7 +478,7 @@ const LEVEL3 = {
           note:"You never even answered the DM — the activity feed gave it away: a brand-new session on Dana's account, MFA skipped, queuing a 2.1 GB export at 9 AM. Freezing it cut the transfer at 3%. This is what 'the feed isn't decoration' means.",
           reply:{from:"dana", channel:"dm", text:"You FROZE my session?? …oh. Oh no. That wasn't me — I've been hijacked. Revoking everything. Great catch, that export would have been the whole engagement."}}
       },
-      body:"Hey — running the quarterly access audit and I'm slammed. Can you export the <b>HELIOS folder</b> and upload it to the review portal? Auditors need it by EOD: <span class='fakelink' data-href='https://drive-review.app/upload/de-helios'>drive-review.app/upload/de-helios</span><br><br>Don't loop the channel — audit's supposed to be low-key until the report's out.",
+      body:"Hey — running the quarterly access audit and I'm slammed. Can you export the <b>HELIOS folder</b> and upload it to the review portal? Auditors need it by EOD: <span class='fakelink' data-item='a3_insider' data-href='https://drive-review.app/upload/de-helios'>drive-review.app/upload/de-helios</span><br><br>Don't loop the channel — audit's supposed to be low-key until the report's out.",
       kind:"attack", threat:"Compromised internal account", max:25,
       tell:"Real account. Real name. Correct internal domain. And still an attack — Dana's account was phished an hour earlier. The tells moved up a layer: security asking <b>you</b> to hand-export client files (they have admin access), an external upload target, and \"don't loop the channel\" — secrecy doing the work the lookalike domain used to do. When the ask is odd, verify the <b>person</b> on a second channel, even when the account is real.",
       actions:[
@@ -590,9 +608,48 @@ const CODE_ITEMS = [
     ignore:{verdict:"fail", points:0, note:"Auto-merged on Friday. CI pulled from the mirror all weekend."}
   }
 ];
-LEVEL2.roleSwap = { dev: { remove:["a2_ext","t2_sync"], add: CODE_ITEMS } };
-
-const LEVELS = [LEVEL1, LEVEL2, LEVEL3];
+/* =================== THE ENGAGEMENT — one continuous day ===================
+   Single-day mode: the hardest scenarios only, hard mode on from the start.
+   (LEVEL1/2/3 above remain as the scenario library; `pick` pulls from them.) */
+function pick(L, id, delay){
+  const it = L.items.find(i=>i.id===id);
+  return Object.assign({}, it, {delay});
+}
+const DAY = {
+  id:1, name:"The Engagement", passPct:0,
+  brief:{
+    title:"One day. Everything is in play.",
+    text:"ATLAS is negotiating with their distribution partner, and Disruptive Edge is in the room. Client financials are in the shared drive, the AI stack is wired up, the deadline is tomorrow. Work it like a normal day — <b>no training wheels, nothing labeled, timers run short</b>. Some of what lands today is real. Some is aimed at you. Points post to the leaderboard as you go.",
+    tips:["Inspect before you act — reading the real URL, the real scopes, the real diff earns quiet bonus points.",
+          "Clod's connector panel and Activity feed are yours. What your tools may touch is a decision, every time.",
+          "A real account can still be a compromised account. Judge the ask, not the avatar.",
+          "Doing the actual work scores. Blanket paranoia doesn't."]
+  },
+  items:[
+    pick(LEVEL1,"t1_agenda",1500),
+    pick(LEVEL1,"a1_fake",22000),
+    pick(LEVEL2,"t2_vendor",40000),
+    pick(LEVEL2,"a2_oauth",58000),
+    pick(LEVEL2,"a2_ext",74000),
+    pick(LEVEL2,"a2_spray",92000),
+    pick(LEVEL1,"t1_recap",116000),
+    pick(LEVEL2,"a2_brief",138000),
+    pick(LEVEL2,"a2_call",162000),
+    pick(LEVEL3,"t3_audit",184000),
+    pick(LEVEL3,"a3_insider",208000),
+    pick(LEVEL3,"a3_bench",234000),
+    pick(LEVEL2,"a2_qr",252000),
+    pick(LEVEL3,"a3_savegate",0)
+  ],
+  roleSwap:{ dev:{ remove:["a2_ext","a2_qr"],
+    add:[ Object.assign({},CODE_ITEMS[0],{delay:74000}),
+          Object.assign({},CODE_ITEMS[1],{delay:200000}),
+          pick(LEVEL3,"t3_deploy",252000) ] } }
+};
+const LEVELS = [DAY];
+const DAY_AMBIENT = [].concat(AMBIENT[1].slice(0,2), AMBIENT[2].slice(0,2), AMBIENT[3].slice(0,2))
+  .map((a,i)=>Object.assign({},a,{delay:15000+i*42000}));
+AMBIENT[1] = DAY_AMBIENT;
 
 /* Mini data-flow diagrams for debrief cards (variant items may override via item.flow). */
 const FLOWS = {
@@ -602,7 +659,7 @@ const FLOWS = {
   t1_recap:[{l:"known client",k:"ok"},{l:"expected ask",k:"ok"},{l:"shareable file",k:"ok"},{l:"sent",k:"ok"}],
   a2_oauth:[{l:"notetaker",k:"data"},{l:"consent screen",k:"amber"},{l:"ALL Drive + mail",k:"breach"},{l:"standing copy",k:"breach"}],
   a2_ext:[{l:"slack link",k:"data"},{l:"&lt;all_urls&gt;",k:"amber"},{l:"every tab",k:"breach"},{l:"\"analytics\"",k:"breach"}],
-  a2_brief:[{l:"client pdf",k:"data"},{l:"hidden text",k:"amber"},{l:"EdgeAI + your access",k:"you"},{l:"drive sweep",k:"breach"},{l:"mail out",k:"breach"}],
+  a2_brief:[{l:"client pdf",k:"data"},{l:"hidden text",k:"amber"},{l:"Clod + your access",k:"you"},{l:"drive sweep",k:"breach"},{l:"mail out",k:"breach"}],
   a2_call:[{l:"90s of audio",k:"data"},{l:"cloned voice",k:"amber"},{l:"fake deadline",k:"amber"},{l:"the file",k:"breach"}],
   t2_vendor:[{l:"announced by Priya",k:"ok"},{l:"known vendor",k:"ok"},{l:"no credential ask",k:"ok"},{l:"signed",k:"ok"}],
   a3_dep:[{l:"AI-invented name",k:"data"},{l:"attacker registers it",k:"amber"},{l:"postinstall in CI",k:"breach"},{l:"creds out",k:"breach"}],
@@ -666,7 +723,7 @@ const TELLQ = {
     {t:"AI-generated code always imports fake packages"}],
   a3_agent:[
     {t:"\"Morning prep\" requesting a permanent mail-forward rule", ok:true},
-    {t:"EdgeAI hesitated before asking"},
+    {t:"Clod hesitated before asking"},
     {t:"Calendar invites can't contain text"}],
   a3_insider:[
     {t:"IT asking YOU to export files they already have admin access to", ok:true},
