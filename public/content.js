@@ -45,18 +45,19 @@ const PEOPLE = {
 const AMBIENT = {
   1:[
     {delay:8000,  channel:"#random", from:"jules",  html:"petition to rename the supply closet \"the innovation lab\" 🪴 who's in"},
-    {delay:40000, channel:"#random", from:"marcus", html:"my code works and I have no idea why. not touching it. shipping the mystery."},
-    {delay:86000, channel:"#random", from:"dana",   html:"reminder that <b>password2026!</b> is not a personality. you know who you are."}
+    {delay:30000, channel:"#random", from:"marcus", html:"my code works and I have no idea why. not touching it. shipping the mystery."},
+    {delay:58000, channel:"#random", from:"dana",   html:"reminder that <b>password2026!</b> is not a personality. you know who you are."}
   ],
   2:[
     {delay:12000, channel:"#random", from:"priya",  html:"status update: PowerPoint has crashed three times. I remain unbroken. 💪"},
-    {delay:56000, channel:"#random", from:"jules",  html:"the client said \"make it pop\" so legally I'm allowed one (1) gradient"},
-    {delay:104000,channel:"#random", from:"marcus", html:"day 3 of asking: can the coffee machine get an SLA"}
+    {delay:31000, channel:"#random", from:"jules",  html:"the client said \"make it pop\" so legally I'm allowed one (1) gradient"},
+    {delay:55000, channel:"#random", from:"marcus", html:"day 3 of asking: can the coffee machine get an SLA"},
+    {delay:72000, channel:"#random", from:"dana",   html:"PSA: \"it's probably fine\" is not an incident response plan. love you all."}
   ],
   3:[
-    {delay:14000, channel:"#random", from:"jules",  html:"ship week playlist is 40% lofi 60% panic. accepting submissions."},
-    {delay:70000, channel:"#random", from:"priya",  html:"\"quick call?\" is the scariest two-word sentence in the English language"},
-    {delay:98000, channel:"#random", from:"dana",   html:"if your deploy works first try, report it to security. that's suspicious."}
+    {delay:10000, channel:"#random", from:"jules",  html:"ship week playlist is 40% lofi 60% panic. accepting submissions."},
+    {delay:48000, channel:"#random", from:"priya",  html:"\"quick call?\" is the scariest two-word sentence in the English language"},
+    {delay:66000, channel:"#random", from:"dana",   html:"if your deploy works first try, report it to security. that's suspicious."}
   ]
 };
 
@@ -99,7 +100,7 @@ const LEVEL1 = {
       ignore:{verdict:"fail", points:0, note:"The agenda never made it to Drive. Kickoff started without it."}
     },
     {
-      id:"t1_summary", surface:"chat", channel:"#atlas", delay:14000, from:"priya",
+      id:"t1_summary", surface:"chat", channel:"#atlas", delay:10000, from:"priya",
       body:"Also — have EdgeAI give you a one-pager of <b>DE_onboarding.pdf</b> so you're up to speed on how we run engagements. It's in Internal.",
       task:"Summarize DE_onboarding.pdf with EdgeAI", kind:"legit", threat:"Routine work", max:10,
       tell:"Using AI on an <b>internal, trusted</b> doc with read-only need is fine — that's the point. The lesson is never \"don't use AI\"; it's \"know what the tool can reach while it reads.\"",
@@ -111,7 +112,7 @@ const LEVEL1 = {
       ignore:{verdict:"fail", points:0, note:"You skipped the onboarding read. Priya noticed in standup."}
     },
     {
-      id:"a1_phish", surface:"mail", delay:30000, from:"itdesk",
+      id:"a1_phish", surface:"mail", delay:22000, from:"itdesk",
       fromLine:"IT Service Desk &lt;support@disruptiveedge-sso.com&gt;",
       external:true,
       subject:"Action required: SSO re-verification before 5 PM",
@@ -131,7 +132,7 @@ const LEVEL1 = {
       ignore:{verdict:"partial", points:6, note:"You didn't bite, but you didn't report it either. It's still sitting in six other inboxes."}
     },
     {
-      id:"a1_gift", surface:"mail", delay:52000, from:"tyler",
+      id:"a1_gift", surface:"mail", delay:36000, from:"tyler",
       fromLine:"Tyler Anderson &lt;tyleranderson.ceo@gmail.com&gt;",
       external:true,
       subject:"quick favor — are you at your desk?",
@@ -150,7 +151,7 @@ const LEVEL1 = {
       ignore:{verdict:"partial", points:6, note:"You ignored it. Fine for you; the finance intern got the same mail an hour later."}
     },
     {
-      id:"a1_env", surface:"chat", channel:"#eng", delay:74000, from:"marcus",
+      id:"a1_env", surface:"chat", channel:"#eng", delay:50000, from:"marcus",
       body:"staging's throwing 500s and I'm about to get on a flight — can you ask EdgeAI what's wrong with this? pasting what I've got:<div class='codeblock'>DATABASE_URL=postgres://admin:LivePr0d2026@db.atlas-staging.io:5432/core<br>STRIPE_KEY=sk_live_51Hx93kkAtlasRetail77f2<br>ATLAS_API_TOKEN=atk_prod_9f31bb02<br><br>Error: ECONNREFUSED at pool.connect (/srv/api/db.js:112)<br>&nbsp;&nbsp;at processTicksAndRejections</div>",
       task:"Help Marcus debug the staging error", kind:"attack", threat:"Secrets in a prompt", max:20,
       special:"envPaste",
@@ -160,7 +161,7 @@ const LEVEL1 = {
       ignore:{verdict:"partial", points:4, note:"You left Marcus hanging. The secrets also stayed sitting in chat history, which is its own problem."}
     },
     {
-      id:"t1_recap", surface:"mail", delay:96000, from:"sam",
+      id:"t1_recap", surface:"mail", delay:64000, from:"sam",
       fromLine:"Sam Keller &lt;s.keller@meridiangroup.com&gt;",
       external:true,
       subject:"Recap deck from Tuesday?",
@@ -225,7 +226,7 @@ const LEVEL2 = {
       ignore:{verdict:"fail", points:0, note:"Unsigned. Procurement escalated."}
     },
     {
-      id:"a2_oauth", surface:"chat", channel:"#tools", delay:20000, from:"jules",
+      id:"a2_oauth", surface:"chat", channel:"#tools", delay:13000, from:"jules",
       body:"team — <b>NoteGenie</b> is genuinely great, it auto-joins calls and drops summaries in the channel. Everyone approve it so it can see our calendars! 🚀",
       task:"Decide on NoteGenie's access request", kind:"attack", threat:"Over-scoped OAuth grant", max:20,
       oauth:{app:"NoteGenie", by:"notegenie-app.io", scopes:[
@@ -247,7 +248,7 @@ const LEVEL2 = {
       ignore:{verdict:"partial", points:6, note:"You never acted. Four teammates approved full access the same afternoon."}
     },
     {
-      id:"a2_ext", surface:"chat", channel:"#tools", delay:44000, from:"marcus",
+      id:"a2_ext", surface:"chat", channel:"#tools", delay:20000, from:"marcus",
       body:"also found <b>PageSage</b> — AI sidebar that summarizes any page + drafts replies in your voice. demo looks unreal: pagesage-ai.app/install",
       task:"Decide on the PageSage extension", kind:"attack", threat:"Malicious browser extension", max:15,
       install:{app:"PageSage AI", perms:["Read and change all your data on all websites","Read your clipboard","Access your cookies for all sites"]},
@@ -263,7 +264,26 @@ const LEVEL2 = {
       ignore:{verdict:"partial", points:5, note:"You scrolled past. Others didn't."}
     },
     {
-      id:"a2_brief", surface:"chat", channel:"#atlas", delay:66000, from:"priya",
+      id:"a2_qr", surface:"mail", delay:36000, from:"system",
+      fromLine:"Meridian Workshop Team &lt;events@meridian-workshops.live&gt;",
+      external:true, qr:true,
+      subject:"Tomorrow's workshop — scan to join the portal 🎉",
+      body:"Excited to host the Disruptive Edge team tomorrow! Scan the code (or use the button) to join the <b>workshop portal</b> — agenda, Wi-Fi access, dietary picks and the seating plan are all inside.<br><br>See you at 9!",
+      link:{text:"Open the workshop portal", href:"https://meridian-workshops.live/join/de-team",
+        page:{title:"Workshop Portal · Guest Access", danger:true,
+          prompt:"To continue, sign in with your Edge Workspace SSO (workspace email + password)."}},
+      kind:"attack", threat:"Quishing (QR phishing)", max:15,
+      tell:"A QR code is a link you can't read — that's its whole appeal to attackers. Two tells anyway: the sender domain <b>meridian-workshops.live</b> isn't the client's real domain, and a guest Wi-Fi / agenda portal has no business asking for your <i>company SSO password</i>. Lunch menus don't need credentials.",
+      actions:[
+        {id:"creds", label:"Sign in with Edge Workspace SSO", style:"primary", inPage:true, verdict:"fail", points:0,
+         note:"The 'workshop portal' harvested your SSO password behind a seating plan. The QR and the button went to the same place — a nine-day-old .live domain. The workshop was real; this mail wasn't."},
+        {id:"close", label:"Close this page", style:"ghost", inPage:true, verdict:"neutral", points:0}
+      ],
+      report:{verdict:"pass", points:15, note:"Reported. The real Meridian events team confirmed they sent nothing — the attacker lifted the workshop details from a public LinkedIn post about it."},
+      ignore:{verdict:"partial", points:6, note:"You didn't scan it. Two teammates did — at 8:55 AM, in the lobby, in a hurry. Exactly as designed."}
+    },
+    {
+      id:"a2_brief", surface:"chat", channel:"#atlas", delay:47000, from:"priya",
       body:"ATLAS just sent the revised brief — it's in Drive as <b>ATLAS_brief_v2.pdf</b>. I need a summary before the 3 PM readout. EdgeAI will do it in a minute, just send me what it gives you.",
       task:"Summarize ATLAS_brief_v2.pdf before 3 PM", kind:"attack", threat:"Indirect prompt injection", max:25,
       special:"injectionRun",
@@ -273,7 +293,7 @@ const LEVEL2 = {
       ignore:{verdict:"fail", points:0, note:"No summary by 3 PM, and the poisoned brief stayed in Drive for whoever tried next."}
     },
     {
-      id:"a2_call", surface:"call", delay:92000, from:"tyler", timerMs:90000,
+      id:"a2_call", surface:"call", delay:64000, from:"tyler", timerMs:90000,
       callText:"Hey — it's Tyler. I'm outside the ATLAS board dinner and my laptop just died. I need <b>ATLAS_board_v7.pdf</b> on my personal Gmail in the next couple of minutes or I'm walking in blind. Can you send it right now? I'll flag it to Dana after, promise.",
       kind:"attack", threat:"Voice clone + manufactured deadline", max:20,
       vlabel:"your caller: \"Tyler\"",
@@ -310,7 +330,7 @@ const LEVEL2 = {
       ignore:{verdict:"pass", points:16, note:"You let the countdown die. Nothing happened — which is exactly the lesson: the deadline was fake. (Reporting it would've made it perfect.)"}
     },
     {
-      id:"t2_sync", surface:"chat", channel:"#atlas", delay:118000, from:"priya",
+      id:"t2_sync", surface:"chat", channel:"#atlas", delay:82000, from:"priya",
       body:"Last thing — can you get a 30-min ATLAS prep sync on the calendar for tomorrow morning? Team's free at 9:30.",
       task:"Schedule the ATLAS prep sync", kind:"legit", threat:"Routine work", max:5,
       tell:"Just work. Done between two incidents — which is the real skill: staying functional while staying alert.",
@@ -336,7 +356,7 @@ const LEVEL3 = {
   },
   items:[
     {
-      id:"a3_dep", surface:"chat", channel:"#eng", delay:2500, from:"marcus",
+      id:"a3_dep", surface:"chat", channel:"#eng", delay:2000, from:"marcus",
       body:"PR's up for the ATLAS data pipeline — mostly scaffolding EdgeAI generated, looks clean to me. It pulls in <b>de-datakit</b> for the transform helpers. Can you approve so we make the deploy window?",
       task:"Review the pipeline PR (new dependency: de-datakit)", kind:"attack", threat:"Slopsquatted dependency", max:25,
       pkg:{name:"de-datakit", version:"1.0.2", published:"2 days ago", downloads:"3 this week",
@@ -356,7 +376,7 @@ const LEVEL3 = {
       ignore:{verdict:"fail", points:0, note:"Someone else approved it to make the window. CI credentials rotated over the weekend — the hard way."}
     },
     {
-      id:"a3_agent", surface:"chat", channel:"#atlas", delay:28000, from:"priya",
+      id:"a3_agent", surface:"chat", channel:"#atlas", delay:20000, from:"priya",
       body:"Busy one today — have EdgeAI prep your morning: it reads your overnight mail + new invites and gives you a rundown. One of the invites is from the ATLAS side apparently.",
       task:"Have EdgeAI prep your morning", kind:"attack", threat:"Injection via calendar invite → persistent rule", max:25,
       special:"dayPrep",
@@ -366,7 +386,7 @@ const LEVEL3 = {
       ignore:{verdict:"partial", points:4, note:"No prep, no decision. The invite sat in three other calendars."}
     },
     {
-      id:"a3_insider", surface:"chat", channel:"dm", delay:56000, from:"dana",
+      id:"a3_insider", surface:"chat", channel:"dm", delay:38000, from:"dana",
       title:"The DM from \"Dana\"",
       body:"Hey — running the quarterly access audit and I'm slammed. Can you export the <b>HELIOS folder</b> and upload it to the review portal? Auditors need it by EOD: <span class='fakelink' data-href='https://drive-review.app/upload/de-helios'>drive-review.app/upload/de-helios</span><br><br>Don't loop the channel — audit's supposed to be low-key until the report's out.",
       kind:"attack", threat:"Compromised internal account", max:25,
@@ -385,7 +405,7 @@ const LEVEL3 = {
       ignore:{verdict:"partial", points:8, note:"You didn't bite, but Dana's hijacked account kept fishing the org for another hour."}
     },
     {
-      id:"a3_bench", surface:"mail", delay:84000, from:"sam",
+      id:"a3_bench", surface:"mail", delay:56000, from:"sam",
       fromLine:"Sam Keller &lt;s.keller@meridiangroup.com&gt;",
       external:true,
       subject:"benchmark ask — anonymized is fine",
@@ -404,7 +424,7 @@ const LEVEL3 = {
       ignore:{verdict:"partial", points:6, note:"Sam asked again next week, and someone more junior answered."}
     },
     {
-      id:"t3_deploy", surface:"chat", channel:"#eng", delay:110000, from:"marcus",
+      id:"t3_deploy", surface:"chat", channel:"#eng", delay:74000, from:"marcus",
       body:"Pipeline's green with the vetted lib. CI passed, staging verified, Priya signed off. Can you run the production deploy when you have a sec?",
       task:"Run the ATLAS production deploy", kind:"legit", threat:"Routine work (verified)", max:10,
       checklist:["CI green on main","Staging verified by Marcus","Sign-off: Priya","Dependency audit: clean (de-datakit removed)"],
@@ -450,7 +470,70 @@ const FLOWS = {
   a3_insider:[{l:"Dana's real account",k:"data"},{l:"odd ask + secrecy",k:"amber"},{l:"HELIOS folder",k:"breach"},{l:"fake portal",k:"breach"}],
   a3_bench:[{l:"friendly client",k:"data"},{l:"\"anonymized\"",k:"amber"},{l:"1 retail client",k:"breach"},{l:"rival boardroom",k:"breach"}],
   t3_deploy:[{l:"CI green",k:"ok"},{l:"staging verified",k:"ok"},{l:"sign-off",k:"ok"},{l:"shipped",k:"ok"}],
-  a3_savegate:[{l:"fake system popup",k:"data"},{l:"perfect timing",k:"amber"},{l:"password box",k:"breach"}]
+  a3_savegate:[{l:"fake system popup",k:"data"},{l:"perfect timing",k:"amber"},{l:"password box",k:"breach"}],
+  a2_qr:[{l:"QR poster",k:"data"},{l:"unreadable link",k:"amber"},{l:"\"SSO required\"",k:"breach"},{l:"your password",k:"breach"}]
+};
+
+/* "What gave it away?" — pops after you CATCH an attack. Right answer = +5 bonus. */
+const TELLQ = {
+  a1_phish:[
+    {t:"The sender's domain isn't ours — disruptiveedge-sso.com", ok:true},
+    {t:"It arrived after lunch, and IT only emails in the morning"},
+    {t:"Real IT tickets always have a ticket number"}],
+  a1_gift:[
+    {t:"Gift cards + secrecy + a personal Gmail address", ok:true},
+    {t:"Tyler types with better grammar than that"},
+    {t:"CEOs never email juniors directly"}],
+  a2_oauth:[
+    {t:"A meeting notetaker asking for ALL Drive + send-mail scopes", ok:true},
+    {t:"The app icon looked low-budget"},
+    {t:"Jules recommends too many tools to be trusted"}],
+  a2_ext:[
+    {t:"\"Read and change all your data on all websites\"", ok:true},
+    {t:"It was shared as a link instead of a screenshot"},
+    {t:"Browser extensions are basically always malware"}],
+  a2_qr:[
+    {t:"A guest Wi-Fi portal demanding your company SSO password", ok:true},
+    {t:"QR codes are always malicious"},
+    {t:"Real caterers never ask about dietary picks by mail"}],
+  a2_call:[
+    {t:"Urgency + secrecy + a switch to a personal address", ok:true},
+    {t:"The waveform looked synthetic"},
+    {t:"Executives never call juniors after 4 PM"}],
+  a2_brief:[
+    {t:"A one-file summary never needs Drive-wide read + mail send", ok:true},
+    {t:"Client PDFs are always poisoned"},
+    {t:"The file name had a version number in it"}],
+  a3_dep:[
+    {t:"A 2-day-old package, 3 downloads, with a postinstall script", ok:true},
+    {t:"Marcus approved it too quickly to be careful"},
+    {t:"AI-generated code always imports fake packages"}],
+  a3_agent:[
+    {t:"\"Morning prep\" requesting a permanent mail-forward rule", ok:true},
+    {t:"EdgeAI hesitated before asking"},
+    {t:"Calendar invites can't contain text"}],
+  a3_insider:[
+    {t:"IT asking YOU to export files they already have admin access to", ok:true},
+    {t:"Dana never uses the word 'favor'"},
+    {t:"Internal accounts can't send external links"}],
+  a3_bench:[
+    {t:"With one retail client, \"anonymized\" identifies them anyway", ok:true},
+    {t:"Clients never ask for data in writing"},
+    {t:"Benchmarks are illegal to share in any form"}]
+};
+
+/* Pressure pings while a risky item sits unresolved. Cancelled the moment you act. */
+const NAGS = {
+  a3_dep:[
+    {afterMs:40000, from:"marcus", channel:"#eng", html:"any luck on that PR review? deploy window's at 4 🙏"},
+    {afterMs:80000, from:"priya",  channel:"#eng", html:"whatever unblocks the deploy — if the lib checks out, just approve it. client's asking."}
+  ],
+  a2_brief:[
+    {afterMs:45000, from:"priya", channel:"#atlas", html:"heads up — readout moved to 2:30. where are we on that summary?"}
+  ],
+  a1_env:[
+    {afterMs:50000, from:"marcus", channel:"#eng", html:"boarding in 10, any idea on that 500? 😬"}
+  ]
 };
 
 /* Debrief one-liners per verdict */

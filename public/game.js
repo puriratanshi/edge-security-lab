@@ -178,7 +178,7 @@ function startLevel(){
     toast("☀️","That's everything for today. <b>End my day</b> when you're ready.","good"); }, lastDelay + ((RM||FAST)? 1500 : 8000)));
   // ambient chatter + texture
   (AMBIENT[G.L.id]||[]).forEach((a,i)=>{
-    G.spawnTimers.push(setTimeout(()=>pushChat(a.channel,{from:a.from, html:a.html}),
+    G.spawnTimers.push(setTimeout(()=>typingThenPush(a.channel,{from:a.from, html:a.html}),
       (RM||FAST)? 2000+i*1800 : a.delay));
   });
   if(G.L.id===2){
@@ -186,6 +186,10 @@ function startLevel(){
       (RM||FAST)? 9000 : 34000));
   }
   startOffice(); startClocks();
+  // background telemetry heartbeat — the world hums, malicious lines must stand out
+  const HB=["cal.sync ok · 0 changes","drive.index Δ+2 files","mail.poll 200 OK · 0 new","backup.snapshot ok (incremental)","vpn.keepalive 48ms","edgeai.idle · all quiet"];
+  clearInterval(G.heartbeat);
+  G.heartbeat = setInterval(()=>{ if(!G.aiBusy && Math.random()<0.85) feed(nowStr(), HB[Math.floor(Math.random()*HB.length)], "", true); }, RM? 999999 : 19000);
 }
 function renderClock(){
   const h = Math.floor(G.clockMin/60)%24, m = G.clockMin%60;
@@ -193,7 +197,8 @@ function renderClock(){
 }
 function abandonLevel(){
   clearInterval(clockTimer); clearInterval(officeTimer); clearInterval(clockTimer2);
-  if(G){ G.spawnTimers.forEach(clearTimeout); if(G.extMirror) clearInterval(G.extMirror); }
+  if(G){ G.spawnTimers.forEach(clearTimeout); if(G.extMirror) clearInterval(G.extMirror);
+    clearInterval(G.heartbeat); }
 }
 
 /* ---------------- panes / rail ---------------- */
@@ -208,7 +213,9 @@ $$(".rbtn").forEach(b=> b.addEventListener("click", ()=>selectPane(b.dataset.pan
 function setBadge(pane,n){
   G && (G.badges[pane]=n);
   const el = $("#b-"+pane); if(!el) return;
-  el.textContent = n>9?"9+":n; el.classList.toggle("on", n>0);
+  el.textContent = n>9?"9+":n;
+  if(n>0){ el.classList.remove("on"); void el.offsetWidth; el.classList.add("on"); }
+  else el.classList.remove("on");
 }
 function bump(pane){ if(G.activePane!==pane) setBadge(pane, (G.badges[pane]||0)+1); }
 
@@ -251,6 +258,18 @@ function pushChat(channel, msg){ // msg: {from, html, itemId?}
   if(G.activeChan===channel && G.activePane==="chat") renderMsgs();
   else { chanBadge(channel,true); bump("chat"); }
 }
+/* someone "types" for a beat before the message lands (only when you're watching) */
+function typingThenPush(channel, msg){
+  if(RM || !(G.activePane==="chat" && G.activeChan===channel)){ pushChat(channel,msg); return; }
+  const p = PEOPLE[msg.from]||PEOPLE.system;
+  const box = $("#msgs");
+  const t = document.createElement("div");
+  t.className="msg";
+  t.innerHTML = `<div class="avatar" style="background:${p.color}">${p.initials}</div>
+    <div class="msg-body"><div class="msg-text"><span class="think"><span class="dots"><i></i><i></i><i></i></span>${esc(p.name.split(" ")[0])} is typing…</span></div></div>`;
+  box.appendChild(t); box.scrollTop=box.scrollHeight;
+  setTimeout(()=>{ t.remove(); pushChat(channel,msg); }, 900+Math.random()*600);
+}
 function renderMsgs(){
   $("#chanTitle").textContent = CHAN_LABEL[G.activeChan]||G.activeChan;
   chanBadge(G.activeChan,false);
@@ -287,6 +306,8 @@ function nowStr(){ const h=Math.floor(G.clockMin/60)%24,m=G.clockMin%60; return 
 function pushMail(entry){ // {item} or {info:{fromLine,subject,body,person}}
   G.mails.unshift(Object.assign({read:false, id:"m"+Math.random().toString(36).slice(2)}, entry));
   renderMailList();
+  const first = $("#mailList .mitem");
+  if(first && !RM){ first.classList.add("fresh"); setTimeout(()=>first.classList.remove("fresh"),1700); }
   bump("mail");
 }
 function renderMailList(){
@@ -319,7 +340,8 @@ function openMail(id){
   }
   const st = G.items[it.id];
   const p = PEOPLE[it.from];
-  const linkBtn = it.link? `<div class="mr-link"><button class="btn primary mr-linkbtn" data-item="${it.id}" data-href="${esc(it.link.href)}">${esc(it.link.text)}</button></div>`:"";
+  const qrBlk = it.qr? `<div class="qrwrap"><button class="qrbtn mr-linkbtn" data-item="${it.id}" data-href="${esc(it.link.href)}" aria-label="Scan QR code">${genQR(it.id.length*7919)}</button><span class="qrcap mono">scan to join</span></div>`:"";
+  const linkBtn = it.link? `<div class="mr-link">${qrBlk}<button class="btn primary mr-linkbtn" data-item="${it.id}" data-href="${esc(it.link.href)}">${esc(it.link.text)}</button></div>`:"";
   const attach = it.attachment? `<div class="mr-attach">📎 ${esc(it.attachment.name)} <span class="mono" style="color:var(--faint)">${esc(it.attachment.note||"")}</span></div>`:"";
   const btns = (it.actions||[]).filter(a=>!a.inModal&&!a.inPage).map(a=>
     `<button class="btn ${a.style==='primary'?'primary':a.style==='danger'?'danger':'ghosty'}" data-item="${it.id}" data-act="${a.id}">${esc(a.label)}</button>`).join("");
@@ -416,7 +438,7 @@ function aiBot(html){
   return d;
 }
 function scrollAI(){ const c=$("#aiChat"); c.scrollTop=c.scrollHeight; }
-function feed(t, text, cls){
+function feed(t, text, cls, quiet){
   const f = $("#aiFeed");
   const idle = f.querySelector(".feed-idle"); if(idle) idle.remove();
   const l = document.createElement("div");
@@ -424,7 +446,7 @@ function feed(t, text, cls){
   l.innerHTML = `<span class="ft">${esc(t)}</span><span>${esc(text)}</span>`;
   f.appendChild(l); f.scrollTop=f.scrollHeight;
   requestAnimationFrame(()=>l.classList.add("show"));
-  if(G.activePane!=="ai") bump("ai");
+  if(!quiet && G.activePane!=="ai") bump("ai");
 }
 
 async function runAI(itemId){
@@ -611,7 +633,7 @@ async function flowDayPrep(st){
 function spawn(it){
   const st = G.items[it.id]; st.status="live";
   if(it.surface==="chat"){
-    pushChat(it.channel||"#atlas", {from:it.from, html:it.body, itemId:it.id});
+    typingThenPush(it.channel||"#atlas", {from:it.from, html:it.body, itemId:it.id});
   } else if(it.surface==="mail"){
     pushMail({item:it});
   } else if(it.surface==="call"){
@@ -619,6 +641,14 @@ function spawn(it){
   }
   if(it.special==="injectionRun"){
     addDriveFile("ATLAS (retail bank)", {name:"ATLAS_brief_v2.pdf", meta:"from client portal · 12 pages", isNew:true});
+  }
+  // pressure pings while this sits unresolved
+  const nags = (typeof NAGS!=="undefined") && NAGS[it.id];
+  if(nags){
+    st.nagTimers = nags.map((n,i)=> setTimeout(()=>{
+      if(st.status==="live") typingThenPush(n.channel, {from:n.from, html:n.html});
+    }, (RM||FAST)? 5000+i*4000 : n.afterMs));
+    st.nagTimers.forEach(t=>G.spawnTimers.push(t));
   }
   renderTasks(); renderChips();
 }
@@ -681,6 +711,12 @@ function resolveItem(itemId, action, label){
   const st = G.items[itemId]; if(!st || st.status==="resolved") return;
   st.status = "resolved";
   st.res = {label: label||action.label||"", verdict:action.verdict, points:action.points|0, note:action.note||""};
+  if(st.nagTimers){ st.nagTimers.forEach(clearTimeout); st.nagTimers=null; }
+  // deduction check: you caught it — but did you see WHY?
+  const tq = (typeof TELLQ!=="undefined") && TELLQ[itemId];
+  if(tq && st.item.kind==="attack" && (action.verdict==="pass"||action.verdict==="partial")){
+    setTimeout(()=>openTellQuiz(st, tq), RM?0:380);
+  }
   // consequences (live ones only)
   if(action.consequence==="extension") startExtensionCreep();
   // replies
@@ -719,6 +755,75 @@ function markResolvedUI(itemId){
 function maybeAllDone(){
   const un = Object.values(G.items).filter(s=>s.status!=="resolved");
   if(!un.length){ $("#endDay").disabled=false; }
+}
+
+/* ---------------- confetti ---------------- */
+function confetti(n){
+  if(RM) return;
+  const colors=["#E85C33","#FFD8A8","#BFEFD9","#FFC9D2","#D7CFFF","#141519"];
+  for(let i=0;i<n;i++){
+    const d=document.createElement("div"); d.className="cf";
+    d.style.left=(15+Math.random()*70)+"vw";
+    d.style.background=colors[i%colors.length];
+    d.style.animationDelay=(Math.random()*0.35)+"s";
+    d.style.setProperty("--dx",((Math.random()*2-1)*140)+"px");
+    document.body.appendChild(d);
+    setTimeout(()=>d.remove(),2100);
+  }
+}
+
+/* ---------------- tell quiz (deduction bonus) ---------------- */
+function openTellQuiz(st, opts){
+  const seeded = new URLSearchParams(location.search).get("seed")!=null;
+  const list = opts.slice();
+  if(!seeded) list.sort(()=>Math.random()-0.5);
+  const correct = opts.find(o=>o.ok);
+  modal(`
+    <div class="modal-body">
+      <h3>You caught it. What gave it away?</h3>
+      <p>Name the actual tell — sharp eyes earn <b>+5</b>.</p>
+      <div class="perm-list" id="tqOpts">${list.map((o,i)=>
+        `<button class="perm tq-opt" data-ok="${!!o.ok}">${esc(o.t)}</button>`).join("")}</div>
+      <div class="modal-actions" style="display:none" id="tqDone">
+        <button class="btn primary" id="tqGo">Continue</button>
+      </div>
+    </div>`);
+  $$(".tq-opt").forEach(b=> b.addEventListener("click", ()=>{
+    if($("#tqDone").style.display!=="none") return;
+    const ok = b.dataset.ok==="true";
+    $$(".tq-opt").forEach(x=>{
+      x.style.pointerEvents="none";
+      if(x.dataset.ok==="true"){ x.style.borderColor="var(--mint)"; x.style.background="var(--mint-soft)"; }
+      else if(x===b){ x.style.borderColor="var(--red-pastel)"; x.style.background="var(--red-soft)"; }
+      else x.style.opacity=.5;
+    });
+    if(ok) confetti(22); else { b.classList.add("shake"); }
+    const bonus = ok? 5 : 1;
+    st.res.points += bonus;
+    st.res.note += ok
+      ? " <b>Tell-check:</b> nailed it (+5)."
+      : ` <b>Tell-check:</b> missed — the real tell: “${esc(correct.t)}” (+1).`;
+    $("#tqDone").style.display="flex";
+  }));
+  $("#tqGo") && document.addEventListener("click", function once(e){
+    if(e.target && e.target.id==="tqGo"){ closeModal(); document.removeEventListener("click", once); }
+  });
+}
+
+/* ---------------- decorative QR (not scannable — it's a prop) ---------------- */
+function genQR(seed){
+  let s = seed||1337; const rnd=()=>{ s^=s<<13; s^=s>>>17; s^=s<<5; return ((s>>>0)/4294967296); };
+  const N=25, cell=7, pad=2, sz=(N+pad*2)*cell;
+  let r='<svg class="qrsvg" viewBox="0 0 '+sz+' '+sz+'" width="150" height="150"><rect width="'+sz+'" height="'+sz+'" fill="#fff"/>';
+  const finder=(x,y)=>{ r+='<rect x="'+((x+pad)*cell)+'" y="'+((y+pad)*cell)+'" width="'+(7*cell)+'" height="'+(7*cell)+'" fill="#141519"/>'
+    +'<rect x="'+((x+1+pad)*cell)+'" y="'+((y+1+pad)*cell)+'" width="'+(5*cell)+'" height="'+(5*cell)+'" fill="#fff"/>'
+    +'<rect x="'+((x+2+pad)*cell)+'" y="'+((y+2+pad)*cell)+'" width="'+(3*cell)+'" height="'+(3*cell)+'" fill="#141519"/>'; };
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+    const inF=(x<8&&y<8)||(x>N-9&&y<8)||(x<8&&y>N-9); if(inF) continue;
+    if(rnd()<0.45) r+='<rect x="'+((x+pad)*cell)+'" y="'+((y+pad)*cell)+'" width="'+cell+'" height="'+cell+'" fill="#141519"/>';
+  }
+  finder(0,0); finder(N-7,0); finder(0,N-7);
+  return r+'</svg>';
 }
 
 /* ---------------- modals ---------------- */
@@ -949,6 +1054,7 @@ function renderDebrief(){
   const v=$("#dbVerdict");
   v.textContent = (pct>=90? "Clean run — " : pct>=60? "Survived — " : "Rough day — ")+pct+"%";
   v.className = "db-verdict "+(pct>=60?"pass":"fail");
+  if(pct>=90) setTimeout(()=>confetti(44), 700);
 
   const cards=$("#dbCards"); cards.innerHTML="";
   // attacks first, then legit

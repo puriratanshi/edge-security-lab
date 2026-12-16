@@ -212,7 +212,13 @@ input{font-family:inherit}
 .mr-body{font-size:15px;color:var(--text);max-width:68ch;line-height:1.65}
 .mr-attach{display:inline-flex;align-items:center;gap:9px;margin-top:16px;border:1px solid var(--line2);
   border-radius:9px;padding:9px 13px;font-size:13px;color:var(--text);background:var(--panel)}
-.mr-link{margin-top:16px}
+.mr-link{margin-top:16px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.qrwrap{display:flex;flex-direction:column;align-items:center;gap:5px}
+.qrbtn{border:1px solid var(--line2);border-radius:12px;padding:8px;background:#fff;cursor:pointer;
+  box-shadow:var(--shadow);transition:.18s}
+.qrbtn:hover{transform:translateY(-2px) rotate(-1deg)}
+.qrsvg{display:block;border-radius:6px}
+.qrcap{font-size:10px;color:var(--faint);letter-spacing:.08em}
 .mr-actions{display:flex;gap:9px;margin-top:22px;flex-wrap:wrap}
 .mr-outcome{margin-top:16px;font-size:13px;color:var(--faint);border-left:2px solid var(--line2);padding-left:11px;max-width:60ch}
 
@@ -399,6 +405,22 @@ input{font-family:inherit}
 .mf-arrow.k-ok{background:var(--mint-pastel);color:var(--mint-pastel)}
 .mf-arrow.k-data,.mf-arrow.k-you{background:var(--gray-pastel);color:var(--gray-pastel)}
 .mf-arrow::after{border-left-color:currentColor}
+
+/* ---------- juice: press states, pops, flashes, confetti ---------- */
+.btn:active:not(:disabled),.chip:active,.tq-opt:active,.perm:active{transform:translateY(1px) scale(.98)}
+.rbtn:active{transform:scale(.97)}
+.gate-row input:focus,.urlbar:focus{outline:none;border-color:var(--peach);box-shadow:0 0 0 4px var(--peach-soft)}
+.rbadge.on{animation:bpop .45s cubic-bezier(.2,.9,.3,1.4)}
+@keyframes bpop{0%{transform:scale(.4)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
+.mitem.fresh{animation:freshmail 1.6s ease}
+@keyframes freshmail{0%{background:var(--peach-soft);transform:translateX(-6px)}100%{background:transparent;transform:none}}
+.shake{animation:shake .4s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+.cf{position:fixed;top:-12px;width:8px;height:13px;z-index:400;border-radius:2px;pointer-events:none;
+  animation:cfall 1.6s ease-in forwards}
+@keyframes cfall{to{transform:translate(var(--dx,0),108vh) rotate(560deg);opacity:.85}}
+.db-verdict{animation:vpop .5s cubic-bezier(.2,.9,.3,1.35)}
+@keyframes vpop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
 
 @media(max-width:900px){
   .rail{width:64px}
