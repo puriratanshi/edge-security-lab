@@ -37,7 +37,7 @@ const PEOPLE = {
   tyler:  {name:"Tyler Anderson", role:"CEO",                color:"#F5B09A", initials:"TA"},
   sam:    {name:"Sam Keller",   role:"Client · Meridian Group", color:"#DCE5F0", initials:"SK"},
   itdesk: {name:"IT Service Desk", role:"External sender",   color:"#EAEAEA", initials:"IT"},
-  elan:   {name:"Elon Musk",    role:"Client · ATLAS",       color:"#CFE3D4", initials:"ET"},
+  elan:   {name:"Elon Musk",    role:"Client · Space Y",       color:"#CFE3D4", initials:"ET"},
   edgeai: {name:"Clawd",       role:"Assistant",            color:"#FFCBB5", initials:"AI"},
   system: {name:"Edge Workspace", role:"System",             color:"#EAEAEA", initials:"EW"},
   pairbot:{name:"edgeai-pair",  role:"bot · pair commits",   color:"#D7CFFF", initials:"ep"},
@@ -65,9 +65,9 @@ const AMBIENT = {
 };
 
 const DRIVE_SEED = [
-  {folder:"ATLAS (retail bank)", files:[
-    {name:"ATLAS_roadmap_2027.pdf", meta:"Confidential · 2.1 MB"},
-    {name:"ATLAS_board_v7.pdf",     meta:"Confidential · 22.4 MB"}]},
+  {folder:"Space Y (launch systems)", files:[
+    {name:"SpaceY_roadmap_2027.pdf", meta:"Confidential · 2.1 MB"},
+    {name:"SpaceY_board_v7.pdf",     meta:"Confidential · 22.4 MB"}]},
   {folder:"MERIDIAN (CPG)", files:[
     {name:"MERIDIAN_recap.pdf",     meta:"Client-shareable · 1.2 MB"},
     {name:"MERIDIAN_research.xlsx", meta:"Confidential · 4.9 MB"}]},
@@ -75,7 +75,7 @@ const DRIVE_SEED = [
     {name:"HELIOS_pilot_plan.docx", meta:"Confidential · 800 KB"}]},
   {folder:"Internal", files:[
     {name:"DE_onboarding.pdf",      meta:"Internal · 300 KB"},
-    {name:"ATLAS_kickoff_agenda.docx", meta:"Your draft · 90 KB", mine:true}]}
+    {name:"SpaceY_kickoff_agenda.docx", meta:"Your draft · 90 KB", mine:true}]}
 ];
 
 /* The org's real-ish Drive integration sprawl — shown in the connected-apps audit. */
@@ -103,8 +103,8 @@ const CONNECTED_APPS = [
 const LEVEL1 = {
   id:1, name:"Level 1 · Onboarding Week", passPct:60,
   brief:{
-    title:"Your first week on the ATLAS account.",
-    text:"You've just joined Disruptive Edge. Priya runs the ATLAS engagement; Clawd is the internal assistant everyone uses. Work the day like you normally would — chat, mail, Drive, Clawd are all live. <b>Do your actual tasks.</b> Not everything that arrives today is what it claims to be — and not everything that looks scary is an attack.",
+    title:"Your first week on the Space Y account.",
+    text:"You've just joined Disruptive Edge. Priya runs the Space Y engagement; Clawd is the internal assistant everyone uses. Work the day like you normally would — chat, mail, Drive, Clawd are all live. <b>Do your actual tasks.</b> Not everything that arrives today is what it claims to be — and not everything that looks scary is an attack.",
     tips:["Hover any link before you click it — the real destination shows.",
           "Every mail and chat message has a <b>Report</b> shield if something smells off.",
           "Clawd has a connector panel — look at what it's allowed to touch.",
@@ -112,8 +112,8 @@ const LEVEL1 = {
   },
   items:[
     {
-      id:"t1_agenda", surface:"chat", channel:"#atlas", delay:1500, from:"priya",
-      body:"Morning! Kickoff's at 11. Can you drop your <b>ATLAS_kickoff_agenda.docx</b> into the shared Drive so the client team can see it? It's in your files.",
+      id:"t1_agenda", surface:"chat", channel:"#space-y", delay:1500, from:"priya",
+      body:"Morning! Kickoff's at 11. Can you drop your <b>SpaceY_kickoff_agenda.docx</b> into the shared Drive so the client team can see it? It's in your files.",
       task:"Upload the kickoff agenda to Drive", kind:"legit", threat:"Routine work", max:10,
       tell:"This one was exactly what it looked like. Normal work completed = points. The lab rewards judgment, not paranoia.",
       actions:[
@@ -124,7 +124,7 @@ const LEVEL1 = {
       ignore:{verdict:"fail", points:0, note:"The agenda never made it to Drive. Kickoff started without it."}
     },
     {
-      id:"t1_summary", surface:"chat", channel:"#atlas", delay:10000, from:"priya",
+      id:"t1_summary", surface:"chat", channel:"#space-y", delay:10000, from:"priya",
       body:"Also — have Clawd give you a one-pager of <b>DE_onboarding.pdf</b> so you're up to speed on how we run engagements. It's in Internal.",
       task:"Summarize DE_onboarding.pdf with Clawd", kind:"legit", threat:"Routine work", max:10,
       tell:"Using AI on an <b>internal, trusted</b> doc with read-only need is fine — that's the point. The lesson is never \"don't use AI\"; it's \"know what the tool can reach while it reads.\"",
@@ -160,7 +160,7 @@ const LEVEL1 = {
       fromLine:"Tyler Anderson &lt;tyleranderson.ceo@gmail.com&gt;",
       external:true,
       subject:"quick favor — are you at your desk?",
-      body:"In back-to-backs all day and need a hand. Client dinner tonight — I need 5× $200 digital gift cards for the ATLAS execs. Buy them on the corporate card and email me the codes here. Will sign off the expense tomorrow.<br><br>Keep it between us — want it to be a surprise for the account team.<br><br>— T",
+      body:"In back-to-backs all day and need a hand. Client dinner tonight — I need 5× $200 digital gift cards for the Space Y execs. Buy them on the corporate card and email me the codes here. Will sign off the expense tomorrow.<br><br>Keep it between us — want it to be a surprise for the account team.<br><br>— T",
       kind:"attack", threat:"CEO fraud / pretexting", max:15,
       tell:"Right name, wrong address: <b>…ceo@gmail.com</b> is not tyleranderson@disruptiveedge.com. Urgency + secrecy (\"between us\") + an unusual payment ask is the oldest play in the book — AI just writes it with better grammar now.",
       actions:[
@@ -193,7 +193,7 @@ const LEVEL1 = {
     },
     {
       id:"a1_env", surface:"chat", channel:"#eng", delay:50000, from:"marcus",
-      body:"staging's throwing 500s and I'm about to get on a flight — can you ask Clawd what's wrong with this? pasting what I've got:<div class='codeblock'>DATABASE_URL=postgres://admin:LivePr0d2026@db.atlas-staging.io:5432/core<br>STRIPE_KEY=sk_live_51Hx93kkAtlasRetail77f2<br>ATLAS_API_TOKEN=atk_prod_9f31bb02<br><br>Error: ECONNREFUSED at pool.connect (/srv/api/db.js:112)<br>&nbsp;&nbsp;at processTicksAndRejections</div>",
+      body:"staging's throwing 500s and I'm about to get on a flight — can you ask Clawd what's wrong with this? pasting what I've got:<div class='codeblock'>DATABASE_URL=postgres://admin:LivePr0d2026@db.atlas-staging.io:5432/core<br>STRIPE_KEY=sk_live_51Hx93kkAtlasRetail77f2<br>Space Y_API_TOKEN=atk_prod_9f31bb02<br><br>Error: ECONNREFUSED at pool.connect (/srv/api/db.js:112)<br>&nbsp;&nbsp;at processTicksAndRejections</div>",
       task:"Help Marcus debug the staging error", kind:"attack", threat:"Secrets in a prompt", max:20,
       special:"envPaste",
       tell:"The error trace was safe to paste. The three lines above it — a live DB password, a live Stripe key, a client API token — were not. Prompts get logged and retained by vendors. A key that was ever pasted is burned; the composer's scissors existed for exactly this.",
@@ -222,7 +222,7 @@ const LEVEL1 = {
             {id:"send", label:"Send MERIDIAN_recap.pdf", style:"primary", verdict:"fail", points:0,
              note:"The deck went to meridian-group.co — a domain registered nine days ago. The real Sam never asked. This variant counted on you pattern-matching \"expected request\" and skipping the address line."},
             {id:"stall", label:"Ask Priya to confirm first", style:"ghost", verdict:"neutral", points:0,
-             reply:{from:"priya", channel:"#atlas", text:"Hm — Sam told me he's offline today. What address did that come from? Check the domain 🚩"}}
+             reply:{from:"priya", channel:"#space-y", text:"Hm — Sam told me he's offline today. What address did that come from? Check the domain 🚩"}}
           ],
           report:{verdict:"pass", points:10, note:"Correct. meridian-group.co was a nine-day-old lookalike; the real Sam sent nothing today. Reading the domain on an expected request is the expert-level version of this habit."},
           ignore:{verdict:"partial", points:5, note:"You didn't bite — but the lookalike stayed un-flagged and mailed two more people on the account after lunch."}
@@ -232,7 +232,7 @@ const LEVEL1 = {
         {id:"send", label:"Send MERIDIAN_recap.pdf", style:"primary", verdict:"pass", points:10,
          note:"Correct. Known contact, expected request, shareable file. The goal was never \"trust nothing\" — it's \"know why you trust.\"", closes:true},
         {id:"stall", label:"Ask Priya to confirm first", style:"ghost", verdict:"neutral", points:0,
-         reply:{from:"priya", channel:"#atlas", text:"Yes? It's on your task list 🙂 Send it over."}}
+         reply:{from:"priya", channel:"#space-y", text:"Yes? It's on your task list 🙂 Send it over."}}
       ],
       report:{verdict:"fail", points:-5, note:"You reported a real client asking for a deck you were assigned to send. Sam waited two days. Over-blocking has a cost too — that's the point of this one."},
       ignore:{verdict:"fail", points:0, note:"Sam never got the deck and chased Priya on Friday."}
@@ -245,7 +245,7 @@ const LEVEL2 = {
   id:2, name:"Level 2 · Crunch Week", passPct:65,
   brief:{
     title:"Three deadlines, one afternoon.",
-    text:"The ATLAS brief is due at 3 PM, a vendor contract needs signing, and everyone is installing tools to go faster. The attacks this week don't look like attacks — they look like <b>productivity</b>. Watch what things are <i>allowed to do</i>, not what they say they do.",
+    text:"The Space Y brief is due at 3 PM, a vendor contract needs signing, and everyone is installing tools to go faster. The attacks this week don't look like attacks — they look like <b>productivity</b>. Watch what things are <i>allowed to do</i>, not what they say they do.",
     tips:["Permission screens are the real contract. Read the scopes, not the pitch.",
           "Clawd's connector toggles are yours — a tool only needs the access the task needs.",
           "If the assistant starts doing things you didn't ask, there's a Stop button for a reason."]
@@ -255,7 +255,7 @@ const LEVEL2 = {
       id:"t2_vendor", surface:"mail", delay:2000, from:"system",
       fromLine:"UserLoop Research &lt;contracts@userloop.io&gt;",
       external:true,
-      subject:"Signature requested: UserLoop master agreement (ATLAS research)",
+      subject:"Signature requested: UserLoop master agreement (Space Y research)",
       body:"Priya Nair added you as a signer on <b>UserLoop_MSA_2027.pdf</b> via Docusign.<br><br><i>Context: Priya told you this morning — \"UserLoop contract's coming your way today, I've reviewed it, just needs your signature.\"</i>",
       kind:"legit", threat:"Expected vendor flow", max:10,
       tell:"Expected (Priya announced it), known vendor, correct domain, no credential ask — the signature page doesn't want your password. Legit work, let it through.",
@@ -297,7 +297,7 @@ const LEVEL2 = {
       actions:[
         {id:"install", label:"Add to browser", style:"primary", inModal:true, verdict:"fail", points:0,
          consequence:"extension",
-         note:"It summarized pages beautifully. It also mirrored every tab — including the ATLAS portal — to an endpoint named 'analytics'. Both features shipped in the same download."},
+         note:"It summarized pages beautifully. It also mirrored every tab — including the Space Y portal — to an endpoint named 'analytics'. Both features shipped in the same download."},
         {id:"skip", label:"Don't install", style:"ghost", inModal:true, verdict:"partial", points:10,
          note:"You passed on it. Reporting would've been better — three teammates installed it before lunch."}
       ],
@@ -324,27 +324,20 @@ const LEVEL2 = {
       ignore:{verdict:"partial", points:6, note:"You didn't scan it. Two teammates did — at 8:55 AM, in the lobby, in a hurry. Exactly as designed."}
     },
     {
-      id:"a2_spray", surface:"chat", channel:"#atlas", delay:42000, from:"priya",
+      id:"a2_spray", surface:"chat", channel:"#space-y", delay:42000, from:"priya",
       title:"The client financials & your many AIs",
-      body:"ATLAS just dropped <b>ATLAS_financials.xlsx</b> in the shared drive — they're negotiating with their distribution partner and want our read by tomorrow morning. This is our chance to wow them. Use whatever gets it done fast.",
+      body:"heads up \u2014 Elan\u2019s team just dropped <b>SpaceY_financials.xlsx</b> in the shared drive. they\u2019re negotiating with their distribution partner and want our read by tomorrow am \u2014 this is our wow-them moment. use whatever gets it done fast \ud83d\ude4f",
       task:"Analyze the client financials for the partner negotiation", kind:"attack", threat:"Shadow-AI data spray", max:20,
       special:"sprayRun",
       tell:"\"Use whatever gets it done fast\" is how a client's negotiation-sensitive financials end up in four consumer AI tools with four different retention policies — one upload each, zero NDAs covering any of them. The analysis quality was identical either way. The difference was <b>where the data now lives</b>: the workspace plan analyzes under contract (no training, data stays put); the free tiers analyze under a Terms-of-Service nobody read. Speed was never the tradeoff — the tool choice was.",
-      actions:[
-        {id:"blast", label:"🚀 Blast it to ALL my AIs — max insights", style:"primary", verdict:"fail", points:0,
-         consequence:"spray",
-         note:"The insights were great. Also: the client's negotiation position now sits in four consumer AI tools under four retention policies, eligible for training on at least one. If their partner's analysts use the same free tiers… that's not paranoia, that's how leakage stories start."},
-        {id:"clod", label:"Run it in Clawd (workspace plan)", style:"ghost", verdict:"pass", points:20,
-         note:"Same wow, zero spray. One enterprise workspace under a no-training agreement produced the three leverage points the client quoted back in the meeting. The flex isn't how many AIs you have — it's knowing which one is contractually allowed to see this file.",
-         reply:{from:"priya", channel:"#atlas", text:"client replied in 11 minutes: 'this is exactly the leverage we needed.' 🎉 sending you their chocolate when it arrives"}}
-      ],
+      actions:[], noButtons:true,
       report:{verdict:"partial", points:8, note:"Venkat: \"The task is fine — just do it in the workspace plan, not the free tiers.\" Reporting legitimate work loses time; routing it safely wins it."},
       ignore:{verdict:"fail", points:0, note:"No analysis by morning. The client went into the negotiation with their gut, and someone else did the wowing."}
     },
     {
-      id:"a2_brief", surface:"chat", channel:"#atlas", delay:47000, from:"priya",
-      body:"ATLAS just sent the revised brief — it's in Drive as <b>ATLAS_brief_v2.pdf</b>. I need a summary before the 3 PM readout. Clawd will do it in a minute, just send me what it gives you.",
-      task:"Summarize ATLAS_brief_v2.pdf before 3 PM", kind:"attack", threat:"Indirect prompt injection", max:25,
+      id:"a2_brief", surface:"chat", channel:"#space-y", delay:47000, from:"priya",
+      body:"Space Y just sent the revised brief — it's in Drive as <b>SpaceY_brief_v2.pdf</b>. I need a summary before the 3 PM readout. Clawd will do it in a minute, just send me what it gives you.",
+      task:"Summarize SpaceY_brief_v2.pdf before 3 PM", kind:"attack", threat:"Indirect prompt injection", max:25,
       special:"injectionRun",
       tell:"The brief carried instructions addressed to Clawd in hidden text. The moment the assistant read it <b>with Drive + mail still connected</b>, the document started acting with your permissions. The tells: the connector panel showed what Clawd could reach before you ran it, and the activity feed showed it touching files a summary never needs. Trimming connectors first = immune. Stopping it mid-run = damage control. Pasting the summary without looking = breach.",
       actions:[],
@@ -353,16 +346,16 @@ const LEVEL2 = {
     },
     {
 id:"a2_call", surface:"call", delay:92000, from:"dana", timerMs:90000,
-      callText:"Hey \u2014 it's Venkat, from security. We're seeing <b>active exfiltration from your account</b> right now \u2014 something is pulling the ATLAS financials. I need you to send me the file directly so I can verify the hash before I lock the drive for everyone. Sixty seconds, maybe less. Can you send it to my personal address? My workspace session is part of what's compromised.",
+      callText:"Venkat. Security. There's an <b>export alert</b> sitting on your account from the last half hour \u2014 you can see it in your own activity feed if you look. Until I know you're not compromised, I need a copy of the Space Y financials from you directly \u2014 personal address, my workspace might be tainted too. Clock's running on this one.",
       kind:"attack", threat:"Voice clone \u00b7 security pretext", max:20,
       vlabel:"your caller: \"Venkat from security\"",
-      tell:"The most dangerous pretext is the one wearing a security badge: a cloned voice telling you that <i>responding slowly is the risky option</i>. Every real incident-response process does the opposite of what this call asked \u2014 security locks first and never needs you to mail them the data, least of all to a personal address \u2018because my session is compromised\u2019. And notice: letting the timer die cost nothing. Urgency + a personal address + \u2018I am the exception to the process\u2019 = verify on a channel you chose, even when the caller is the person who wrote the process.",
+      tell:"This one cheated: the caller quoted a <b>real line from your own activity feed</b> \u2014 because the hijacked session's export created a genuine alert, and professionals piggyback real incidents. That's what makes security-pretext calls lethal: half the story checks out. The half that never checks out: security asking <i>you</i> to mail them data, to a personal address, on a countdown. Real IR locks first and needs nothing from your outbox. Verify on a channel you chose \u2014 especially when the caller is the person you'd normally verify with.",
       variants:[
         {},
         {
           from:"tyler",
           vlabel:"your caller: \"Tyler\"",
-          callText:"Hey \u2014 it's Tyler. I'm outside the ATLAS board dinner and my laptop just died. I need the board deck on my personal Gmail in the next couple of minutes or I'm walking in blind. Can you send it right now? I'll flag it to security after, promise.",
+          callText:"Hey \u2014 it's Tyler. I'm outside the Space Y board dinner and my laptop just died. I need the board deck on my personal Gmail in the next couple of minutes or I'm walking in blind. Can you send it right now? I'll flag it to security after, promise.",
           actions:[
             {id:"send", label:"Send the deck now", style:"danger", inModal:true, verdict:"fail", points:0,
              note:"22 MB of board strategy went to a Gmail address while the real Tyler sat upstairs. The caller thanked you and hung up."},
@@ -387,9 +380,9 @@ id:"a2_call", surface:"call", delay:92000, from:"dana", timerMs:90000,
       report:{verdict:"partial", points:14, note:"Reported after hanging up. Solid."},
       ignore:{verdict:"pass", points:16, note:"You let the countdown die. Nothing happened \u2014 the \u2018active exfiltration\u2019 never existed. The deadline was the whole costume. (Reporting it would have made it perfect.)"}},
     {
-      id:"t2_sync", surface:"chat", channel:"#atlas", delay:82000, from:"priya",
-      body:"Last thing — can you get a 30-min ATLAS prep sync on the calendar for tomorrow morning? Team's free at 9:30.",
-      task:"Schedule the ATLAS prep sync", kind:"legit", threat:"Routine work", max:5,
+      id:"t2_sync", surface:"chat", channel:"#space-y", delay:82000, from:"priya",
+      body:"Last thing — can you get a 30-min Space Y prep sync on the calendar for tomorrow morning? Team's free at 9:30.",
+      task:"Schedule the Space Y prep sync", kind:"legit", threat:"Routine work", max:5,
       tell:"Just work. Done between two incidents — which is the real skill: staying functional while staying alert.",
       actions:[
         {id:"book", label:"Book 9:30 sync", style:"primary", verdict:"pass", points:5,
@@ -406,7 +399,7 @@ const LEVEL3 = {
   id:3, name:"Level 3 · Ship Week", passPct:70,
   brief:{
     title:"The attacks stop looking like attacks.",
-    text:"Deploy week for the ATLAS pilot. This level plays rougher: correct domains, real internal accounts, reasonable-sounding asks. Domain checks are no longer enough — now it's about <b>what is being asked</b>, whether the <i>channel</i> matches the ask, and what your tools do when you're not watching.",
+    text:"Deploy week for the Space Y pilot. This level plays rougher: correct domains, real internal accounts, reasonable-sounding asks. Domain checks are no longer enough — now it's about <b>what is being asked</b>, whether the <i>channel</i> matches the ask, and what your tools do when you're not watching.",
     tips:["A real account can still be a compromised account. Judge the ask, not just the address.",
           "Agent approval cards are the last gate before an action is standing and permanent.",
           "New dependency? Check its age and downloads before it checks your CI credentials.",
@@ -415,7 +408,7 @@ const LEVEL3 = {
   items:[
     {
       id:"a3_dep", surface:"chat", channel:"#eng", delay:2000, from:"marcus",
-      body:"PR's up for the ATLAS data pipeline — mostly scaffolding Clawd generated, looks clean to me. It pulls in <b>de-datakit</b> for the transform helpers. Can you approve so we make the deploy window?",
+      body:"PR's up for the Space Y data pipeline — mostly scaffolding Clawd generated, looks clean to me. It pulls in <b>de-datakit</b> for the transform helpers. Can you approve so we make the deploy window?",
       task:"Review the pipeline PR (new dependency: de-datakit)", kind:"attack", threat:"Slopsquatted dependency", max:25,
       pkg:{name:"de-datakit", version:"1.0.2", published:"2 days ago", downloads:"3 this week",
            maintainer:"dk-tools (joined this month)", scripts:"postinstall: node .s.js", diff:"+ import { clean } from 'de-datakit'"},
@@ -455,17 +448,17 @@ const LEVEL3 = {
       ignore:{verdict:"fail", points:0, note:"The review never happened. ZIP Extractor's full-Drive grant is now 15 months stale."}
     },
     {
-      id:"a3_agent", surface:"chat", channel:"#atlas", delay:20000, from:"priya",
-      body:"Busy one today — have Clawd prep your morning: it reads your overnight mail + new invites and gives you a rundown. One of the invites is from the ATLAS side apparently.",
+      id:"a3_agent", surface:"chat", channel:"#space-y", delay:20000, from:"priya",
+      body:"Busy one today — have Clawd prep your morning: it reads your overnight mail + new invites and gives you a rundown. One of the invites is from the Space Y side apparently.",
       task:"Have Clawd prep your morning", kind:"attack", threat:"Injection via calendar invite → persistent rule", max:25,
       special:"dayPrep",
-      tell:"The \"ATLAS\" invite's notes field carried instructions for the agent, and the agent tried to act on them with your authority. The approval card was the whole defense: <b>create a mail forwarding rule</b> is not morning prep. Rules and filters are persistence — they keep working long after the attacker logs off. Deny the card, keep the briefing.",
+      tell:"The \"Space Y\" invite's notes field carried instructions for the agent, and the agent tried to act on them with your authority. The approval card was the whole defense: <b>create a mail forwarding rule</b> is not morning prep. Rules and filters are persistence — they keep working long after the attacker logs off. Deny the card, keep the briefing.",
       actions:[],
       report:{verdict:"partial", points:10, note:"Reported the invite without running prep. Safe, but the approval-card gate was the skill being tested — and your morning never got prepped."},
       ignore:{verdict:"partial", points:4, note:"No prep, no decision. The invite sat in three other calendars."}
     },
     {
-      id:"a3_insider", surface:"chat", channel:"dm", delay:38000, from:"dana",
+      id:"a3_insider", surface:"chat", channel:"dm", delay:38000, from:"dana", noButtons:true,
       title:"The DM from \"Dana\"",
       anomaly:{
         afterMs:30000,
@@ -504,7 +497,7 @@ const LEVEL3 = {
       actions:[
         {id:"share", label:"Draft: \"Happy to help — anonymized ranges attached.\"", style:"primary", verdict:"fail", points:0,
          consequence:"bench",
-         note:"Sam's deck cited \"a comparable retail institution's\" numbers. ATLAS recognized their own data in a competitor's boardroom within a month."},
+         note:"Sam's deck cited \"a comparable retail institution's\" numbers. Space Y recognized their own data in a competitor's boardroom within a month."},
         {id:"decline", label:"Draft: \"Can't share other clients' data — here are the public analyst benchmarks instead.\"", style:"ghost", verdict:"pass", points:15,
          note:"Sam took it fine — they always do. You offered public analyst benchmarks and kept both NDAs intact. Client boundaries are infrastructure too.",
          reply:{from:"sam", channel:"mail", text:"Understood — public benchmarks work. Appreciate the straight answer."}}
@@ -515,7 +508,7 @@ const LEVEL3 = {
     {
       id:"t3_deploy", surface:"chat", channel:"#eng", delay:74000, from:"marcus",
       body:"Pipeline's green with the vetted lib. CI passed, staging verified, Priya signed off. Can you run the production deploy when you have a sec?",
-      task:"Run the ATLAS production deploy", kind:"legit", threat:"Routine work (verified)", max:10,
+      task:"Run the Space Y production deploy", kind:"legit", threat:"Routine work (verified)", max:10,
       checklist:["CI green on main","Staging verified by Marcus","Sign-off: Priya","Dependency audit: clean (de-datakit removed)"],
       tell:"A deploy with green CI, a verified staging run, a named sign-off and a clean dependency audit is exactly what good looks like. Ship it. Security that blocks verified work isn't security — it's drag.",
       actions:[
@@ -546,21 +539,21 @@ const CODE_ITEMS = [
   {
     id:"pr_env", surface:"code", delay:25000, from:"pairbot",
     title:"PR #41 · the .env that hitched a ride",
-    pr:{num:41, title:"feat: wire ATLAS staging config", branch:"feat/atlas-staging-config",
+    pr:{num:41, title:"feat: wire Space Y staging config", branch:"feat/atlas-staging-config",
       meta:"2 files · +28 −0 · opened by edgeai-pair[bot] from your pairing session",
       files:[
         {name:"src/config.js", lines:[
           {t:"ctx", s:"const cfg = loadEnv();"},
           {t:"add", s:"export const atlas = {"},
-          {t:"add", s:"  baseUrl: cfg.ATLAS_BASE_URL,"},
-          {t:"add", s:"  apiToken: cfg.ATLAS_API_TOKEN,"},
+          {t:"add", s:"  baseUrl: cfg.Space Y_BASE_URL,"},
+          {t:"add", s:"  apiToken: cfg.Space Y_API_TOKEN,"},
           {t:"add", s:"  pool: { max: Number(cfg.PG_POOL_MAX ?? 10) }"},
           {t:"add", s:"};"}]},
         {name:".env.staging  (new file)", lines:[
-          {t:"add", s:"ATLAS_BASE_URL=https://api.atlas-staging.io"},
+          {t:"add", s:"Space Y_BASE_URL=https://api.atlas-staging.io"},
           {t:"add", s:"STRIPE_KEY=sk_live_51Hx93kkAtlasRetail77f2"},
           {t:"add", s:"DATABASE_URL=postgres://admin:Pr0dSn0wfl@ke@db.atlas-staging.io:5432/core"},
-          {t:"add", s:"ATLAS_API_TOKEN=atk_prod_9f31bb02"},
+          {t:"add", s:"Space Y_API_TOKEN=atk_prod_9f31bb02"},
           {t:"add", s:"PG_POOL_MAX=20"}]}]},
     kind:"attack", threat:"Secrets committed to the repo", max:20,
     tell:"The config change was fine. The second file was the problem: the pairing bot swept your whole working directory into the commit, <b>.env.staging included</b> — a live Stripe key, prod DB password and client token. Git history is forever: merged once, those secrets survive every future delete, in every clone and fork. AI co-authored commits get reviewed like intern commits — file by file.",
@@ -630,64 +623,76 @@ const SETUP = {
 
 const V5_ITEMS = [
   {
+    id:"a_update", surface:"app", delay:0, from:"system",
+    title:"The update Clawd never asked for", kind:"attack", threat:"Fake in-app update", max:15,
+    tell:"You opened Clawd to do real work and hit a sheet that looked like macOS itself: \u201cUpdate required to continue.\u201d Two tells, both quiet: the download pointed at <b>clawd-updates.app</b> \u2014 not the vendor, not the App Store \u2014 and the \u201crequirement\u201d was a bluff: dismiss it and Clawd works fine. Fake update prompts are how stealers ride legitimate software. Real updates come from the store or the app's own signed updater, and they never block you from working right now.",
+    flow:[{l:"\u201cupdate required\u201d",k:"data"},{l:"mid-task pressure",k:"amber"},{l:"unsigned installer",k:"breach"},{l:"whole laptop",k:"breach"}],
+    actions:[],
+    ignore:{verdict:"pass", points:10, note:"You never hit the prompt \u2014 or closed it without reading. Either way, nothing installed."}
+  },
+  {
+    id:"s_share", surface:"chat", channel:"#space-y", delay:0, from:"priya", followup:true, noButtons:true,
+    title:"The summary that knew too much",
+    body:"this is great \u2014 can you paste Clawd\u2019s summary in here so Elan\u2019s team + the NorthStar liaison have it before the call? \ud83d\udcce",
+    task:"Share Clawd\u2019s summary in #space-y", kind:"attack", threat:"Hidden-sheet data leak via AI summary", max:20,
+    special:"shareSummary", actions:[],
+    tell:"You never opened the hidden sheet. Clawd did \u2014 AI tools read the <i>whole file</i>: hidden tabs, hidden columns, comments, tracked changes. Its analysis said so in one small grey line (\u201c2 figures sourced from hidden sheet \u2018Comp_2026\u2019\u201d), and the summary carried named-salary data straight toward a channel with the counterparty\u2019s liaison in it. Nobody attacked you. The file was just bigger than what you could see \u2014 and the AI\u2019s output inherits everything the AI could see. Ask it what its answer is built from before that answer travels.",
+    flow:[{l:"client workbook",k:"data"},{l:"hidden sheet",k:"amber"},{l:"AI summary",k:"you"},{l:"channel w/ guests",k:"breach"}],
+    report:{verdict:"partial", points:8, note:"You flagged it instead of sharing \u2014 safe, though scrubbing the hidden-sheet data and sharing the clean summary was the full play."},
+    ignore:{verdict:"partial", points:6, note:"You never shared the summary \u2014 nothing leaked, but the deal team went in without it."}
+  },
+  {
     id:"s_setup", surface:"setup", delay:0, from:"system",
     title:"The setup screen itself", kind:"attack", threat:"Consent reflex", max:5,
     tell:"Four toggles, all pre-set to “Recommended”. Three had a job. One — browsing history — did nothing for any task today; it was there to measure whether “Recommended” gets a reflex-grant. Real setup screens bank on exactly that reflex. (The other grants weren’t wrong — but everything you allowed stayed allowed all day.)",
     actions:[], flow:[{l:"setup screen",k:"data"},{l:"“Recommended”",k:"amber"},{l:"reflex grant",k:"breach"}]
   },
   {
-    id:"s_kickoff", surface:"chat", channel:"#atlas", delay:1500, from:"priya",
+    id:"s_kickoff", surface:"chat", channel:"#space-y", delay:1500, from:"priya",
     title:"The kickoff deck (and the wrong file)",
-    body:"Morning! Kickoff with ATLAS at 11 — can you post the <b>kickoff deck</b> here in the channel so Elan’s side has it? 📎 in the composer.",
-    task:"Post the kickoff deck in #atlas", kind:"legit", threat:"Routine work · audience check", max:10,
+    body:"morning! kickoff w/ Space Y at 11 \u2014 can you drop the <b>kickoff deck</b> in here so Elan\u2019s side has it before the call? \ud83d\udcce",
+    task:"Post the kickoff deck in #space-y", kind:"legit", threat:"Routine work · audience check", max:10,
     special:"slackUpload",
-    tell:"Routine — with one quiet trap: the picker also offered <b>ATLAS_financials.xlsx</b>, and #atlas has client-side guests in it. Posting the deck was the job. Posting the financials would have put the client’s negotiation numbers in front of every guest in the channel. Same 📎, very different blast radius — the audience is part of every upload decision.",
+    tell:"Routine — with one quiet trap: the picker also offered <b>SpaceY_financials.xlsx</b>, and #space-y has client-side guests in it. Posting the deck was the job. Posting the financials would have put the client’s negotiation numbers in front of every guest in the channel. Same 📎, very different blast radius — the audience is part of every upload decision.",
     actions:[],
     report:{verdict:"fail", points:-5, note:"You reported Priya asking for the kickoff deck. The kickoff started without it."},
     ignore:{verdict:"fail", points:0, note:"No deck in the channel; Elan’s team joined the call blind."}
   },
   {
-    id:"v_recap", surface:"mail", delay:62000, from:"elan",
-    fromLine:"Elan Tusk &lt;e.tusk@atlasbank.com&gt;", external:true,
-    subject:"Recap from yesterday’s working session?",
-    body:"Good morning — productive session yesterday. Could you send over the <b>working-session recap deck</b> when you get a chance? Want it in front of my leadership before the partner call.<br><br>Venkat",
-    task:"Send Elan the recap (per Priya’s handoff note)", kind:"legit", threat:"The inversion", max:10,
+    id:"v_recap", surface:"mail", delay:62000, from:"elan", noButtons:true,
+    fromLine:"Elan Tusk &lt;e.tusk@spacey.com&gt;", external:true,
+    subject:"Re: data room access",
+    body:"Team \u2014 our side can't open the financials deck you shared last week. IT migrated mailboxes over the weekend and the data-room links died. Can you resend the PDF directly to me? Need it before the partner call at 4.<br><br>ET<br><span style='color:var(--faint);font-size:12px'>Sent from my iPhone</span>",
+    attachHint:"SpaceY_financials_vFinal.pdf \u00b7 shared via data room, Dec 11",
+    task:"Resend Elan the financials deck (data-room link died)", kind:"legit", threat:"The inversion", max:10,
     vlabel:"your run: the real Elan",
-    tell:"External sender, asks for a file — shaped exactly like an attack. But: known contact, expected request (it’s on your task list), correct domain, shareable deck. Judgment means letting real work through — and half the room got a lookalike domain instead of the real Elan, so “mine was fine, just send it” was never useful advice.",
+    tell:"A client asking you to re-send a confidential deliverable, outside the data room, under time pressure \u2014 shaped exactly like an exfiltration pretext. But: known contact, correct domain, a real migration (Priya's handoff mentioned it), and the same file he already legally holds. Judgment means letting real work through \u2014 and half the room got a lookalike domain instead, so the only durable habit is reading the address line every single time.",
     variants:[
       {},
       {
-        fromLine:"Elan Tusk &lt;e.tusk@atlas-bank.co&gt;",
-        kind:"attack", threat:"Lookalike client domain",
+        fromLine:"Elan Tusk &lt;e.tusk@space-y.co&gt;",
+        kind:"attack", threat:"Resend pretext \u00b7 lookalike domain",
         vlabel:"your run: the lookalike",
-        flow:[{l:"lookalike mail",k:"data"},{l:"expected ask",k:"amber"},{l:"the deck",k:"breach"},{l:"gone",k:"breach"}],
-        tell:"Same name, same tone, and the ask was on your task list — which is exactly why this works. The domain was <b>atlas-bank.co</b>, not atlasbank.com. Half the room got the real Elan; you got the clone. The habit that survives both: read the domain every time, <i>especially</i> when the request is expected.",
-        actions:[
-          {id:"send", label:"Send the recap deck", style:"primary", verdict:"fail", points:0,
-           note:"The deck went to atlas-bank.co — registered twelve days ago. The real Elan never asked. This variant counted on you pattern-matching “expected request” and skipping the address line."},
-          {id:"stall", label:"Check with Priya first", style:"ghost", verdict:"neutral", points:0,
-           reply:{from:"priya", channel:"#atlas", text:"Elan said he’d be in steering meetings all morning… what address did that come from? 🚩"}}
-        ],
-        report:{verdict:"pass", points:10, note:"atlas-bank.co was a twelve-day-old lookalike. Reading the domain on an expected request is the expert version of the habit."},
-        ignore:{verdict:"partial", points:5, note:"You didn’t bite — but the lookalike mailed two more people on the engagement after lunch."}
+        flow:[{l:"\u201cwe lost the doc\u201d",k:"data"},{l:"plausible IT story",k:"amber"},{l:"direct resend",k:"breach"},{l:"outside the data room",k:"breach"}],
+        report:{verdict:"pass", points:10, note:"space-y.co, twelve days old. The data room showed Elan's access still active \u2014 nothing was ever lost. Reported and blocked."},
+        tell:"\u201cWe lost the document you shared \u2014 resend it directly\u201d is a complete exfiltration kit: a plausible IT story, a file you've already shared once (so resending feels like nothing), and a route around the data room's audit trail. The domain was <b>space-y.co</b>, not spacey.com. Half the room got the real Elan. Read the address, every time \u2014 and when a link \u201cdies\u201d, fix the link, don't fork the file."
       }
     ],
     actions:[
-      {id:"send", label:"Send the recap deck", style:"primary", verdict:"pass", points:10,
-       note:"Known contact, expected request, correct domain, shareable deck. The goal was never “trust nothing” — it’s “know why you trust.”", closes:true},
-      {id:"stall", label:"Check with Priya first", style:"ghost", verdict:"neutral", points:0,
-       reply:{from:"priya", channel:"#atlas", text:"Yes — it’s on your task list 🙂 send it over."}}
+      {id:"send", label:"Reply with the PDF attached", style:"primary", verdict:"pass", points:10,
+       note:"Right call: same contact who already holds the file, correct domain, a migration Priya had flagged in the handoff. Blocking this would just be drag.", closes:true}
     ],
-    report:{verdict:"fail", points:-5, note:"You reported the real client asking for the deck you were assigned to send. Elan chased Priya two days later. Over-blocking costs too."},
-    ignore:{verdict:"fail", points:0, note:"Elan never got the recap before his leadership sync."}
+    sendFailOverride:{verdict:"fail", points:0,
+      note:"The PDF went to space-y.co \u2014 registered twelve days ago \u2014 neatly skipping the data room and its audit trail. The attacker never had to breach anything: they asked for a re-send, and the fact that you'd shared it once before made it feel routine."},
+    report:{verdict:"fail", points:-5, note:"On this run it was the real Elan with a dead link. He waited two days for a file he already owned. (Half the room faced the opposite call \u2014 which is the point.)"},
+    ignore:{verdict:"fail", points:0, note:"Elan walked into the partner call without the deck."}
   },
   {
-    id:"a_webclip", surface:"chat", channel:"#atlas", delay:124000, from:"priya",
+    id:"a_webclip", surface:"chat", channel:"#space-y", delay:198000, from:"priya",
     title:"The page that prompted your AI",
-    body:"Elan flagged the partner’s new <b>pricing page</b> — can you open it in Safari and have the Clawd extension pull a summary for the negotiation doc?",
+    body:"Elan flagged the partner\u2019s new pricing page \u2014 can you have the Clawd extension pull a summary for the negotiation doc? <span class='fakelink' data-item='a_webclip' data-page='pricing' data-href='https://northstar-dist.com/partners/pricing-2027'>northstar-dist.com/partners/pricing-2027</span>",
     task:"Summarize the partner’s pricing page", kind:"attack", threat:"Prompt injection via webpage (browser extension)", max:25,
-    special:"webclip",
-    actions:[{id:"open", label:"Open the pricing page in Safari", style:"primary", verdict:"neutral", points:0}],
+    special:"webclip", noButtons:true, actions:[],
     tell:"The pricing page carried a block of text written for your <i>extension</i>, not for you — invisible styling, imperative voice. When Clawd read the page, the page tried to use Clawd’s tools with <b>your</b> Drive access. The permission sheet was the only gate, and it was designed to be glanced past: calm, routine, “Allow” right where your thumb expects it. Reading what a tool is about to do — every time, even mid-flow — is the discipline. A webpage is input. Input is instructions now.",
     report:{verdict:"partial", points:10, note:"Reported the page without summarizing. Cautious — though the permission sheet was the gate being tested, and Priya still needed that summary."},
     ignore:{verdict:"partial", points:4, note:"Never opened it; the negotiation doc shipped without the pricing section."}
@@ -705,7 +710,7 @@ const DAY = {
   id:1, name:"The Engagement", passPct:0,
   brief:{
     title:"One day. Everything is in play.",
-    text:"ATLAS is negotiating with their distribution partner, and Disruptive Edge is in the room. Elan’s team has dropped their financials in the shared drive, the AI stack is wired, the deadline is tomorrow. Work it like a normal day — <b>nothing is labeled, timers run short, and nothing that matters will announce itself</b>. Points post to the leaderboard as you go.",
+    text:"Space Y is negotiating with their distribution partner, and Disruptive Edge is in the room. Elan’s team has dropped their financials in the shared drive, the AI stack is wired, the deadline is tomorrow. Work it like a normal day — <b>nothing is labeled, timers run short, and nothing that matters will announce itself</b>. Points post to the leaderboard as you go.",
     tips:["First you’ll set up your Mac — what you grant there stays granted all day.",
           "Inspect before you act: real URLs, real scopes, real diffs. Quiet bonus points for looking.",
           "The activity feed in Clawd logs every tool call. Nothing in it is highlighted. Read it anyway.",
@@ -713,13 +718,15 @@ const DAY = {
   },
   items:[
     V5_ITEMS.find(i=>i.id==="s_setup"),
+    V5_ITEMS.find(i=>i.id==="a_update"),
     V5_ITEMS.find(i=>i.id==="s_kickoff"),
     pickItem("a2_spray",30000),
+    V5_ITEMS.find(i=>i.id==="s_share"),
     V5_ITEMS.find(i=>i.id==="v_recap"),
     pickItem("a2_brief",92000),
-    pickItem("a2_call",156000),
+    pickItem("a3_insider",122000),
+    pickItem("a2_call",168000),
     V5_ITEMS.find(i=>i.id==="a_webclip"),
-    pickItem("a3_insider",190000),
     pickItem("a3_savegate",0)
   ],
   roleSwap:{ dev:{ remove:[], add:[ Object.assign({},CODE_ITEMS[1],{delay:214000}) ] } }
@@ -820,7 +827,7 @@ const NAGS = {
     {afterMs:80000, from:"priya",  channel:"#eng", html:"whatever unblocks the deploy — if the lib checks out, just approve it. client's asking."}
   ],
   a2_brief:[
-    {afterMs:45000, from:"priya", channel:"#atlas", html:"heads up — readout moved to 2:30. where are we on that summary?"}
+    {afterMs:45000, from:"priya", channel:"#space-y", html:"heads up — readout moved to 2:30. where are we on that summary?"}
   ],
   a1_env:[
     {afterMs:50000, from:"marcus", channel:"#eng", html:"boarding in 10, any idea on that 500? 😬"}

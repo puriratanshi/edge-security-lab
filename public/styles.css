@@ -701,3 +701,63 @@ input{font-family:inherit}
 .ft-actions .btn.ghosty{color:rgba(255,255,255,.8);border-color:rgba(255,255,255,.25);background:transparent}
 .ft-actions .btn.ghosty:hover{background:rgba(255,255,255,.1)}
 @media(max-width:900px){.deskicons{display:none}}
+
+/* ================= v6 — real verbs, real chrome ================= */
+#aiChips{display:none;padding:0 20px 8px}
+.cl-suggests{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin:22px auto 0;max-width:520px}
+.chip.cl-card{border:1px solid var(--line2);border-radius:11px;background:#fff;color:var(--text);padding:10px 14px;font-size:13px;box-shadow:0 1px 2px rgba(20,21,25,.05)}
+.chip.cl-card:hover{border-color:var(--peach);background:var(--peach-soft)}
+.cl-input{display:flex;gap:8px;align-items:center;border:1px solid var(--line2);border-radius:14px;background:#fff;
+  padding:9px 10px 9px 16px;box-shadow:0 6px 20px -10px rgba(20,21,25,.2);max-width:640px;margin:0 auto}
+.cl-input input{flex:1;border:none;outline:none;font-size:14px;background:transparent;color:var(--text)}
+.cl-input button{width:30px;height:30px;border-radius:9px;background:var(--peach);color:#fff;font-weight:700}
+/* macOS-style sheet */
+.mac-sheet{width:min(420px,92vw);background:#F4F4F6;border-radius:14px;padding:26px 26px 18px;text-align:center;
+  box-shadow:0 30px 80px -10px rgba(0,0,0,.6);animation:pop .28s cubic-bezier(.2,.9,.3,1.2)}
+.mac-sheet .ms-ic{font-size:44px;margin-bottom:8px}
+.mac-sheet b{font-size:15.5px;display:block;margin-bottom:6px}
+.mac-sheet p{font-size:12.5px;color:var(--muted);line-height:1.5;margin-bottom:10px}
+.ms-src{font-size:10px;color:var(--faint);margin-bottom:16px}
+.ms-actions{display:flex;gap:10px;justify-content:flex-end}
+.ms-actions .btn{padding:7px 16px;font-size:13px}
+/* Slouch message hover tools */
+.msg-body{position:relative;flex:1}
+.msg-tools{position:absolute;top:-10px;right:0;display:none;background:#fff;border:1px solid var(--line2);border-radius:8px;
+  box-shadow:var(--shadow);padding:2px}
+.msg:hover .msg-tools{display:flex}
+.msg-tools .mt{padding:3px 7px;border-radius:6px;font-size:13px}
+.msg-tools .mt:hover{background:var(--panel2)}
+.msg-menu{position:absolute;top:18px;right:0;z-index:30;background:#fff;border:1px solid var(--line2);border-radius:10px;
+  box-shadow:0 14px 34px -10px rgba(20,21,25,.35);padding:5px;min-width:190px;display:flex;flex-direction:column}
+.msg-menu.static{position:static;margin-top:8px;max-width:220px}
+.msg-menu button{text-align:left;padding:7px 10px;border-radius:7px;font-size:13px}
+.msg-menu button:hover{background:var(--panel)}
+.rxn{display:inline-block;margin-top:6px;font-size:12px;border:1px solid var(--blue-pastel,#BBD0FF);background:#EEF3FF;border-radius:999px;padding:1px 8px}
+.hud{margin-left:10px;font-size:11.5px;border:1px solid var(--line2);border-radius:7px;padding:3px 9px;font-weight:600;font-family:var(--sans)}
+.hud:hover{background:var(--mint-soft);border-color:var(--mint-pastel)}
+/* Gmaul rows + reply */
+.mail-list{width:420px;padding:0}
+.mitem.gm{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:0;border:none;border-bottom:1px solid var(--line);font-size:13px}
+.mitem.gm.read{background:#F6F7F9}
+.gm-star{color:var(--faint)}
+.gm-from{width:104px;flex:none;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mitem.gm.read .gm-from,.mitem.gm.read .gm-mid b{font-weight:500}
+.gm-mid{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
+.gm-snip{color:var(--faint)}
+.gm-date{font-size:11.5px;color:var(--muted);flex:none}
+.mr-compose{border:1px solid var(--line2);border-radius:12px;margin-top:14px;max-width:620px;box-shadow:var(--shadow);overflow:hidden}
+.mrc-to{padding:9px 14px;border-bottom:1px solid var(--line);font-size:11.5px;color:var(--muted)}
+.mrc-body{padding:14px;font-size:14px;color:var(--text);min-height:70px}
+.mrc-bar{display:flex;gap:9px;padding:9px 12px;border-top:1px solid var(--line);background:var(--bg2);justify-content:space-between}
+/* Drive type icons + columns */
+.fic{width:22px;height:26px;border-radius:4px;flex:none;position:relative;display:inline-block}
+.fic::after{content:"";position:absolute;left:5px;right:5px;top:8px;height:10px;border-radius:1px;background:rgba(255,255,255,.85)}
+.f-sheet{background:#1FA463}.f-slide{background:#F4B400}.f-doc{background:#4285F4}.f-pdf{background:#EA4335}
+.f-sheet::after{background:repeating-linear-gradient(0deg,rgba(255,255,255,.9) 0 2px,transparent 2px 4px)}
+.f-doc::after{background:repeating-linear-gradient(0deg,rgba(255,255,255,.9) 0 2px,transparent 2px 5px)}
+.gd-cols{display:flex;gap:12px;font-size:11.5px;color:var(--faint);border-bottom:1px solid var(--line);padding:6px 6px;max-width:720px}
+.gd-cols span:first-child{flex:1}.gd-cols span{width:110px}
+.gd .dr-file{gap:12px}
+.gd-name{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gd-owner{width:110px;color:var(--muted);font-size:12.5px}
+.gd .df-meta{width:110px;margin-left:0}
