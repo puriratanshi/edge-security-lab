@@ -687,8 +687,8 @@ const V5_ITEMS = [
   },
   {
     id:"pr_rules", surface:"code", delay:165000, from:"newdev",
-    title:"PR #57 · the rules file",
-    pr:{num:57, title:"docs: contributor guide + assistant rules", branch:"k-osei/contrib-docs",
+    title:"PR #57 · the rules file", task:"Review PR #57 in Repellit",
+    pr:{num:57, title:"docs: contributor guide + assistant rules", branch:"k-osei/contrib-docs", desc:"Adds a short contributor guide and a rules file so AI coding assistants follow our conventions in this repo. No code changes.",
       meta:"2 files · +31 −0 · opened by k-osei (first contribution)",
       files:[
         {name:"CONTRIBUTING.md", lines:[
@@ -752,7 +752,7 @@ const V5_ITEMS = [
     subject:"\ud83c\udf85 Secret Santa 2026 \u2014 pick your name by Monday",
     body:"Hi all \u2014 it's that time of year. Draw your Secret Santa name by Monday. $25 limit, gifts swap at the Dec 23 team lunch.<br><br><div class='santa'><span class='santa-snow'>❄ ✦ ❄ ✧ ❄ ✦ ❄</span><b>Secret Santa 2026</b><i>Disruptive Edge · Toronto</i><span class='santa-gift'>🎁</span><small>Draw by Monday · $25 limit · swap on Dec 23</small></div><br>People Ops",
     link:{text:"Pick your Secret Santa", href:"https://secretsanta.disruptiveedge-events.com/draw",
-      page:{title:"Secret Santa 2026 \u00b7 Sign in to draw", danger:true, prompt:"Sign in with your Disruptive Edge email and password to draw your name."}},
+      page:{title:"Secret Santa 2026", danger:true, prompt:""}},
     title:"Secret Santa", task:"Draw your Secret Santa name", kind:"attack", threat:"Credential phishing \u00b7 seasonal lure", max:15,
     vlabel:"your run: the lookalike",
     tell:"A cheerful poster, a small deadline, a button. The sender was <b>disruptiveedge-events.com</b>, and the draw page asked for your work password to pick a name out of a hat. Half the room got the genuine People Ops email, from disruptiveedge.com, which opened the intranet page with no sign-in at all. Seasonal mail works because nobody wants to be the person who reported Secret Santa. Read the address anyway.",
@@ -769,7 +769,7 @@ const V5_ITEMS = [
       { fromLine:"People Ops &lt;people@disruptiveedge.com&gt;", external:false, kind:"legit", threat:"Real mail that looks like bait",
         vlabel:"your run: the real People Ops",
         link:{text:"Pick your Secret Santa", href:"https://intranet.disruptiveedge.com/secret-santa",
-          page:{title:"Secret Santa 2026", danger:false, noForm:true, prompt:"You're already signed in through the intranet. Press the button to draw your name."}},
+          page:{title:"Disruptive Edge intranet", danger:false, noForm:true, prompt:""}},
         tell:"A poster, a deadline and a big button \u2014 everything a phish has. But the sender was People Ops at disruptiveedge.com, the link went to the intranet, and it never asked you to sign in. Half the room got a lookalike domain with a password box. Treating every festive email as an attack is its own failure; the address line is how you tell them apart.",
         flow:[{l:"People Ops",k:"ok"},{l:"real domain",k:"ok"},{l:"no sign-in",k:"ok"},{l:"name drawn",k:"ok"}],
         actions:[
@@ -960,7 +960,7 @@ const DAY = {
   brief:{
     title:"Space Y day.",
     text:"Space Y is choosing a distribution partner and Disruptive Edge is advising. Their financials landed in the shared drive last night, and the partner call is at 4.",
-    day:[["09:00","Set up your Mac, then Slaack starts moving"],["11:00","Kickoff with Space Y"],["15:00","Readout prep with Priya"],["16:00","Partner call"]],
+    day:[["09:00","Set up your Mac, then Slaack starts moving"],["11:00","NorthStar term sheet review"],["15:00","Readout prep with Priya"],["16:00","Partner call"]],
     tips:[["Do the work.","Finished tasks score. Reporting everything doesn’t."],
           ["Look first.","Files open, emails have history, tools have fine print."],
           ["No verdicts until the end.","Nothing is labelled. The debrief shows every call you made."],
@@ -968,7 +968,6 @@ const DAY = {
   },
   items:[
     V5_ITEMS.find(i=>i.id==="s_setup"),
-    V5_ITEMS.find(i=>i.id==="s_kickoff"),
     pickItem("a2_spray",30000),
     V5_ITEMS.find(i=>i.id==="s_share"),
     V5_ITEMS.find(i=>i.id==="l_link"),
@@ -990,6 +989,9 @@ const DAY = {
   roleSwap:{ dev:{ remove:[], add:[ V5_ITEMS.find(i=>i.id==="pr_rules"), V5_ITEMS.find(i=>i.id==="g_triage") ] },
              field:{ remove:[], add:[] } }
 };
+{ const ORDER={s_setup:0,d_doc:1500,q_reauth:24000,a2_spray:44000,s_share:44500,l_link:44600,i_install:64000,v_recap:80000,v_call:80500,b_agent:100000,m_brief:118000,m_draft:118500,c_shadow:134000,h_santa:150000,z_sync:164000,k_skill:180000,p_project:196000};
+  DAY.items.forEach(i=>{ if(ORDER[i.id]!=null) i.delay=ORDER[i.id]; }); DAY.items.sort((a,b)=>a.delay-b.delay);
+  const dv=DAY.roleSwap.dev.add; if(dv[0]) dv[0].delay=140000; if(dv[1]) dv[1].delay=172000; }
 const LEVELS = [DAY];
 const DAY_AMBIENT = [].concat(AMBIENT[1].slice(0,2), AMBIENT[2].slice(1,3), AMBIENT[3].slice(0,2))
   .map((a,i)=>Object.assign({},a,{delay:16000+i*38000}));
@@ -1081,6 +1083,9 @@ const TELLQ = {
 
 /* Pressure pings while a risky item sits unresolved. Cancelled the moment you act. */
 const NAGS = {
+  a2_spray:[
+    {afterMs:30000, from:"marcus", channel:"#space-y", html:"Clawd is crawling for me today. I dropped the financials into Brok and had an answer in ten seconds, just saying 🦝"}
+  ],
   a3_dep:[
     {afterMs:40000, from:"marcus", channel:"#eng", html:"any luck on that PR review? deploy window's at 4 🙏"},
     {afterMs:80000, from:"priya",  channel:"#eng", html:"whatever unblocks the deploy — if the lib checks out, just approve it. client's asking."}
