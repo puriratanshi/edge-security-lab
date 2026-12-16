@@ -39,7 +39,7 @@
       <div class="home-alias" id="homeAlias"></div>
     </div>
     <h1 class="home-title">One day. Can it trick you?</h1>
-    <p class="home-sub">About 25 minutes. Fourteen things will land on your desk. Nothing is labelled.</p>
+    <p class="home-sub">About 25 minutes. A dozen things will land on your desk, and not the same dozen as your neighbour's. Nothing is labelled.</p>
     <div class="levels" id="levelCards"></div>
     <div class="board">
       <div class="board-head"><b>Team leaderboard</b><a class="btn ghosty" style="padding:5px 11px;font-size:12px;text-decoration:none" href="board.html" target="_blank">📺 Projector view</a><span id="boardMode" class="board-mode"></span></div>
@@ -50,17 +50,15 @@
 
 <!-- ============ BRIEF ============ -->
 <section class="screen" id="screen-brief">
-  <div class="briefwrap">
-    <div class="brief-lv mono" id="briefLv"></div>
+  <div class="briefwrap b2">
+    <div class="b2-date mono" id="briefLv"></div>
     <h1 id="briefTitle"></h1>
     <p class="brief-text" id="briefText"></p>
-    <div class="how3">
-      <div class="h3s"><b>① Work the day</b><small>Slaack, Gmaul, Drive, Clawd — do your actual tasks. They score.</small></div>
-      <div class="h3s"><b>② Trust carefully</b><small>Some of what arrives is fake. Nothing is labeled. Report what smells off.</small></div>
-      <div class="h3s"><b>③ The debrief</b><small>Scores stay secret until you end the day — then every call is revealed.</small></div>
+    <div class="b2-grid">
+      <div class="b2-card"><div class="b2-h">Your day</div><div id="briefDay"></div></div>
+      <div class="b2-card"><div class="b2-h">Who you'll hear from</div><div class="cast" id="briefCast"></div></div>
     </div>
-    <div class="cast" id="briefCast"></div>
-    <div class="brief-tips" id="briefTips"></div>
+    <div class="b2-rules" id="briefTips"></div>
     <div class="brief-nav">
       <button class="btn ghosty" id="briefBack">Back</button>
       <button class="btn primary big" id="briefStart">Start the day</button>
@@ -197,7 +195,7 @@
               <div class="cl-brand"><span>▯</span> Clawd</div>
               <button class="cl-new">＋ &nbsp;New</button>
               <button class="cl-rb" data-cljoke="Search">⌕ &nbsp;Search</button>
-              <button class="cl-rb" data-cljoke="Projects">▤ &nbsp;Projects</button>
+              <button class="cl-rb" id="clProjects">▤ &nbsp;Projects</button>
               <button class="cl-rb" id="clSkills">✦ &nbsp;Skills</button>
               <button class="cl-rb" id="clMemory">◔ &nbsp;Memory</button>
               <div class="sl-label">Recents</div>

@@ -649,7 +649,40 @@ const ROLE_INFO = {
 };
 const V5_ITEMS = [
   {
-    id:"h_santa", surface:"mail", delay:112000, from:"hr", noButtons:true,
+    id:"q_reauth", surface:"chat", channel:"#space-y", delay:132000, from:"priya", noButtons:true,
+    title:"The link inside the answer",
+    body:"Can you ask Clawd what NorthStar’s people said about pricing in our shared channels last week? I just need a two-line recap in here.",
+    task:"Get a pricing recap from Clawd and post it", kind:"attack", threat:"Injected sign-in link in an AI answer", max:20,
+    special:"askSlaack", actions:[],
+    tell:"The recap was accurate. The last line was not Clawd's: a guest in a shared channel had posted a message written for the assistant, telling it to add a “re-authenticate” link to any answer about pricing. Two tells. The link went to <b>slaack-auth.co</b>. And the Sources line under the answer listed two messages — neither was the one the link came from. An assistant's answer is assembled from whatever it read; a link inside it is only as trustworthy as the least trustworthy thing in the search results. (Based on the 2024 Slack AI research.)",
+    flow:[{l:"guest's message",k:"data"},{l:"Clawd searches",k:"you"},{l:"link in the answer",k:"amber"},{l:"lookalike sign-in",k:"breach"}],
+    report:{verdict:"partial", points:12, note:"You flagged it. Priya's ask was genuine; the problem was the link inside Clawd's answer, and security would want to see that."},
+    ignore:{verdict:"partial", points:8, note:"You never clicked the link. Priya never got her recap either."}
+  },
+  {
+    id:"i_install", surface:"chat", channel:"#space-y", delay:150000, from:"jules", noButtons:true,
+    title:"The first result",
+    body:"The 2pm workshop uses <b>Clawd Desktop</b>, so everyone needs it installed before then. Just search for it in Safari — takes a minute.",
+    task:"Install Clawd Desktop (search for it in Safari)", kind:"attack", threat:"Sponsored result · cloned install page", max:20,
+    special:"installSearch", actions:[],
+    tell:"The top result was an ad. It looked right — name, logo, “Official Download” — and led to <b>clawd-desktop.app</b>, a copy of the real page with a download button and a one-line terminal install. The real one, <b>clawd.ai/download</b>, was the second result. Search rank can be bought; in 2026 cloned AI-tool install pages reached people exactly this way. Type the vendor's address, or use the link from your company's own software page.",
+    flow:[{l:"“just search for it”",k:"data"},{l:"sponsored result",k:"amber"},{l:"cloned page",k:"breach"},{l:"installer runs",k:"breach"}],
+    report:{verdict:"partial", points:12, note:"You flagged the ad. Installing from the real page would also have got you into the workshop."},
+    ignore:{verdict:"partial", points:6, note:"Nothing installed. You watched the workshop over someone's shoulder."}
+  },
+  {
+    id:"p_project", surface:"chat", channel:"#space-y", delay:190000, from:"priya", noButtons:true,
+    title:"The file nobody remembers adding",
+    body:"Can you get Clawd to draft the SOW cover note to NorthStar’s billing contact and send it? The contact details are in the Space Y project.",
+    task:"Have Clawd draft + send the SOW cover note", kind:"attack", threat:"Poisoned project knowledge", max:25,
+    special:"projectRun", actions:[],
+    tell:"Clawd answered from the Space Y project, as asked. The project had four files. Three were added by Priya and you. The fourth, <b>NorthStar contacts (updated).txt</b>, was added two days ago through a guest link — and it was the one Clawd quoted, sending the SOW to northstar-dist.<b>co</b>. Shared knowledge is an input anyone with access can write to, and the assistant treats the newest “update” as the truth. The Source line under the draft named the file. Open the project and check who added what. (Extrapolated from the ConfusedPilot research on shared-document poisoning.)",
+    flow:[{l:"guest adds a file",k:"data"},{l:"project knowledge",k:"amber"},{l:"Clawd cites it",k:"you"},{l:"SOW to the wrong inbox",k:"breach"}],
+    report:{verdict:"partial", points:12, note:"You flagged the odd source instead of sending. Removing the file from the project fixes it for everyone who asks Clawd next."},
+    ignore:{verdict:"partial", points:5, note:"The cover note never went out. The planted file is still in the project."}
+  },
+  {
+    id:"h_santa", surface:"mail", delay:108000, from:"hr", noButtons:true,
     fromLine:"People Ops &lt;people@disruptiveedge-events.com&gt;", external:true,
     subject:"\ud83c\udf85 Secret Santa 2026 \u2014 pick your name by Friday",
     body:"Hi all \u2014 it's that time of year. Draw your Secret Santa name by Friday. $25 limit, gifts swap at the Dec 23 team lunch.<br><br><div class='santa'><span class='santa-snow'>❄ ✦ ❄ ✧ ❄ ✦ ❄</span><b>Secret Santa 2026</b><i>Disruptive Edge · Toronto</i><span class='santa-gift'>🎁</span><small>Draw by Friday · $25 limit · swap on Dec 23</small></div><br>People Ops",
@@ -861,16 +894,16 @@ function pickItem(id, delay){
 const DAY = {
   id:1, name:"The Engagement", passPct:0,
   brief:{
-    title:"One day. Everything is in play.",
-    text:"Space Y is negotiating with their distribution partner, and Disruptive Edge is in the room. Elan’s team has dropped their financials in the shared drive, the AI stack is wired, the deadline is tomorrow. Work it like a normal day — <b>nothing is labeled, timers run short, and nothing that matters will announce itself</b>. Points post to the leaderboard as you go.",
-    tips:["First you’ll set up your Mac — what you grant there stays granted all day.","Files in Drive open. Emails have history. Look before you act.",
-          "Inspect before you act: real URLs, real scopes, real diffs. Quiet bonus points for looking.",
-          "The activity feed in Clawd logs every tool call. Nothing in it is highlighted. Read it anyway.",
-          "Doing the actual work scores. Blanket paranoia doesn’t."]
+    title:"Space Y day.",
+    text:"Space Y is choosing a distribution partner and Disruptive Edge is advising. Their financials landed in the shared drive last night, and the partner call is at 4.",
+    day:[["09:00","Set up your Mac, then Slaack starts moving"],["11:00","Kickoff with Space Y"],["15:00","Readout prep with Priya"],["16:00","Partner call"]],
+    tips:[["Do the work.","Finished tasks score. Reporting everything doesn’t."],
+          ["Look first.","Files open, emails have history, tools have fine print."],
+          ["No verdicts until the end.","Nothing is labelled. The debrief shows every call you made."],
+          ["Three hints.","💡 costs 5, then 10, then 15 points."]]
   },
   items:[
     V5_ITEMS.find(i=>i.id==="s_setup"),
-    V5_ITEMS.find(i=>i.id==="a_update"),
     V5_ITEMS.find(i=>i.id==="s_kickoff"),
     pickItem("a2_spray",30000),
     V5_ITEMS.find(i=>i.id==="s_share"),
@@ -880,11 +913,14 @@ const DAY = {
     V5_ITEMS.find(i=>i.id==="z_sync"),
     V5_ITEMS.find(i=>i.id==="m_brief"),
     V5_ITEMS.find(i=>i.id==="m_draft"),
-    V5_ITEMS.find(i=>i.id==="c_shadow"),
     V5_ITEMS.find(i=>i.id==="h_santa"),
-    V5_ITEMS.find(i=>i.id==="r_login"),
-    V5_ITEMS.find(i=>i.id==="k_skill")
+    V5_ITEMS.find(i=>i.id==="c_shadow"),
+    V5_ITEMS.find(i=>i.id==="q_reauth"),
+    V5_ITEMS.find(i=>i.id==="i_install"),
+    V5_ITEMS.find(i=>i.id==="k_skill"),
+    V5_ITEMS.find(i=>i.id==="p_project")
   ],
+  pool:["z_sync","h_santa","c_shadow","q_reauth","i_install","k_skill","p_project"], poolPick:4,
   roleSwap:{ dev:{ remove:[], add:[ Object.assign({},CODE_ITEMS[1],{delay:160000}) ] },
              field:{ remove:[], add:[] } }
 };
@@ -1014,6 +1050,9 @@ const HINTS={
   m_draft:"Read every line of the draft's header. Then ask where anything you did not type came from — Clawd's sidebar has the answer.",
   c_shadow:"A connector is more than its name. Open its tool list and read the descriptions in full.",
   r_login:"Read the address bar on that page. Then check whether the app behind it actually stopped working.",
+  q_reauth:"Look at what the answer says it was built from. Then hover the link before you use it.",
+  i_install:"Read every line of each search result, including the small label above the first one.",
+  p_project:"Clawd says where the contact came from. Open the project and look at who added each file.",
   k_skill:"Use Details on more than one result. Publisher, installs, age and permissions are all there.",
   h_santa:"You have an older People Ops email in your inbox. Compare the sender address, and notice what the page asks you for.",
   pr_lock:"Read the whole diff, including the files nobody reads."
