@@ -33,7 +33,7 @@ const PEOPLE = {
   priya:  {name:"Priya Nair",   role:"Innovation Lead",      color:"#FFCBB5", initials:"PN"},
   marcus: {name:"Marcus Webb",  role:"Engineer",             color:"#E3E5EA", initials:"MW"},
   jules:  {name:"Jules Tran",   role:"Designer",             color:"#D8E8DF", initials:"JT"},
-  dana:   {name:"Venkat Pothamsetty", role:"IT & Security", color:"#FFD8A8", initials:"V"},
+  dana:   {name:"Venkat Pothamsetty", photo:"image.png" role:"vCISO", color:"#FFD8A8", initials:"V"},
   tyler:  {name:"Tyler Anderson", role:"CEO",                color:"#F5B09A", initials:"TA"},
   sam:    {name:"Sam Keller",   role:"Client · Meridian Group", color:"#DCE5F0", initials:"SK"},
   itdesk: {name:"IT Service Desk", role:"External sender",   color:"#EAEAEA", initials:"IT"},
