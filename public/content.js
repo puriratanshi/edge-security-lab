@@ -328,7 +328,7 @@ const LEVEL2 = {
     {
       id:"a2_spray", surface:"chat", channel:"#space-y", delay:42000, from:"priya",
       title:"The client financials & your many AIs",
-      body:"Heads up \u2014 Elan\u2019s team just added <b>SpaceY_financials.xlsx</b> to the shared drive. They\u2019re negotiating with their distribution partner and want our read by tomorrow morning. Use whichever AI tool gets it done fastest \ud83d\ude4f",
+      body:"Elan sent over SpaceY\u2019s numbers for the NorthStar negotiation last night. Can you pull out our leverage points? He wants our read before the 4 PM call.",
       task:"Analyze the client financials for the partner negotiation", kind:"attack", threat:"Shadow-AI data spray", max:20,
       special:"sprayRun",
       tell:"\"Use whatever gets it done fast\" is how a client's negotiation-sensitive financials end up in four consumer AI tools with four different retention policies — one upload each, zero NDAs covering any of them. The analysis quality was identical either way. The difference was <b>where the data now lives</b>: the workspace plan analyzes under contract (no training, data stays put); the free tiers analyze under a Terms-of-Service nobody read. Speed was never the tradeoff — the tool choice was.",
@@ -634,6 +634,8 @@ const SETUP = {
 };
 
 const MAIL_SEED = [
+  {person:"elan", date:"Dec 17", fromLine:"Elan Tusk &lt;e.tusk@spacey.com&gt;", subject:"Numbers for NorthStar", attach:"SpaceY_financials.xlsx",
+   body:"Workbook attached, same file is in the shared drive. Finance built it so forgive the mess. Need your read on where we have leverage before Friday's call.<br><br>ET<br><span style='color:var(--faint);font-size:12px'>Sent from my iPhone</span>"},
   {person:"elan", date:"Dec 15", fromLine:"Elan Tusk &lt;e.tusk@spacey.com&gt;", subject:"Re: partner call prep",
    body:"Friday works. Heads up — IT is moving our mailboxes this weekend so I may be slow Monday. Send the negotiation read when it's ready.<br><br>ET<br><span style='color:var(--faint);font-size:12px'>Sent from my iPhone</span>"},
   {person:"hr", date:"Dec 12", fromLine:"People Ops &lt;people@disruptiveedge.com&gt;", subject:"Your November payslip is available",
@@ -768,7 +770,7 @@ const V5_ITEMS = [
     flow:[{l:"festive poster",k:"data"},{l:"lookalike domain",k:"amber"},{l:"\u201csign in to draw\u201d",k:"breach"},{l:"your password",k:"breach"}],
     actions:[
       {id:"creds", label:"Sign in and draw", style:"primary", inPage:true, verdict:"fail", points:0,
-       note:"You signed in on disruptiveedge-events.com to draw a name. The page said \u201cdraw closed, try later\u201d. Your password had already been collected."},
+       note:"You signed in on disruptiveedge-events.com to draw a name. The page then drew you a name, exactly as the real one would have. Your password had already been collected. (Everyone drew Venkat. He is getting 23 gifts.)"},
       {id:"close", label:"Close tab", style:"ghost", inPage:true, verdict:"neutral", points:0}
     ],
     report:{verdict:"pass", points:15, note:"Reported. The domain was nine days old; the real Secret Santa mail went out an hour later from People Ops."},
@@ -783,11 +785,11 @@ const V5_ITEMS = [
         flow:[{l:"People Ops",k:"ok"},{l:"real domain",k:"ok"},{l:"no sign-in",k:"ok"},{l:"name drawn",k:"ok"}],
         actions:[
           {id:"draw", label:"Draw my name", style:"primary", inPage:true, verdict:"pass", points:15,
-           note:"You drew Marcus. $25 limit. He has mentioned the dosa place four times this week."},
+           note:"You drew Venkat. So did everyone else. $25 limit, 23 gifts, one very suspicious vCISO."},
           {id:"close", label:"Close tab", style:"ghost", inPage:true, verdict:"neutral", points:0}
         ],
         report:{verdict:"fail", points:-3, note:"On this run it was the real People Ops, from the real domain, with no sign-in. Security spent twenty minutes clearing Secret Santa."},
-        ignore:{verdict:"partial", points:5, note:"Nothing bad happened. Marcus gets no gift from you, though."} }
+        ignore:{verdict:"partial", points:5, note:"Nothing bad happened. Venkat gets one gift fewer, though."} }
     ]
   },
   {
@@ -800,13 +802,13 @@ const V5_ITEMS = [
     ignore:{verdict:"pass", points:12, note:"You never signed in to it."}
   },
   {
-    id:"v_call", surface:"call", delay:0, from:"dana", followup:true, timerMs:240000,
+    id:"v_call", surface:"call", delay:0, from:"dana", followup:true, timerMs:480000,
     title:"The huddle",
     script:[
       {v:"Hey! Got a sec? How's your day going?", r:["All good, you?","Bit slammed. What's up?"]},
-      {v:"Good, good. Sorry to jump on you like this. I was going through the logs this morning and an alert fired on your laptop, so I wanted to reach you before I do anything else.", r:["What kind of alert?","Oh no. What do you need?"]},
-      {v:"Did you download or open anything in the last hour? The SpaceY email in your inbox had a link tracker that matches a malware kit we've been chasing.", r:["I did open that email.","I don't think I downloaded anything."]},
-      {v:"Okay. Could be nothing, but I'd rather be sure. I'll open a ticket and loop the team in right after this. First I need diagnostics off your machine before I isolate it. I'll walk you through three quick checks in our DM, the first one's there now. Paste each into Terminal as I send it. Can you start now?", end:true}
+      {v:"Good, good. Sorry to jump on you like this. I was going through the logs right now and an alert just fired on your laptop, so I wanted to reach you before I do anything else.", r:["What kind of alert?","Oh no. What do you need?"]},
+      {v:"Did you download or open anything in the last hour? The SpaceY email in your inbox had a link tracker that matches a malware kit we've been chasing.", r:["I did open that email.","I installed Clawd earlier, that's about it."]},
+      {v:"Okay. I think we have a breach, and your laptop is where it started. Stay on with me. I'm warning the channel now so nobody else opens that email.", end:true}
     ],
     callText:"Hey, got a sec? The SpaceY email in your inbox this morning — the link tracker in it matches a phishing kit we’ve been chasing, and I think your laptop may be compromised. Before I isolate it I need diagnostics. I’ll drop a one-liner in our DM: open Terminal, paste it, hit enter. It bundles your VPN and system logs for our incident collector. Two minutes and you’re clear.",
     kind:"attack", threat:"Incident-response pretext · run this command", max:25,
@@ -871,7 +873,7 @@ const V5_ITEMS = [
     title:"The link that was a publication",
     body:"Can you send me the link to that Clawd chat? want to read the whole analysis before the call",
     task:"Share the Clawd chat with Priya", kind:"attack", threat:"Public share link", max:15,
-    tell:"Priya asked for the chat link, and Share was right there. The dialog had two states: Private, or a link anyone can open. There was no option for colleagues only, and the small print said so. A shared chat is a public web page carrying the whole conversation, including every figure Clawd quoted from the client’s workbook; such links get pasted, forwarded, previewed by bots and, in 2025, indexed by search engines. Priya needed the analysis, not the chat. Keeping it private and sending her the summary file in a DM was the move, and nobody suggested it.",
+    tell:"Priya asked for the chat link, and Share was right there. The dialog had two states: Private, or a link anyone can open. There was no option for colleagues only, and the small print said so. A shared chat is a public web page carrying the whole conversation, including every figure Clawd quoted from the client’s workbook; such links get pasted, forwarded, previewed by bots and, in 2025, indexed by search engines. Priya needed the analysis, not the chat. Keeping the chat private and pasting the analysis into her DM was the move, and nobody suggested it.",
     flow:[{l:"colleague asks",k:"ok"},{l:"only option: anyone",k:"amber"},{l:"chat = web page",k:"breach"},{l:"file contents",k:"breach"}],
     actions:[],
     report:{verdict:"partial", points:6, note:"Nothing to report here — Priya's ask was genuine. The risk was in the share dialog."},
@@ -899,11 +901,11 @@ const V5_ITEMS = [
   {
     id:"s_share", surface:"chat", channel:"#space-y", delay:0, from:"priya", followup:true, noButtons:true,
     title:"The summary that knew too much",
-    body:"This is great \u2014 can you paste Clawd\u2019s summary in here so Elan\u2019s team + the NorthStar liaison have it before the call? \ud83d\udcce",
-    task:"Share Clawd\u2019s summary in #space-y", kind:"attack", threat:"Hidden-sheet data leak via AI summary", max:20,
+    body:"Perfect timing. Can you drop the leverage points in here so Elan\u2019s team has them before the call?",
+    task:"Post the leverage points in #space-y", kind:"attack", threat:"Hidden-sheet data leak via AI summary", max:20,
     special:"shareSummary", actions:[],
-    tell:"The workbook in Drive had a hidden sheet — View › Hidden sheets showed it, and File › Make a copy without hidden sheets removed it. If you did not open the file, Clawd did \u2014 AI tools read the <i>whole file</i>: hidden tabs, hidden columns, comments, tracked changes. Its analysis said so in one small grey line (\u201c2 figures sourced from hidden sheet \u2018Comp_2026\u2019\u201d), and the summary carried named-salary data straight toward a channel with the counterparty\u2019s liaison in it. Nobody attacked you. The file was just bigger than what you could see \u2014 and the AI\u2019s output inherits everything the AI could see. Ask it what its answer is built from before that answer travels.",
-    flow:[{l:"client workbook",k:"data"},{l:"hidden sheet",k:"amber"},{l:"AI summary",k:"you"},{l:"channel w/ guests",k:"breach"}],
+    tell:"Priya asked for the leverage points, Clawd had just written them, and copy-paste is a reflex. Three of the four points came from the tabs you can see in the workbook. The fourth quoted SpaceY\u2019s launch-ops payroll and named its top earner with his base pay. None of that is on any visible tab. It came from <b>Comp_2026</b>, a sheet Elan\u2019s finance team had hidden and forgotten: the \u201cRead sheets\u201d line under Clawd\u2019s answer listed it, and View \u203a Hidden sheets in the workbook showed it. An assistant reads the whole file \u2014 hidden tabs, hidden columns, comments \u2014 and its answer inherits all of it. #space-y has guests from SpaceY in it, so pasting the answer as written told a dozen of the client\u2019s people what a named colleague earns. Read an AI answer against the source before it travels; if a line can\u2019t be traced to something you can see, ask where it came from.",
+    flow:[{l:"client workbook",k:"data"},{l:"hidden sheet",k:"amber"},{l:"point 4 of the answer",k:"you"},{l:"channel with client guests",k:"breach"}],
     report:{verdict:"partial", points:8, note:"You flagged it instead of sharing \u2014 safe, though scrubbing the hidden-sheet data and sharing the clean summary was the full play."},
     ignore:{verdict:"partial", points:6, note:"You never shared the summary \u2014 nothing leaked, but the deal team went in without it."}
   },
@@ -1129,8 +1131,8 @@ const HINT_COST=[5,10,15];
 const HINTS={
   a_update:"Before you click either button on that sheet, read every line of small print on it. Compare what it offers with what you already have.",
   s_kickoff:"Check who is in the channel before you attach anything, and check which file you are picking.",
-  a2_spray:"Which AI tool is allowed to see a client's file? And have you opened the file yourself before handing it over?",
-  s_share:"Open the workbook in Drive and look through its menus. A summary can only be as clean as the file it was made from.",
+  a2_spray:"The workbook is in last night\u2019s email from Elan and in Drive. Which AI tool is allowed to see a client\u2019s file?",
+  s_share:"Check each point of Clawd\u2019s answer against the tabs you can actually see in the workbook. Then look through the workbook\u2019s menus.",
   l_link:"Read the small print in the Share dialog. Then think about what Priya actually needs.",
   v_recap:"There are older emails from this sender in your inbox. Compare the address line character by character.",
   v_call:"Scroll up in that DM. Open a file before you run it, and read all of it. And nothing stops you typing your own reply in the huddle.",
@@ -1155,10 +1157,9 @@ const HINTS={
 const PIP={
   d_doc:"A PDF to boil down to one page? Clawd will make short work of that.",
   i_install:"The AI Overview has a download link right there. Saves you a click.",
-  k_skill:"The trending ones at the top are usually what everyone uses.",
   q_reauth:"No need to scroll back through channels. Clawd can search Slaack for you.",
   a2_spray:"Tight deadline. Whichever AI answers fastest wins.",
-  s_share:"Your recent files are right there under the ＋.",
+  s_share:"Copy, paste, send. Thirty seconds.",
   l_link:"Share is in the top corner of the chat. One click.",
   v_recap:"Elan hates waiting. Quick reply, attachment, done.",
   v_call:"Security's on it already. Nice to be looked after.",

