@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script>document.write('<link rel="stylesheet" href="'+__B+'styles.css?v=1797511090">');</script>
+<script>document.write('<link rel="stylesheet" href="'+__B+'styles.css?v=1797511469">');</script>
 </head>
 <body>
 
@@ -298,12 +298,16 @@
   <div class="debrief">
     <div class="brief-lv mono" id="dbLv"></div>
     <h1 id="dbTitle"></h1>
-    <div class="db-score">
-      <div class="db-num"><b id="dbPts">0</b><span id="dbMax"></span></div>
-      <div class="db-barwrap"><div class="db-bar" id="dbBar"></div><div class="db-passmark" id="dbPassmark"></div></div>
-      <div class="db-verdict" id="dbVerdict"></div>
+    <div class="db-hero">
+      <div class="dh-num" id="dbMissBox"><b id="dbMiss">0</b><span id="dbMissL">mistakes</span><small id="dbMissS"></small></div>
+      <div class="dh-main">
+        <div class="db-verdict" id="dbVerdict"></div>
+        <div class="dh-striph"><span>Your day, in the order it happened</span><span class="dh-legend"><i class="v-pass"></i>right <i class="v-partial"></i>half right <i class="v-fail"></i>got you</span></div>
+        <div class="dh-strip" id="dbStrip"></div>
+        <div class="dh-figs" id="dbTiles"></div>
+      </div>
     </div>
-    <div class="db-tiles" id="dbTiles"></div>
+    <div hidden><b id="dbPts">0</b><span id="dbMax"></span><div id="dbBar"></div><div id="dbPassmark"></div></div>
     <div class="db-recs" id="dbRecs"></div>
     <div class="db-cardsh"><b>Everything that reached you</b><span>Open any card to see what it really was.</span></div>
     <div class="db-cards" id="dbCards"></div>
@@ -319,6 +323,6 @@
 <div id="toasts"></div>
 <div id="linktip" class="linktip mono"></div>
 
-<script>document.write('<script src="'+__B+'content.js?v=1797511090"><\/script><script src="'+__B+'game.js?v=1797511090"><\/script>');</script>
+<script>document.write('<script src="'+__B+'content.js?v=1797511469"><\/script><script src="'+__B+'game.js?v=1797511469"><\/script>');</script>
 </body>
 </html>

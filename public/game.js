@@ -2942,16 +2942,20 @@ function renderDebrief(){
   const v=$("#dbVerdict");
   const fails=sts.filter(x=>x.res.verdict==="fail").length;
   const badge = pct>=90? ["🛡️","Human firewall"] : pct>=75? ["🦉","Hard to fool"] : pct>=55? ["☕","Mostly awake"] : pct>=35? ["🎣","Nibbled the bait"] : ["🐟","Phish food"];
-  v.innerHTML = `<span class="db-badge">${badge[0]} ${badge[1]}</span><span class="db-line">${sts.length} things landed on your desk. ${fails? fails+" got you." : "None got you."}</span><span class="db-pct">${pct}% of the points on offer</span>`;
+  v.innerHTML = `<span class="db-badge">${badge[0]} ${badge[1]}</span><span class="db-line">${sts.length} things landed on your desk. ${fails? fails+" got you." : "None got you."}</span><span class="db-pct" hidden>${pct}% of the points on offer</span>`;
+  { $("#dbMiss").textContent=fails; $("#dbMissL").textContent=fails===1?"mistake":"mistakes"; $("#dbMissS").textContent="out of "+sts.length+" things that reached you";
+    $("#dbMissBox").className="dh-num "+(fails===0?"zero":fails<=2?"few":"many");
+    const VL={pass:"right",partial:"half right",fail:"got you",neutral:"no call"};
+    $("#dbStrip").innerHTML=sts.slice().sort((a,b)=>(a.item.delay||0)-(b.item.delay||0)).map((st,i)=>`<button class="seg v-${st.res.verdict}" data-go="${st.item.id}" style="animation-delay:${i*55}ms" title="${esc(titleOf(st.item))}: ${VL[st.res.verdict]||""}"></button>`).join("");
+    $("#dbStrip").onclick=e=>{ const sg=e.target.closest("[data-go]"); if(!sg) return; const cd=$("#dbc-"+sg.dataset.go); if(cd){ cd.classList.add("open"); cd.scrollIntoView({behavior:RM?"auto":"smooth",block:"center"}); } }; }
   v.className = "db-verdict "+(pct>=60?"pass":"fail");
   if(pct>=90) setTimeout(()=>confetti(44), 700);
 
   { const pp=$("#pip"); if(pp) pp.classList.remove("show","talk"); }
   const cnt=v=>sts.filter(x=>x.res.verdict===v).length;
   const tiles=$("#dbTiles"); if(tiles) tiles.innerHTML=[
-    ["Time taken",tm,""],["Mistakes",cnt("fail"),cnt("fail")?"bad":"good"],["Half right",cnt("partial"),cnt("partial")?"mid":""],
-    ["Got right",cnt("pass")+"/"+sts.length,"good"],["Looked before acting",sts.filter(x=>x.inspected).length,""],
-    ["Hints"+(hintCost?" (−"+hintCost+" pts)":""),G.hints||0,""],["Rank","–","rank"]].map(t=>`<div class="db-tile ${t[2]}"><b>${t[1]}</b><span>${t[0]}</span></div>`).join("");
+    ["Points", pts+(pts>max? "" : `<em>/${max}</em>`), ""],["Time",tm,""],["Rank","–","rank"],
+    ["Checked first",sts.filter(x=>x.inspected).length,""],["Hints"+(hintCost?" (−"+hintCost+" pts)":""),G.hints||0,""]].map(t=>`<div class="db-tile ${t[2]}"><b>${t[1]}</b><span>${t[0]}</span></div>`).join("");
   { // where to be most careful: what got you first, then what half got you, then the lures you never touched
     const w=st=>st.res.verdict==="fail"?0: st.res.verdict==="partial"?1: /No action|never|Never/.test(st.res.label+st.res.note)?2:3;
     const pick=sts.filter(st=>RECS[st.item.id] && st.item.kind==="attack").sort((a,b)=>(w(a)-w(b))||((b.item.max||0)-(a.item.max||0)));
@@ -2982,6 +2986,7 @@ function renderDebrief(){
     const vlab = it.vlabel? ` · <span style="color:var(--peach-deep)">${esc(it.vlabel)}</span>`:"";
     const el=document.createElement("div");
     el.addEventListener("click", ()=>el.classList.toggle("open"));
+    el.id="dbc-"+it.id;
     el.className="dbc v-"+r.verdict+(r.verdict==="fail"&&ci===0?" open":""); el.style.animationDelay=(ci*90)+"ms";
     el.innerHTML=`
       <div class="dbc-top"><span class="vchip ${vm.cls}">${vm.label}</span><b>${esc(titleOf(it))}</b>
