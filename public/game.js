@@ -231,7 +231,7 @@ function renderHome(){
 async function loadBoard(){
   const rows = $("#boardRows");
   try{
-    const r = await fetch("/api/leaderboard",{cache:"no-store"});
+    const r = await fetch("api/leaderboard",{cache:"no-store"});
     if(!r.ok) throw 0;
     const data = await r.json();
     $("#boardMode").textContent = "shared · live";
@@ -255,7 +255,7 @@ function renderBoard(list){
 async function submitScore(total, max){
   const rec = {alias:store.alias, total, max, hints:(typeof G!=="undefined"&&G&&G.hints)||0, role:store.role, ts:Date.now()};
   try{
-    const r = await fetch("/api/score",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(rec)});
+    const r = await fetch("api/score",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(rec)});
     if(!r.ok) throw 0;
   }catch(e){
     const local = JSON.parse(localStorage.getItem("el_localboard")||"[]")
@@ -2805,7 +2805,7 @@ function renderDebrief(){
   // score posts to the leaderboard immediately — the projector view updates live
   const best = store.best[L.id] || {pts, max};
   submitScore(best.pts, best.max).then(()=>{
-    fetch("/api/leaderboard",{cache:"no-store"}).then(r=>r.ok?r.json():[]).then(list=>{
+    fetch("api/leaderboard",{cache:"no-store"}).then(r=>r.ok?r.json():[]).then(list=>{
       if(!list.length) return;
       const box=document.createElement("div");
       box.className="board"; box.style.margin="22px 0 4px";

@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<script>if(/^\/training(\/|$)/.test(location.pathname))document.write('<base href="/training/">');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Edge Security Lab — Leaderboard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -44,7 +45,7 @@
   let last={};
   async function tick(){
     try{
-      const r=await fetch("/api/leaderboard?t="+Date.now(),{cache:"no-store"});
+      const r=await fetch("api/leaderboard?t="+Date.now(),{cache:"no-store"});
       if(!r.ok) throw 0;
       const list=await r.json();
       const rows=document.getElementById("rows");
