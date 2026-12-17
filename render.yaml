@@ -2,14 +2,7 @@ services:
   - type: web
     name: edge-security-lab
     runtime: node
-    plan: starter
+    plan: free
     buildCommand: npm install
     startCommand: node server.js
     healthCheckPath: /api/leaderboard
-    disk:
-      name: scores
-      mountPath: /var/data
-      sizeGB: 1
-    envVars:
-      - key: DATA_DIR
-        value: /var/data
