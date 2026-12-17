@@ -1519,3 +1519,38 @@ body:has(.tour-card) #toasts{display:none}
 .sr-paa{max-width:680px;margin:6px 0 26px}.sr-paa b{display:block;font-size:20px;font-weight:400;margin:14px 0 6px;color:#E8EAED}
 .sr-paa div{display:flex;justify-content:space-between;padding:13px 0;border-top:1px solid #3C4043;font-size:15.5px;color:#E8EAED}.sr-paa div:last-child{border-bottom:1px solid #3C4043}.sr-paa i{font-style:normal;color:#9AA0A6}
 @media(max-width:980px){.sr-aicols{grid-template-columns:1fr}}
+
+.hud-mini{flex-direction:column;align-items:stretch;gap:10px;width:430px;padding:14px;border-radius:18px;border-color:#2BAC76;box-shadow:0 22px 60px -8px rgba(0,0,0,.8),0 0 0 3px rgba(43,172,118,.18)}
+.hud-mini.fresh{box-shadow:0 22px 60px -8px rgba(0,0,0,.8),0 0 0 4px rgba(43,172,118,.55)}
+.hm-top{display:flex;align-items:center;gap:12px;cursor:pointer}.hm-top .hm-av{width:52px;height:52px;border-radius:13px}
+.hm-top .hm-t b{font-size:15px}.hm-top .hm-t>span{display:flex;align-items:center;gap:6px;font-size:12px;color:#ABABAD;-webkit-line-clamp:unset}
+.hud-mini #hdExpand{width:auto;height:32px;border-radius:999px;padding:0 14px;background:#2BAC76;font-size:12.5px;font-weight:700}
+.hm-caps{background:#222529;border-radius:12px;padding:10px 12px;max-height:132px;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.hm-line{font-size:13px;line-height:1.4;color:#E8E9EA}.hm-line b{color:#ABABAD;font-size:11.5px;margin-right:4px}.hm-line.you{color:#9CC4E4}.hm-wait{color:#868686}
+.hm-ctl{display:flex;gap:8px}.hud-mini .hm-ctl button{width:auto;height:34px;border-radius:999px;padding:0 13px;font-size:12.5px;display:flex;align-items:center;gap:6px;background:#35373B}
+.hud-mini .hm-ctl button.muted::after{display:none}.hud-mini .hm-ctl button.muted{background:#4A2530}.hud-mini .hm-ctl .hm-leave{margin-left:auto;background:#E01E5A;font-weight:700}
+.hud-mini .hm-ctl button.on{background:#E01E5A}
+
+.sr-inl{color:#8AB4F8;text-decoration:underline;cursor:pointer}
+.zm{padding:0!important;color:#232333;background:#fff}
+.zm-top{display:flex;justify-content:space-between;align-items:center;padding:16px 24px;border-bottom:1px solid #EDEDF4}
+.zm-logo{font-size:26px;font-weight:800;letter-spacing:-.04em;color:#0B5CFF}.zm-links{font-size:13px;color:#0B5CFF}
+.zm-mid{padding:44px 54px 30px;text-align:center}.zm-meet{font-size:13px;color:#747487;margin:0 0 14px}
+.zm-mid h3{font-size:21px;font-weight:600;line-height:1.4;max-width:30ch;margin:0 auto 26px}
+.zm-btn{background:#0B5CFF;color:#fff;font-weight:700;font-size:16px;border-radius:12px;padding:13px 34px}.zm-btn:hover{background:#0A4FE0}
+.zm-sub{font-size:13.5px;color:#4A4A5E;max-width:46ch;margin:24px auto 0;line-height:1.5}
+.zm-alt{font-size:13.5px;color:#4A4A5E;margin:22px 0 0}.zm a{color:#0B5CFF;cursor:pointer}
+.zm-foot{padding:16px 24px;border-top:1px solid #EDEDF4;font-size:11.5px;color:#747487;text-align:center}
+
+.hud-mini{bottom:96px}
+.ph-scan{color:#D7D8DB;font-size:12.5px;background:rgba(255,255,255,.12);border-radius:999px;padding:6px 14px;animation:phs 1s infinite alternate}@keyframes phs{to{opacity:.45}}
+.ph-qr{cursor:pointer}button.ph-shutter{border:0;cursor:pointer}
+.ph-sl{height:100%;background:#fff;color:#1D1C1D;padding:70px 22px 0;text-align:center;display:flex;flex-direction:column;gap:14px;position:relative}
+.ph-sl>b{font-size:19px;line-height:1.25;font-weight:800;letter-spacing:-.01em}.ph-sl p{font-size:12.5px;color:#616061;margin:0;line-height:1.45}
+.ph-slx{position:absolute;left:16px;top:52px;width:28px;height:28px;border-radius:50%;color:#616061;font-size:14px}
+.ph-sllogo{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:19px;font-weight:800}
+.ph-sllogo i{display:grid;grid-template-columns:8px 8px;gap:3px}.ph-sllogo u{width:8px;height:8px;border-radius:3px 3px 3px 0;text-decoration:none}
+.ph-sllogo u:nth-child(1){background:#8E5BD6}.ph-sllogo u:nth-child(2){background:#2FA7A0;transform:rotate(90deg)}.ph-sllogo u:nth-child(3){background:#E2A531;transform:rotate(-90deg)}.ph-sllogo u:nth-child(4){background:#D6457A;transform:rotate(180deg)}
+.ph-dev{display:flex;gap:12px;align-items:center;text-align:left;border:1px solid #DDD;border-radius:12px;padding:12px}.ph-dev span{font-size:26px}.ph-dev b{display:block;font-size:14px}.ph-dev small{font-size:11.5px;color:#616061}
+.ph-approve{margin-top:auto;margin-bottom:54px;height:48px;border-radius:12px;background:#4A154B;color:#fff;font-weight:700;font-size:15px}
+.ph-sl .ph-ok{margin-top:60px}
