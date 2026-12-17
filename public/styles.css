@@ -1569,3 +1569,16 @@ body:has(#modal-root .overlay) #toasts{z-index:90}
 .hp-q p{margin:0 0 10px;font-size:13.5px;line-height:1.55;color:#454245;max-width:62ch}.hp-q[hidden],.hp-cat[hidden]{display:none}
 .hp-go{font-size:12.5px;font-weight:600;color:#1264A3;margin:0 0 12px}.hp-go:hover{text-decoration:underline}
 .hp-foot{display:flex;justify-content:space-between;align-items:center;padding:12px 22px;background:#FAFAFB;border-top:1px solid #E6E6E8;font-size:12px;color:#868686}.hp-foot button{font-size:13px;font-weight:600;color:#1264A3}
+
+body{overflow-x:clip}
+#playLv{cursor:pointer;border-radius:6px;padding:1px 7px}#playLv:hover{background:rgba(255,255,255,.12)}
+#notes{display:flex;flex-direction:column;gap:7px;margin-top:12px;max-height:calc(100vh - 430px);overflow-y:auto;scrollbar-width:none}#notes::-webkit-scrollbar{display:none}
+#notes .toast{width:auto;max-width:none;margin:0;padding:9px 26px 9px 9px;gap:8px;border-radius:12px;box-shadow:0 8px 22px -10px rgba(0,0,0,.6)}
+#notes .toast .tico,#notes .nt-av{width:28px;height:28px;border-radius:7px;font-size:11px;flex:none}
+#notes .toast small{font-size:9.5px}#notes .toast b{font-size:12px}#notes .nt-tx{font-size:11.5px;-webkit-line-clamp:3}
+#notes .toast.note.older{display:none}
+#notes #toastClear{align-self:flex-start}
+#notes .toast-x{width:24px;height:24px;right:3px;top:3px}
+.sr-src[hidden]{display:none}
+#taskList{max-height:none;overflow:visible}
+#notes{max-height:260px}

@@ -86,6 +86,43 @@ async function saveRun(body, res) {
   res.json({ ok: true });
 }
 app.post("/api/progress", (req, res) => saveRun(req.body, res));
+
+/* Around the office: a light feed of what people are up to, for the projector.
+   Clients send a key, never text; the wording lives here, and none of it says whether anyone chose well. */
+const FEED_LINES = {
+  start:    ["{n} clocked in. Coffee first.", "{n} sat down at a borrowed Mac.", "{n} has entered the building."],
+  clawd:    ["{n} went looking for Clawd.", "{n} has discovered this Mac is missing an app."],
+  installed:["{n} got Clawd installed. No going back now.", "{n} now has a lobster in the dock."],
+  allow:    ["{n} and the Allow button are on first-name terms.", "{n} has clicked Allow a lot today. A lot."],
+  drive:    ["{n} is rummaging through Drive.", "{n} is deep in the SpaceY folder."],
+  skill:    ["{n} is shopping in the skills directory.", "{n} is teaching Clawd a new trick."],
+  huddle:   ["{n} got pulled into a huddle. Thoughts and prayers.", "{n} is on a call. Looks serious."],
+  missed:   ["{n} missed a huddle. Somebody is being ghosted.", "{n} let it ring out. Brave."],
+  terminal: ["{n} opened Terminal. Bold.", "{n} is typing commands like it's 1999."],
+  santa:    ["{n} is doing Secret Santa admin on company time.", "{n} is shopping on a $25 budget. The wish list says yacht."],
+  phone:    ["{n} is on their phone at work.", "{n} picked up their phone. We saw that."],
+  hint:     ["{n} asked for a hint. No judgement. Some judgement.", "{n} phoned a friend."],
+  help:     ["{n} opened Help. Reads the manual, respect.", "{n} is reading the instructions like an adult."],
+  priya:    ["{n} is asking Priya questions.", "{n} has gone to Priya for answers."],
+  mini:     ["{n} keeps minimising windows. Hiding something?", "{n} is playing whack-a-window."],
+  copy:     ["{n} is copy-pasting like a pro.", "{n}: Ctrl+C, Ctrl+V, repeat."],
+  half:     ["{n} is halfway through the day.", "{n} has earned a snack. Halfway."],
+  finish:   ["{n} is done for the day. Laptop closed.", "{n} has left the building."]
+};
+const feed = [], said = new Set();
+app.post("/api/event", (req, res) => {
+  const { run, alias, key } = req.body || {};
+  if (typeof alias !== "string" || !alias.trim() || typeof run !== "string" || !/^[a-z0-9-]{6,40}$/i.test(run) || !Object.prototype.hasOwnProperty.call(FEED_LINES, key)) return res.status(400).json({ error: "bad payload" });
+  const once = run + ":" + key;
+  if (!said.has(once)) {
+    said.add(once); if (said.size > 20000) said.clear();
+    const lines = FEED_LINES[key];
+    feed.push({ t: Date.now(), alias: alias.trim().slice(0, 24), line: lines[Math.floor(Math.random() * lines.length)] });
+    if (feed.length > 80) feed.shift();
+  }
+  res.json({ ok: true });
+});
+app.get("/api/feed", (_req, res) => res.json(feed.slice(-20).reverse()));
 /* older clients post a single final score */
 app.post("/api/score", (req, res) => saveRun(Object.assign({ run: "legacy-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), finished: true }, req.body), res));
 

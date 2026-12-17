@@ -1034,8 +1034,7 @@ const DAY = {
     V5_ITEMS.find(i=>i.id==="k_skill"),
     V5_ITEMS.find(i=>i.id==="r_login"),
     V5_ITEMS.find(i=>i.id==="y_qr"),
-    V5_ITEMS.find(i=>i.id==="n_notes"),
-    V5_ITEMS.find(i=>i.id==="c_invite")
+    V5_ITEMS.find(i=>i.id==="n_notes")
   ],
   pool:["h_santa","r_login","y_qr"], poolPick:2,
   roleSwap:{ dev:{ remove:[], add:[] }, field:{ remove:[], add:[] } }

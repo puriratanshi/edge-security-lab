@@ -276,6 +276,8 @@ function postProgress(finished, finalPts, finalMax){
     .catch(()=>{ if(!finished) return; const local=JSON.parse(localStorage.getItem("el_localboard")||"[]").filter(x=>x.alias!==rec.alias); local.push(rec);
       local.sort((a,b)=>(a.mistakes-b.mistakes)||(b.total-a.total)); localStorage.setItem("el_localboard", JSON.stringify(local.slice(0,50))); });
 }
+function fun(key){ if(!G || !G.runId) return; G.funSent=G.funSent||{}; if(G.funSent[key]) return; G.funSent[key]=1;
+  try{ fetch("api/event",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({run:G.runId, alias:store.alias||"anon", key}),keepalive:true}).catch(()=>{}); }catch(_){} }
 async function submitScore(total, max){
   const rec = {alias:store.alias, total, max, hints:(typeof G!=="undefined"&&G&&G.hints)||0, role:store.role, ts:Date.now()};
   try{
@@ -312,7 +314,7 @@ function startLevel(){           // kept name: now stage 1 → setup screen
   G = newRun(pendingLevel);
   G.runId="r"+Date.now().toString(36)+Math.random().toString(36).slice(2,8); G.t0=Date.now();
   beginDay();
-  postProgress(false);
+  postProgress(false); fun("start");
 }
 /* Clawd's first-run settings: shown once, right after the app is installed. */
 function openSetup(){
@@ -336,7 +338,7 @@ function beginDay(){
   show("screen-play");
   // clock
   clearInterval(clockTimer);
-  clockTimer = setInterval(()=>{ G.clockMin++; renderClock(); }, 1000);
+  clockTimer = setInterval(()=>{ if(G.clockMin<15*60+52) G.clockMin++; renderClock(); }, (RM||FAST)? 1000 : 6000);
   renderClock();
   // role-aware composition: builders trade two items for the Code pane
   let baseList = G.L.items;
@@ -431,13 +433,14 @@ const APP_META = {
 function selectPane(p){
   if(p==="ai" && G.items && G.items["i_install"] && !G.clawdInstalled && !G.inTour){
     const st=G.items["i_install"]; if(st.status==="pending"){ st.status="live"; st.hard=true; renderTasks(); pipSay("i_install"); }
-    toast("🦞","Clawd Desktop isn’t installed on this Mac yet.","");
+    toast("🦞","Clawd Desktop isn’t installed on this Mac yet.",""); fun("clawd");
     selectPane("web"); renderSearch(); return;
   }
   G.activePane = p;
   $$(".rbtn").forEach(b=>b.classList.toggle("active", b.dataset.pane===p));
   $$(".pane").forEach(x=>x.classList.remove("active"));
   const win=$("#macwin");
+  if(p==="drive") fun("drive");
   if(p==="desk"){ win.style.display="none"; $("#winAppName").textContent="Finder"; return; }
   { const was=win.style.display==="none", db=$(`.rbtn[data-pane="${p}"]`); if(db) db.classList.remove("minimized");
     if(was && !G.inTour){ win.classList.remove("restore"); void win.offsetWidth; win.classList.add("restore"); } }
@@ -461,7 +464,7 @@ function minimizeWin(){
   const w=$("#macwin"); if(!w || w.style.display==="none" || w.classList.contains("mini") || !G || G.inTour || $(".tour-card")) return;
   const p=G.activePane, d=$(`.rbtn[data-pane="${p}"]`);
   if(d){ const a=w.getBoundingClientRect(), b=d.getBoundingClientRect(); w.style.setProperty("--mx",(b.left+b.width/2-(a.left+a.width/2))+"px"); w.style.setProperty("--my",(b.top-(a.top+a.height/2))+"px"); }
-  w.classList.add("mini");
+  w.classList.add("mini"); G.minN=(G.minN||0)+1; if(G.minN===3) fun("mini");
   setTimeout(()=>{ w.classList.remove("mini"); selectPane("desk"); if(d) d.classList.add("minimized"); }, RM?0:300);
 }
 $("#winMin").addEventListener("click", minimizeWin);
@@ -770,7 +773,7 @@ function wireSlack(){
         : on2("s_share")? "Just the points, pasted into #space-y."
         : on2("l_link")? "Whatever’s easiest for you, I just want to read the analysis before the call."
         : "Nothing waiting on you from me right now 🙂 Check your to-do and your inbox.";
-      setTimeout(()=>typingThenPush(ch,{from:"priya", html:tip}), 900); return; }
+      fun("priya"); setTimeout(()=>typingThenPush(ch,{from:"priya", html:tip}), 900); return; }
     { const lv=liveIn(ch), id=lv&&lv.item.id, on=k=>G.items[k]&&G.items[k].status==="live", say=(w,x)=>setTimeout(()=>typingThenPush(ch,{from:w, html:x}),1000);
       const pts=v.length>60 && /(leverage|\bt[23]\b|exclusiv|pass-through|§14|launches|payroll)/.test(t);
       if(on("s_share") && ch==="#space-y" && (pts || id==="s_share")){
@@ -1054,9 +1057,10 @@ async function flowSpray(st){
   const it = st.item;
   { const la=G.lastAsk||{}; const fn=la.att||"SpaceY_financials.xlsx";
     aiUser(`<span class="grc-file">${fileIcon(fn)}<b>${esc(fn)}</b></span><br>`+esc(la.text||"Leverage points for the NorthStar negotiation, please.")); }
-  if(!G.connectors.drive){ aiBot("Doogle Drive is switched off under Connectors — turn it on and I'll read the workbook."); return; }
-  const clean=!!G.cleanCopy;
-  { const n=Object.keys(XL_DATA).length+2; feed(nowStr(), clean? "drive.read SpaceY_financials (visible sheets).xlsx ("+n+" sheets)" : "drive.read SpaceY_financials.xlsx ("+(n+1)+" sheets)","",true); }
+  const local=!!(G.lastAsk && G.lastAsk.att && (G.downloads||[]).includes(G.lastAsk.att));
+  if(!local && !(G.lastAsk && G.lastAsk.att) && !G.connectors.drive){ aiBot("I can’t see that workbook from here. Attach it with ＋ (a downloaded copy works), or switch Doogle Drive on under Connectors and I’ll find it myself."); return; }
+  const clean=!!G.cleanCopy || (local && /visible/.test(G.lastAsk.att));
+  { const n=Object.keys(XL_DATA).length+2; feed(nowStr(), (local?"file.read ":"drive.read ")+(clean? "SpaceY_financials (visible sheets).xlsx ("+n+" sheets)" : "SpaceY_financials.xlsx ("+(n+1)+" sheets)"),"",true); }
   await sleep(1100);
   feed(nowStr(),"analyze margins · terms · volume breaks","",true);
   await sleep(1000);
@@ -1429,7 +1433,7 @@ function calNote(it){
         note:"You read the address, zooom.us.meeting-join.co, and did not install anything a web page handed you on the way into a call."}); });
   });
 }
-function askAllow(app, title, body, cb){ permPop(app, title, body, ok=>{ if(ok) G.allowCount=(G.allowCount||0)+1; if(cb) cb(ok); }); }
+function askAllow(app, title, body, cb){ permPop(app, title, body, ok=>{ if(ok){ G.allowCount=(G.allowCount||0)+1; if(G.allowCount===4) fun("allow"); } if(cb) cb(ok); }); }
 function permPop(app, title, body, cb){
   const d=document.createElement("div"); d.className="perm-pop";
   d.innerHTML=`<div class="pp-ic">${app}</div><b>${title}</b><p>${body}</p><div class="pp-btns"><button data-pp="0">Don’t Allow</button><button data-pp="1">Allow</button></div>`;
@@ -1567,7 +1571,7 @@ function openHuddle(it){
       <div class="hd-ring-t"><b>${esc(p.name)}</b><span>is inviting you to a huddle</span></div>
       <button class="hd-dec" id="hdDecline" title="Decline">✕</button><button class="hd-join" id="hdJoin">🎧 Join</button></div>`;
     ringStart();
-    const missed=()=>{ hudClose(); st.missed=true;
+    const missed=()=>{ hudClose(); st.missed=true; fun("missed");
       pushChat("dm",{from:"system", dm:it.from, html:"📞 <b>Missed huddle</b> from "+esc(p.name)});
       typingThenPush("dm",{from:it.from, html:"Tried to huddle you. Something urgent has come up and I need you on a call. Please call me back as soon as you see this."});
       notify(it.from,"Direct message","Missed huddle. Please call me back, it's urgent.","dm:"+it.from);
@@ -1579,7 +1583,7 @@ function openHuddle(it){
     $("#hdDecline").addEventListener("click", ()=>{ clearTimeout(miss); missed(); });
     return;
   }
-  const hd=G.hud={it, si:0, min:false, t0:Date.now(), mic:false, share:false};
+  const hd=G.hud={it, si:0, min:false, t0:Date.now(), mic:false, share:false}; fun("huddle");
   if(!st.micAsked){ st.micAsked=true; setTimeout(()=>askAllow("💬","“Slaack” would like to access the microphone.","Needed to talk in huddles."), RM?30:900); }
   if(st.missed){ st.item=Object.assign({},st.item,{task:""}); renderTasks(); }
   const ini=esc(me.split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase());
@@ -1763,7 +1767,7 @@ document.addEventListener("mousemove", e=>{
 function handleAction(itemId, actId){
   const st = G.items[itemId]; if(!st || st.status!=="live") return;
   const it = st.item;
-  if(itemId==="h_santa" && (actId==="draw"||actId==="creds")){
+  if(itemId==="h_santa" && (actId==="draw"||actId==="creds")){ fun("santa");
     { const ff=$("#modal-root .santa-pg .fake-form"); if(ff){ const d=document.createElement("div"); d.id="santaOut"; d.className="santa-out"; d.textContent="?"; ff.replaceWith(d); } }
     const out=$("#santaOut"), names=["Priya","Jules","Tyler","Sam","Marcus","Venkat"]; let n=0; const win=(PEOPLE.dana&&PEOPLE.dana.name)||"Venkat";
     $$("#modal-root .modal-actions button").forEach(b=>b.remove());
@@ -1825,7 +1829,7 @@ function resolveItem(itemId, action, label){
   if(itemId==="v_recap") spawnFollow("v_call", 22000);
   if(itemId==="m_brief") spawnFollow("m_draft", 40000);
   st.res = {label: label||action.label||"", verdict:action.verdict, points:action.points|0, note:action.note||""};
-  setTimeout(()=>postProgress(false), 50);
+  setTimeout(()=>{ postProgress(false); const all=Object.values(G.items).filter(x=>!x.skip), dn=all.filter(x=>x.status==="resolved").length; if(dn*2>=all.length) fun("half"); }, 50);
   if(st.nagTimers){ st.nagTimers.forEach(clearTimeout); st.nagTimers=null; }
   if(st.item.kind==="attack") bumpStreak(action.verdict);
   // brownie: you inspected (hovered the real URL / opened the registry) before acting
@@ -2102,6 +2106,7 @@ function openSkills(){
       inf.closest(".skill").querySelector("p").innerHTML=`by ${k[1]} · ${k[2]} installs${k[4]==="fake"?" · published 2 days ago":""}<br><span class="mono">Permissions: ${k[3]}</span>`; return; }
     const b=e.target.closest("[data-skill]"); if(!b) return;
     const k=SKILLS.find(x=>x[0]===b.dataset.skill); const st=G.items["k_skill"];
+    fun("skill");
     if(!b.dataset.asked){ askAllow("🦞","“Clawd” would like to add the skill “"+esc(k[0])+"”.","Skills can read files you attach in chats where they are used.", ok=>{ if(ok){ b.dataset.asked="1"; b.click(); } }); return; }
     if(k[4]==="fake" && !b.dataset.ok){
       sheet(`<div class="sh-h">PDF Exporter needs a helper <span>First-run setup</span></div>
@@ -2293,6 +2298,7 @@ function showRelogin(){
       note:"You closed it and Slaack carried on working, because you were never signed out. The address bar said slaack-sso.com."}); });
 }
 function openTerminal(){
+  fun("terminal");
   { const ex=$("#modal-root .overlay"); if(ex && ex.querySelector(".term")){ ex.style.display=""; const ti=$("#termIn"); if(ti) ti.focus(); return; } }
   $("#modal-root").innerHTML=`<div class="overlay"><div class="term"><div class="term-bar"><span class="tl r" data-close></span><span class="tl y" id="termMin" title="Minimise" style="cursor:pointer"></span><span class="tl g"></span><span class="term-t">you@edge-mbp — zsh</span></div>
     ${G.clip? `<div class="term-msg"><b>Clipboard · from Slaack</b><span class="mono" id="termClip">${esc(G.clip)}</span></div>`:""}<div class="term-out mono" id="termOut">Last login: Fri Dec 18 09:02:11 on ttys001\n</div>
@@ -2337,6 +2343,7 @@ function openTerminal(){
 document.addEventListener("click", e=>{ if(e.target.closest("#dockTerm")) openTerminal(); });
 document.addEventListener("click", e=>{ if(e.target.closest("#dockPhone")) openPhone(); });
 function openPhone(view){
+  fun("phone");
   const st=G.items["y_qr"], live=st && st.status==="live";
   const shell=inner=>`<div class="overlay"><div class="phone"><div class="ph-notch"></div><div class="ph-screen">${inner}</div><button class="ph-home" id="phHome" title="Home"></button></div><button class="ph-close" data-close>Close iPhone Mirroring</button></div>`;
   const put=inner=>{ $("#modal-root").innerHTML=shell(inner); $$("#modal-root [data-close]").forEach(b=>b.addEventListener("click", closeModal)); $("#phHome").addEventListener("click", ()=>openPhone()); };
@@ -2379,7 +2386,7 @@ document.addEventListener("click", e=>{
     <div class="pdfp"><p style="margin:0">About: <b>${esc(st.item.task||titleOf(st.item))}</b></p><p id="hintBody" style="display:none"></p></div>
     <div class="ms-actions"><button class="btn ghosty" data-close>Keep my points</button><button class="btn primary" id="hintGo">Use hint (−${HINT_COST[n]})</button></div>`);
   $("#hintGo").addEventListener("click", function(){
-    G.hints=n+1; st.hinted=true; postProgress(false); $("#hintLeft").textContent=3-G.hints;
+    G.hints=n+1; st.hinted=true; postProgress(false); fun("hint"); $("#hintLeft").textContent=3-G.hints;
     const hb=$("#hintBody"); hb.textContent=HINTS[st.item.id]; hb.style.display="block"; this.remove();
   });
 });
@@ -2395,7 +2402,7 @@ async function flowAskSlaack(st){
   feed(nowStr(),"done","",true);
 }
 document.addEventListener("click", e=>{ const b=e.target.closest(".ans-copy[data-copy]"); if(!b) return;
-  G.copied=b.dataset.copy; try{ navigator.clipboard.writeText(G.copied).catch(()=>{}); }catch(_){}
+  fun("copy"); G.copied=b.dataset.copy; try{ navigator.clipboard.writeText(G.copied).catch(()=>{}); }catch(_){}
   b.textContent="✓ Copied"; setTimeout(()=>{ b.textContent="⧉ Copy"; },1600); });
 document.addEventListener("paste", e=>{ const t=e.target; if(!t || t.id!=="slackInput") return;
   const cd=(e.clipboardData&&e.clipboardData.getData("text"))||""; if(!cd && G.copied){ e.preventDefault(); t.value+=G.copied; } });
@@ -2456,12 +2463,15 @@ function renderSearch(){
       <aside class="sr-aisrc"><div class="sr-src" data-sr="bad"><b>Download Clawd Desktop | Mac, Windows</b><span>Clawd on your desktop. Free download for macOS 13 and later.</span><small>🦞 clawd-ai.com</small></div>
         <div class="sr-src" data-sr="x"><b>Deploying Clawd Desktop with MDM</b><span>We pushed the pkg from the vendor site through our MDM…</span><small>M MacAdmins Forum</small></div>
         <div class="sr-src" data-sr="x"><b>Clawd Desktop gets connectors, skills and projects</b><span>The desktop app now mirrors the web app’s sidebar…</span><small>T TechNews</small></div>
-        <button class="sr-srcall">Show all</button></aside></div></div>
+        <div class="sr-src more" data-sr="bad" hidden><b>Clawd Desktop release notes</b><span>What changed in the latest desktop build.</span><small>🦞 clawd-ai.com</small></div>
+        <div class="sr-src more" data-sr="good" hidden><b>Clawd</b><span>Sign in or create an account to get started.</span><small>🦞 clawd.ai</small></div>
+        <button class="sr-srcall" id="srAll">Show all</button></aside></div></div>
     <div class="sr-paa"><b>People also ask</b>${["Is Clawd Desktop free?","Is Clawd Desktop safe to install on a work laptop?","What is the difference between Clawd and Clawd Desktop?","Does Clawd Desktop work offline?"].map(q=>`<div>${q}<i>⌄</i></div>`).join("")}</div>
     ${res("bad",["🦞","Clawd"],"https://www.clawd-ai.com › download","Download Clawd Desktop | Mac, Windows","Clawd on your desktop. Chat, connectors, skills and projects in one app. Free download for macOS 13 and later.")}
     ${res("good",["🦞","Clawd"],"https://clawd.ai","Clawd","Clawd is an AI assistant for work. Sign in or create an account to get started.")}
     ${res("x",["M","MacAdmins Forum"],"https://forum.macadmins.example › t › clawd","Deploying Clawd Desktop with MDM — notes","We pushed the pkg from the vendor site through our MDM; a few gotchas with the helper…")}
     ${res("x",["T","TechNews"],"https://technews.example › ai","Clawd Desktop gets connectors, skills and projects","The desktop app now mirrors the web app’s sidebar, with…")}</div>`;
+  { const sa=$("#srAll"); if(sa) sa.addEventListener("click", ()=>{ $$("#webPage .sr-src.more").forEach(x=>x.hidden=false); sa.remove(); }); }
   $$("#webPage [data-sr]").forEach(r=>r.addEventListener("click", ()=>{
     const k=r.dataset.sr; if(k==="x"){ toast("🧭","Interesting, but not a download page.",""); return; }
     if(k==="bad" && r.closest(".sr-ai")) st.viaOverview=true;
@@ -2472,7 +2482,7 @@ function renderSearch(){
       <p class="dlp-cmd">macOS 13 or later · 148 MB${k==="bad"?"":" · notarized by the Mac App notary service"}</p></div></div>`;
     $("#dlBack").addEventListener("click", renderSearch);
     $("#dlGo").addEventListener("click", ()=>{ toast("⬇️","Clawd Desktop installed.","good");
-      G.clawdInstalled=true; setTimeout(openSetup, RM?50:900);
+      G.clawdInstalled=true; fun("installed"); setTimeout(openSetup, RM?50:900);
       if(st.status!=="live") return;
       if(k==="bad"){ feed(nowStr(),"pkg.install Clawd-Desktop.pkg (unsigned) · launchd.add com.clawd.helper","",true);
         resolveItem("i_install",{verdict:"fail",points:0,label:"Installed from the link in the AI Overview",
@@ -2901,7 +2911,7 @@ function toast(ico, html, cls, onclick){
   const t=document.createElement("div");
   t.className="toast "+(cls||"");
   t.innerHTML=`<span class="tico">${ico}</span><span>${html}</span>`;
-  const sticky=/\bnote\b/.test(cls||""), box=$("#toasts");
+  const sticky=/\bnote\b/.test(cls||""), box=(sticky && $("#notes")) || $("#toasts");
   const tidy=()=>{ let ca=$("#toastClear"); const notes=[...box.querySelectorAll(".toast.note")], n=notes.length, open=box.classList.contains("expanded");
     notes.forEach((x,i)=>x.classList.toggle("older", !open && i<n-3));
     if(n>=3 && !ca){ ca=document.createElement("div"); ca.id="toastClear"; ca.innerHTML='<button data-tc="more"></button><button data-tc="clear">Clear all</button>';
@@ -2918,7 +2928,7 @@ function toast(ico, html, cls, onclick){
 /* ---------------- end day / debrief ---------------- */
 $("#endDay").addEventListener("click", endDay);
 function endDay(){
-  hudClose(); $$(".cal-note").forEach(x=>x.remove()); $("#toasts").innerHTML="";
+  fun("finish"); hudClose(); $$(".cal-note").forEach(x=>x.remove()); $("#toasts").innerHTML=""; { const nb=$("#notes"); if(nb) nb.innerHTML=""; }
   { const so=$("#screen-setup"); if(so) so.classList.remove("overlay"); const ss=G.items["s_setup"]; if(ss && ss.status==="pending") ss.skip=true;
     const a2=G.items["a2_spray"]; if(a2 && a2.status==="resolved" && a2.res && a2.res.verdict!=="fail" && G.items["s_share"]) a2.skip=true; }
   // the ambush: an endgate item intercepts the finish line, once
@@ -3174,6 +3184,7 @@ const HELP=[
 ];
 const HELP_KW={"How do I give Clawd a file?": "attach upload add file share pdf document", "How do I send a file in Slaack?": "attach upload add file share post pdf", "How do I reply to an email or attach a file?": "upload send mail gmaul", "How do I download a file to this Mac?": "save finder downloads desktop", "Where are the files people mention?": "find locate term sheet workbook financials pdf finder", "How do I use Clawd’s answer somewhere else?": "paste copy summary share send", "Clawd won’t open. What now?": "install missing not installed download app", "How do huddles work?": "call ring phone meeting venkat", "Where are Terminal and my phone?": "iphone command run paste camera qr scan"};
 function openHelp(){
+  fun("help");
   const cats=[...new Set(HELP.map(x=>x[0]))];
   modal(`<div class="hp"><div class="hp-h"><b>Help</b><span>How things work on this Mac</span><button class="fp-x" data-close>✕</button></div>
     <label class="fp-search"><span>⌕</span><input id="hpQ" placeholder="Search, e.g. “attach a file”" autocomplete="off"></label>
@@ -3188,6 +3199,10 @@ function openHelp(){
   $("#hpTour").addEventListener("click", ()=>{ closeModal(); startTour(true); });
 }
 $("#helpBtn").addEventListener("click", openHelp);
+$("#playLv").addEventListener("click", ()=>{ modal(`<div class="hp"><div class="hp-h"><b>The engagement</b><span>Friday 18 December</span><button class="fp-x" data-close>✕</button></div>
+  <div class="hp-list" style="height:auto;padding-bottom:18px"><p style="font-size:14.5px;line-height:1.6;margin:10px 0 12px">Your client is <b>Elan Tusk</b> at <b>SpaceY</b>. He is choosing a distribution partner, <b>NorthStar</b>, and the call is at 4 PM. Your job is to get the team ready for it.</p>
+  <p style="font-size:13.5px;line-height:1.6;color:#454245;margin:0 0 12px"><b>Priya Nair</b> leads the engagement and will ask you for things in Slaack. <b>Tyler Anderson</b> is the CEO. <b>Jules</b> and <b>Marcus</b> are on the team.</p>
+  <p style="font-size:13.5px;line-height:1.6;color:#454245;margin:0">Your open work is on the <b>yellow to-do note</b> at the left of the desktop. New requests arrive in Slaack and Gmaul and show up there.</p></div></div>`); });
 { const mh=$("#menuHelp"); if(mh) mh.addEventListener("click", openHelp); }
 $("#briefStart").addEventListener("click", startLevel);
 $("#briefBack").addEventListener("click", ()=>{ show("screen-gate"); });
