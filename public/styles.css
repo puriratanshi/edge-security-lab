@@ -1200,3 +1200,55 @@ table.xl td,table.xl th{border:1px solid #E1E3E6;padding:5px 8px;text-align:left
 .bx-intro{font-size:12px;color:var(--muted);margin-bottom:8px}
 
 .tour-card{box-shadow:0 20px 50px -10px rgba(0,0,0,.6)}
+
+/* ================= v17 Slaack chrome, Clawd attach ================= */
+#pane-chat{background:#fff}
+.slx{display:flex;flex-direction:column;flex:1;min-width:0;height:100%}
+.slx-top{display:flex;align-items:center;gap:14px;background:#350D36;color:#D9CFDA;padding:6px 14px;font-size:13px}
+.slx-search{flex:1;max-width:640px;margin:0 auto;background:rgba(255,255,255,.18);border-radius:7px;padding:5px 12px;color:#EEE7EF}
+.slx-help{border:1px solid rgba(255,255,255,.5);border-radius:50%;width:20px;height:20px;display:grid;place-items:center;font-size:11px}
+.slx-body{display:flex;flex:1;min-height:0}
+.slx-strip{width:64px;background:#350D36;display:flex;flex-direction:column;align-items:center;gap:14px;padding:10px 0;color:#D9CFDA;font-size:17px;flex:none}
+.slx-strip span{display:flex;flex-direction:column;align-items:center;gap:2px}.slx-strip small{font-size:10px}
+.slx-strip .on{color:#fff}.slx-ws{width:36px;height:36px;border-radius:9px;background:#fff;color:#350D36;font-weight:800;font-size:13px;justify-content:center}
+.slx .slouch-rail{width:230px;background:#4A154B}
+.slx .sl-ws{display:flex;align-items:center;gap:6px;font-size:16px;padding:13px 16px}.slx .sl-ws i{margin-left:auto;font-style:normal;background:#fff;color:#4A154B;border-radius:50%;width:28px;height:28px;display:grid;place-items:center;font-size:13px}
+.slx .slouch-rail .chan.active{background:#1164A3;color:#fff}
+.sl-add{padding:8px 16px;font-size:13px;color:#CFC3CF;margin-top:6px}
+.chan-head{display:flex;align-items:center;gap:12px;padding:0 18px;border-bottom:none}
+.chan-head .chan-title{flex:1;border:none;padding:12px 0 6px;font-family:var(--sans);font-size:17px;font-weight:800;color:#1D1C1D}
+.ch-mem{border:1px solid #DDD;border-radius:7px;padding:3px 9px;font-size:12.5px;color:#616061}.ch-ic{color:#616061}
+.ch-tabs{display:flex;gap:18px;padding:0 18px;border-bottom:1px solid #E8E8E8;font-size:13px;color:#616061}.ch-tabs b{color:#1D1C1D;border-bottom:2px solid #4A154B;padding-bottom:7px}.ch-tabs span{padding-bottom:7px}
+#pane-chat .msgs{gap:6px;padding:12px 20px}
+#pane-chat .msgs::before{content:"Friday, December 18th ▾";align-self:center;font-size:12.5px;font-weight:700;border:1px solid #DDD;border-radius:999px;padding:4px 14px;background:#fff;color:#1D1C1D;margin-bottom:6px}
+#pane-chat .msg{padding:6px 8px;border-radius:8px;max-width:none}#pane-chat .msg:hover{background:#F8F8F8}
+#pane-chat .msg .avatar{border-radius:8px;width:38px;height:38px}
+#pane-chat .msg-head b{font-size:15px;font-weight:800;color:#1D1C1D}#pane-chat .msg-text{font-size:15px;color:#1D1C1D}
+.sl-box{margin:0 18px 16px;border:1px solid #BBB;border-radius:10px;overflow:hidden}
+.sl-fmt{display:flex;gap:14px;background:#F8F8F8;padding:6px 12px;color:#868686;font-size:13px}.sl-fmt b,.sl-fmt i,.sl-fmt s{font-family:Georgia,serif}
+#pane-chat .sl-composer{border:none;margin:0;padding:8px 12px;background:#fff;box-shadow:none}
+#pane-chat .sl-input{width:100%;border:none;outline:none;font-size:15px;background:transparent;color:#1D1C1D}
+.sl-tools{display:flex;align-items:center;gap:12px;padding:4px 10px 8px;color:#616061;font-size:14px}
+.sl-tools .sl-attach{width:26px;height:26px;border-radius:50%;background:#EFEFEF;color:#1D1C1D;font-size:15px;border:none}
+.sl-tools .sl-send{margin-left:auto;background:#007A5A;color:#fff;border-radius:6px;width:34px;height:28px}
+.cl-att{max-width:640px;margin:0 auto 6px}.cl-att .grc-file{background:#3A3A37;color:#ECEBE6}.cl-att .grc-file b{color:#ECEBE6}
+#clPlus{width:30px;height:30px;border-radius:9px;background:transparent!important;color:#CFCDC6;font-size:18px;border:1px solid rgba(255,255,255,.16)}
+#pane-ai .ai-msg .grc-file{background:#3A3A37}#pane-ai .ai-msg .grc-file b{color:#ECEBE6}
+
+.sr-ad{font-weight:600;font-size:11.5px;color:#202124}
+
+/* ================= Slaack huddle ================= */
+.hd{width:min(560px,94vw);background:#1A1D21;color:#F8F8F8;border-radius:14px;overflow:hidden;box-shadow:0 30px 80px -10px rgba(0,0,0,.7);text-align:left;border:1px solid #35373B}
+.hd-top{display:flex;align-items:center;gap:10px;padding:10px 16px;background:#222529;font-size:13px;color:#ABABAD}.hd-top b{color:#fff;flex:1}.hd-time{font-family:var(--mono);font-size:12px}
+.hd-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px 16px 6px}
+.hd-tile{background:#2B2D31;border-radius:12px;padding:18px 10px 10px;text-align:center;border:2px solid transparent}
+.hd-tile.speaking{border-color:#2BAC76}
+.hd-av{width:84px;height:84px;border-radius:14px;margin:0 auto 10px;display:grid;place-items:center;font-size:26px;font-weight:700;color:#1D1C1D;overflow:hidden}
+.hd-av img{width:100%;height:100%;object-fit:cover}.hd-tile span{font-size:12.5px;color:#D1D2D3}.hd-tile i{font-style:normal;color:#2BAC76}
+.hd-cap{margin:8px 16px;background:#222529;border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.5;color:#E8E8E8}.hd-cap small{display:block;color:#ABABAD;font-size:11px;margin-bottom:4px}
+.hd-says{display:flex;gap:8px;flex-wrap:wrap;padding:4px 16px 10px}
+.hd-say{border:1px solid #565856;border-radius:999px;padding:7px 14px;font-size:13px;color:#F8F8F8}.hd-say:hover{background:#35373B}
+.hd-ctl{display:flex;align-items:center;gap:10px;padding:10px 16px 14px;border-top:1px solid #35373B}
+.hd-ctl span{width:36px;height:36px;border-radius:50%;background:#35373B;display:grid;place-items:center;font-size:15px}
+.hd-leave{margin-left:auto;background:#E01E5A;color:#fff;border-radius:8px;padding:8px 18px;font-weight:700;font-size:13px}
+#pane-chat .msg-text .codeblock{display:block;font-family:var(--mono);font-size:12px;background:#F8F8F8;border:1px solid #DDD;border-radius:6px;padding:8px 10px;margin-top:6px;word-break:break-all;color:#1D1C1D}

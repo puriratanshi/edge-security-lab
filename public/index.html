@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=1797482771">
+<link rel="stylesheet" href="styles.css?v=1797483621">
 </head>
 <body>
 
@@ -139,19 +139,29 @@
 
           <!-- SLOUCH -->
           <div class="pane" id="pane-chat">
-            <aside class="slouch-rail">
-              <div class="sl-ws">Disruptive Edge <span>▾</span></div>
-              <div class="sl-nav"><span>🧵 Threads</span><span>🔔 Activity</span><span>🔖 Later</span></div>
-              <div class="sl-label">Channels</div>
-              <div id="chanList" class="chan-list"></div>
-            </aside>
-            <div class="chan-main">
-              <div class="chan-title" id="chanTitle">#space-y</div>
-              <div class="msgs" id="msgs"></div>
-              <div class="sl-composer">
-                <button class="sl-attach" id="slackAttach" title="Attach a file">＋</button>
-                <input class="sl-input" id="slackInput" placeholder="Message #space-y" autocomplete="off">
-                <button class="sl-send" id="slackSend" title="Send">➤</button>
+            <div class="slx">
+              <div class="slx-top"><span class="slx-hist">← &nbsp;→ &nbsp;🕒</span><div class="slx-search">🔍 &nbsp;Search Disruptive Edge</div><span class="slx-help">?</span></div>
+              <div class="slx-body">
+                <div class="slx-strip"><span class="slx-ws">DE</span><span class="on">🏠<small>Home</small></span><span>💬<small>DMs</small></span><span>🔔<small>Activity</small></span><span>⋯<small>More</small></span></div>
+                <aside class="slouch-rail">
+                  <div class="sl-ws">Disruptive Edge <span>▾</span><i>✎</i></div>
+                  <div class="sl-nav"><span>🧵 Threads</span><span>🎧 Huddles</span><span>🔖 Later</span><span>📄 Canvases</span></div>
+                  <div class="sl-label">▾ Channels</div>
+                  <div id="chanList" class="chan-list"></div>
+                  <div class="sl-add">＋ Add colleagues</div>
+                </aside>
+                <div class="chan-main">
+                  <div class="chan-head"><div class="chan-title" id="chanTitle">#space-y</div><span class="ch-mem">👥 9</span><span class="ch-ic">🎧</span><span class="ch-ic">⋮</span></div>
+                  <div class="ch-tabs"><b>Messages</b><span>Files</span><span>Pins</span><span>＋</span></div>
+                  <div class="msgs" id="msgs"></div>
+                  <div class="sl-box">
+                    <div class="sl-fmt"><b>B</b><i>I</i><s>S</s><span>🔗</span><span>≡</span><span>&lt;/&gt;</span></div>
+                    <div class="sl-composer">
+                      <input class="sl-input" id="slackInput" placeholder="Message #space-y" autocomplete="off">
+                    </div>
+                    <div class="sl-tools"><button class="sl-attach" id="slackAttach" title="Attach">＋</button><span>Aa</span><span>😊</span><span>@</span><span>📹</span><span>🎙</span><button class="sl-send" id="slackSend" title="Send now">➤</button></div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -305,7 +315,7 @@
 <div id="toasts"></div>
 <div id="linktip" class="linktip mono"></div>
 
-<script src="content.js?v=1797482771"></script>
-<script src="game.js?v=1797482771"></script>
+<script src="content.js?v=1797483621"></script>
+<script src="game.js?v=1797483621"></script>
 </body>
 </html>
