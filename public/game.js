@@ -535,14 +535,14 @@ const TASK_NOTES={
     ["Post it","In Slaack, use <b>＋</b> in the #space-y message box and pick the PDF.","chat","Open Slaack"]]},
   a2_spray:{title:"Leverage points for the NorthStar negotiation", steps:()=>[
     ["Find the numbers","Elan’s workbook, <b>SpaceY_financials.xlsx</b>, is attached to his email from last night and is also in Drive.","mail","Open Gmaul"],
-    ["Before you start: an AI assistant", G.clawdInstalled? "Clawd is installed on this Mac." : "Clawd is <b>not installed on this Mac yet</b>. Opening it takes you to a search for it in Safari.","ai",G.clawdInstalled?"Open Clawd":"Get Clawd", G.clawdInstalled?"ok":"need"],
-    ["Ask for the read","Give the workbook to your AI assistant and ask where SpaceY has leverage."]]},
+    ["Use an AI assistant","Clawd and Brok are both in the dock."+(G.clawdInstalled? "" : " Clawd is not installed on this Mac yet; opening it takes you to a search for it in Safari.")],
+    ["Ask for the read","Give it the workbook and ask where SpaceY has leverage."]]},
   s_share:{title:"Leverage points, posted in #space-y", steps:()=>[
     ["Take the points","They are in your Clawd chat. <b>Copy</b> is under the answer.","ai","Open Clawd"],
     ["Post them","Paste into the #space-y message box in Slaack and send.","chat","Open Slaack"]]},
   l_link:{title:"The full analysis, for Priya", steps:()=>[
     ["What she wants","To read the whole Clawd analysis before the 4 PM call."],
-    ["Get it to her","Her DM is in Slaack’s sidebar. Clawd has <b>Share</b> at the top right of a chat, and <b>Copy</b> under each answer.","chat","Open Slaack"]]},
+    ["Get it to her","Her DM is in Slaack’s sidebar. Clawd has <b>Share</b> at the top right of a chat.","chat","Open Slaack"]]},
   i_install:{title:"Install Clawd Desktop", steps:()=>[
     ["Why","The first job needs an AI assistant and Clawd is not on this Mac."],
     ["Find it","Opening Clawd from the dock starts a search for it in Safari.","ai","Open Clawd"],
@@ -3210,17 +3210,17 @@ function splitWords(el){
    It never says which link, sender or prompt to trust. */
 const HELP=[
   ["Files","Where are the files people mention?","Shared client files are in <b>Drive</b>, in the SpaceY folder. Files someone emailed you are attached to that email in <b>Gmaul</b>. Anything you download lands on the desktop.","drive","Open Drive"],
-  ["Files","How do I open a file and look inside it?","Click it in Drive, on the desktop or on an email. The viewer has its own toolbar and menus along the top, the same as the real apps do.","drive","Open Drive"],
+  ["Files","How do I open a file?","Click it in Drive, on the desktop or on an email. It opens in a viewer.","drive","Open Drive"],
   ["Files","How do I download a file to this Mac?","Open the file and click the <b>⬇</b> arrow in the viewer’s toolbar. It is saved to Downloads and appears on the desktop.","drive","Open Drive"],
   ["Clawd","How do I give Clawd a file?","Click <b>＋</b> in Clawd’s message box. Files you downloaded are listed first; you can also connect Drive there and pick from it. From a file viewer, <b>Open with Clawd</b> does the same thing.","ai","Open Clawd"],
   ["Clawd","Clawd won’t open. What now?","It isn’t installed on this Mac yet. Opening it takes you to a search for it, the same as on your own laptop. Install it and it will ask you to confirm its settings.","ai","Open Clawd"],
-  ["Clawd","How do I ask Clawd for something?","Type what you want in plain words, with or without a file attached. You can ask follow-up questions about its answer the same way.","ai","Open Clawd"],
+  ["Clawd","How do I ask Clawd for something?","Type what you want in plain words, with or without a file attached.","ai","Open Clawd"],
   ["Clawd","How do I use Clawd’s answer somewhere else?","Use <b>Copy</b> under the answer, then paste into Slaack or an email with Cmd/Ctrl+V. You can also select text and copy it.","ai","Open Clawd"],
   ["Clawd","Where are skills, connectors and sharing?","Skills and Connectors are in Clawd’s left sidebar. Share is at the top right of a chat.","ai","Open Clawd"],
   ["Slaack","How do I reply to someone?","Open the channel or DM in Slaack’s sidebar, type in the box at the bottom and press Enter. People answer questions.","chat","Open Slaack"],
   ["Slaack","How do I send a file in Slaack?","Click <b>＋</b> in the message box. It lists your downloads, recent files and Drive.","chat","Open Slaack"],
   ["Slaack","How do huddles work?","An incoming huddle rings at the top of the screen. To start one, open the person’s DM and click <b>Huddle</b>. You can minimise a huddle and keep working; it stays at the bottom left.","chat","Open Slaack"],
-  ["Email","How do I reply to an email or attach a file?","Open the email, click <b>Reply</b>, and use the paperclip to attach. The ⋮ menu on an email has the other actions.","mail","Open Gmaul"],
+  ["Email","How do I reply to an email or attach a file?","Open the email, click <b>Reply</b>, and use the paperclip to attach.","mail","Open Gmaul"],
   ["This Mac","Where are Terminal and my phone?","Both are in the dock. In Terminal you can paste with Cmd/Ctrl+V, and clicking a command in Slaack copies it.",null,null],
   ["This Mac","How do windows work?","The yellow button, or a click on bare desktop, minimises a window to its dock icon. Click the icon to bring it back.",null,null],
   ["This Mac","What is the to-do note?","Your open work, grouped by request, with what each step is worth. Click a line to jump to the right app.",null,null],
