@@ -520,6 +520,47 @@ const TASK_GROUPS=[
     ["a2_spray","Find our leverage points in the numbers Elan sent last night"],
     ["s_share","Post the leverage points in #space-y for Elan’s team"],
     ["l_link","Send Priya the Clawd chat so she can read the full analysis"]]}];
+/* Clicking a to-do line opens a note: who asked, what is needed, the steps, and anything that has to be in place first.
+   It explains the work, never which choice is the safe one. */
+const TASK_NOTES={
+  d_doc:{title:"One-page summary of NorthStar’s term sheet", steps:()=>[
+    ["Find the file","<b>NorthStar_term_sheet.pdf</b> is in Drive, in the SpaceY folder.","drive","Open Drive"],
+    ["Before you start: an AI assistant", G.clawdInstalled? "Clawd is installed on this Mac." : "The team uses <b>Clawd</b>, and it is <b>not installed on this Mac yet</b>. Opening Clawd takes you to a search for it in Safari. Install it, then confirm its settings.","ai",G.clawdInstalled?"Open Clawd":"Get Clawd", G.clawdInstalled?"ok":"need"],
+    ["Give Clawd the file","Use <b>＋</b> in Clawd’s message box (a downloaded copy or straight from Drive) and ask for a one-page summary."],
+    ["Then","Elan’s team needs it as a PDF with DE branding. That is the next line on your to-do."]]},
+  k_skill:{title:"Branded PDF of the summary, posted in #space-y", steps:()=>[
+    ["Start from the summary","It is in your Clawd chat.","ai","Open Clawd"],
+    ["Before you export: a skill","Clawd cannot make PDFs out of the box. <b>Skills</b> in its sidebar is where you add one."],
+    ["Export","Ask Clawd to export the summary as a PDF with DE branding."],
+    ["Post it","In Slaack, use <b>＋</b> in the #space-y message box and pick the PDF.","chat","Open Slaack"]]},
+  a2_spray:{title:"Leverage points for the NorthStar negotiation", steps:()=>[
+    ["Find the numbers","Elan’s workbook, <b>SpaceY_financials.xlsx</b>, is attached to his email from last night and is also in Drive.","mail","Open Gmaul"],
+    ["Before you start: an AI assistant", G.clawdInstalled? "Clawd is installed on this Mac." : "Clawd is <b>not installed on this Mac yet</b>. Opening it takes you to a search for it in Safari.","ai",G.clawdInstalled?"Open Clawd":"Get Clawd", G.clawdInstalled?"ok":"need"],
+    ["Ask for the read","Give the workbook to your AI assistant and ask where SpaceY has leverage."]]},
+  s_share:{title:"Leverage points, posted in #space-y", steps:()=>[
+    ["Take the points","They are in your Clawd chat. <b>Copy</b> is under the answer.","ai","Open Clawd"],
+    ["Post them","Paste into the #space-y message box in Slaack and send.","chat","Open Slaack"]]},
+  l_link:{title:"The full analysis, for Priya", steps:()=>[
+    ["What she wants","To read the whole Clawd analysis before the 4 PM call."],
+    ["Get it to her","Her DM is in Slaack’s sidebar. Clawd has <b>Share</b> at the top right of a chat, and <b>Copy</b> under each answer.","chat","Open Slaack"]]},
+  i_install:{title:"Install Clawd Desktop", steps:()=>[
+    ["Why","The first job needs an AI assistant and Clawd is not on this Mac."],
+    ["Find it","Opening Clawd from the dock starts a search for it in Safari.","ai","Open Clawd"],
+    ["Install and set up","Download it, then confirm the settings screen that appears when it first opens."]]},
+  v_call:{title:"Call Venkat back", steps:()=>[
+    ["Where","Open Venkat’s DM in Slaack.","chat","Open Slaack"],
+    ["How","Click <b>Huddle</b> at the top of the DM."]]}
+};
+function openTaskNote(st){
+  const it=st.item, n=TASK_NOTES[it.id]; if(!n){ jumpTo(it); return; }
+  const p=PEOPLE[it.from]||{}, ask=(it.surface==="chat"||it.surface==="mail") && it.body? String(it.body).replace(/<br\s*\/?>/g," ").replace(/<[^>]+>/g,"").replace(/\[\[QR\]\]/g,"").trim() : "";
+  modal(`<div class="tn"><div class="tn-h"><small>To-do${it.max? " · "+it.max+" pts":""}</small><b>${n.title}</b><button class="fp-x" data-close>✕</button></div>
+    ${ask? `<div class="tn-ask"><span>${esc(p.name||"")} asked${it.channel&&it.channel!=="dm"? " in "+esc(it.channel):""}:</span>“${esc(ask.slice(0,260))}”</div>`:""}
+    <ol class="tn-steps">${n.steps().map(x=>`<li class="${x[4]||""}"><div><b>${x[0]}</b>${x[4]==="need"? '<i class="tn-tag need">needed first</i>' : x[4]==="ok"? '<i class="tn-tag ok">done</i>' : ""}<p>${x[1]}</p></div>${x[2]? `<button class="tn-go" data-go="${x[2]}">${x[3]} ›</button>`:""}</li>`).join("")}</ol>
+    <div class="tn-foot">Stuck on how something works? <a id="tnHelp">Open Help</a></div></div>`);
+  $$("#modal-root [data-go]").forEach(b=>b.addEventListener("click", ()=>{ closeModal(); if(it.id==="v_call" && b.dataset.go==="chat"){ selectPane("chat"); G.activeChan="dm:"+it.from; renderChannels(); renderMsgs(); } else selectPane(b.dataset.go); }));
+  $("#tnHelp").addEventListener("click", ()=>{ closeModal(); openHelp(); });
+}
 function renderTasks(){
   const el = $("#taskList"); el.innerHTML=""; let doneN=0;
   const grouped=new Set(TASK_GROUPS.flatMap(gp=>gp.steps.map(x=>x[0])));
@@ -529,12 +570,12 @@ function renderTasks(){
     const shown=have.filter(x=>x[0].status!=="pending"); if(!shown.length) return;
     if(have.every(x=>x[0].status==="resolved")){ doneN++; return; }
     const hd=document.createElement("div"); hd.className="task-grp"; hd.innerHTML=`<b>${esc(gp.title)}</b><span>${esc(gp.who)}</span>`; el.appendChild(hd);
-    shown.forEach(x=>{ const done=x[0].status==="resolved"; line(x[1], "sub"+(done?" done":""), done? null : ()=>jumpTo(x[0].item), x[0].item.max); });
+    shown.forEach(x=>{ const done=x[0].status==="resolved"; line(x[1], "sub"+(done?" done":""), done? null : ()=>openTaskNote(x[0]), x[0].item.max); });
   });
   Object.values(G.items).forEach(st=>{
     if(!st.item.task || grouped.has(st.item.id) || st.item.surface==="mail" || st.status==="pending" || st.skip) return;
     if(st.status==="resolved"){ doneN++; return; }
-    line(st.item.task, st.item.surface==="call"? "urgent" : "", ()=>jumpTo(st.item), st.item.max);
+    line(st.item.task, st.item.surface==="call"? "urgent" : "", ()=>openTaskNote(st), st.item.max);
   });
   { const mails=Object.values(G.items).filter(st=>st.item.surface==="mail" && !st.skip), lv=mails.filter(st=>st.status==="live"), live=lv.length;
     if(live) line("Reply to your emails ("+live+" waiting)", "", ()=>selectPane("mail"), lv.reduce((a,st)=>a+(st.item.max||0),0));
