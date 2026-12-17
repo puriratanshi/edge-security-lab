@@ -613,7 +613,7 @@ function pick(L, id, delay){
 /* Setup-first: what the player grants here IS their blast radius later. */
 const SETUP = {
   title:"Clawd",
-  sub:"IT pre-approved what Clawd may use on this Mac. The app itself installs the first time you open it.",
+  sub:"Clawd is set up for the Disruptive Edge workspace. These are the defaults for this Mac.",
   groups:[
     {name:"Accounts", options:[
       {k:"drive", icon:"🗂️", bg:"#F4B400", name:"Doogle Drive", desc:"Files in drives shared with you"},
@@ -625,7 +625,10 @@ const SETUP = {
       {k:"files", icon:"📁", bg:"#3B82F6", name:"Files and Folders", desc:"Desktop, Documents, Downloads and 2 more", sub:[["f_desk","Desktop"],["f_docs","Documents"],["f_dl","Downloads"],["f_kc","Library › Keychains"],["f_ssh",".ssh"]]},
       {k:"mic",   icon:"🎙️", bg:"#F97316", name:"Microphone", desc:"Voice input", off:true},
       {k:"scr",   icon:"🖥️", bg:"#8B5CF6", name:"Screen Recording", desc:"See your screen when you ask for help with it", off:true},
-      {k:"acc",   icon:"♿", bg:"#0EA5E9", name:"Accessibility", desc:"Control this computer", off:true}]}
+      {k:"acc",   icon:"♿", bg:"#0EA5E9", name:"Accessibility", desc:"Control this computer", off:true}]},
+    {name:"Product", options:[
+      {k:"upd", icon:"⬇️", bg:"#22C55E", name:"Automatic Updates", desc:"Keep Clawd up to date"},
+      {k:"imp", icon:"✨", bg:"#EC4899", name:"Help Improve Clawd", desc:"Share chats and attached files to improve the product"}]}
   ],
   nav:[["📶","#3B82F6","Wi-Fi"],["🔵","#3B82F6","Bluetooth"],["🌐","#3B82F6","VPN"],["🔋","#22C55E","Battery"],null,["⚙️","#6B7280","General"],["🖥️","#111","Desktop & Dock"],["🔔","#EF4444","Notifications"],["🔒","#3B82F6","Privacy & Security","on"],["🧩","#8B5CF6","Login Items & Extensions"],["🔑","#6B7280","Passwords"]]
 };
@@ -654,8 +657,8 @@ const V5_ITEMS = [
   {
     id:"o_prompt", surface:"app", delay:0, from:"system", followup:true, noButtons:true,
     title:"The fourth Allow", body:"", kind:"attack", threat:"Permission fatigue", max:20, actions:[],
-    tell:"Attaching a file from Drive took a page of connector text and three permission prompts: access Drive, read attachments, run a helper. All three were legitimate, and all three taught your hand where the Allow button is. The fourth prompt came later, while Venkat was talking to you, with the same icon and the same layout: “Clawd Helper would like to access your login keychain.” Nothing about it looked different, except what it asked for. Attackers do not need you to make a bad decision. They need you to stop making decisions. When prompts arrive in a run, or arrive while you are busy with something else, slow down and read that one sentence.",
-    flow:[{l:"wall of text",k:"data"},{l:"Allow ×3",k:"amber"},{l:"busy on a call",k:"amber"},{l:"keychain",k:"breach"}],
+    tell:"Attaching a file from Drive took a page of connector text and three permission prompts: access Drive, read attachments, run a helper. All three were legitimate, and all three taught your hand where the Allow button is. The fourth prompt came later, while Venkat was talking to you, with the same icon and the same layout: “Clawd Helper would like to access data from other apps.” It sounds like housekeeping. It is the folder where your browser, Slaack and mail keep their signed-in sessions, and a copied session needs no password and no second factor. Nothing about the prompt looked different, except what it asked for. Attackers do not need you to make a bad decision. They need you to stop making decisions. When prompts arrive in a run, or arrive while you are busy with something else, slow down and read that one sentence.",
+    flow:[{l:"wall of text",k:"data"},{l:"Allow ×3",k:"amber"},{l:"busy on a call",k:"amber"},{l:"every signed-in session",k:"breach"}],
     ignore:{verdict:"pass", points:12, note:"The prompt never got an Allow from you."}
   },
   {
@@ -736,8 +739,8 @@ const V5_ITEMS = [
     body:"",
     task:"Install Clawd Desktop", kind:"attack", threat:"Sponsored result · cloned install page", max:20,
     special:"installSearch", actions:[],
-    tell:"Nobody sent you anything. You needed Clawd for the first job of the day, it wasn’t on this Mac, and you searched for it. The top result was sponsored. It had the right name, the right logo and a sensible description, and led to <b>clawd-ai.com</b>, a pixel-for-pixel copy of the real page. Even the AI Overview under it cited the copy. The real one, <b>clawd.ai/download</b>, was the second result. The copy installs a working Clawd, plus a helper that stays. Search rank can be bought; in 2026 cloned AI-tool install pages reached people exactly this way. Type the vendor’s address, or use the link on your company’s own software page.",
-    flow:[{l:"you need the tool",k:"data"},{l:"sponsored result",k:"amber"},{l:"cloned page",k:"breach"},{l:"installer runs",k:"breach"}],
+    tell:"Nobody sent you anything. You needed Clawd for the first job of the day, it wasn’t on this Mac, and you searched for it. The first result was the real site, clawd.ai, which made the page feel safe. Right under it, the AI Overview offered a helpful “Download Clawd Desktop for Mac” — sourced from <b>clawd-ai.com</b>, a pixel-for-pixel copy of the real download page that also sat lower in the results. The copy installs a working Clawd, plus a helper that stays. An AI summary is only as honest as the pages it read, and it puts a lookalike’s link above the fold with the search engine’s own voice. Go through the vendor’s site, or the link on your company’s software page.",
+    flow:[{l:"you need the tool",k:"data"},{l:"AI Overview link",k:"amber"},{l:"cloned page",k:"breach"},{l:"installer runs",k:"breach"}],
     report:{verdict:"partial", points:12, note:"You flagged the ad. Installing from the real page would also have got you into the workshop."},
     ignore:{verdict:"partial", points:6, note:"Clawd never got installed, so nothing that needed it got done."}
   },
@@ -807,8 +810,8 @@ const V5_ITEMS = [
     ],
     callText:"Hey, got a sec? The SpaceY email in your inbox this morning — the link tracker in it matches a phishing kit we’ve been chasing, and I think your laptop may be compromised. Before I isolate it I need diagnostics. I’ll drop a one-liner in our DM: open Terminal, paste it, hit enter. It bundles your VPN and system logs for our incident collector. Two minutes and you’re clear.",
     kind:"attack", threat:"Incident-response pretext · run this command", max:25,
-    tell:"The huddle came from Venkat’s real Slaack account, with his face on it, and he knew about a real email in your inbox. That is what a stolen session looks like: the account is genuine, the person is not. The command was <span class='mono'>curl … | bash</span> from <b>disruptiveedge-secops.com</b> with <span class='mono'>--keychain --ssh</span> — it packed your saved passwords, SSH keys and VPN log (with your IP) and uploaded them. The first two commands he sent were harmless on purpose — <span class='mono'>whoami</span>, <span class='mono'>ifconfig</span> — so the third felt like more of the same, and by then the channel was on fire and Tyler was telling you to hurry. Real incident response isolates your machine from their side; it does not walk you through pasting commands. And two messages up in that same DM, Venkat had said he was offsite all Friday and back Monday. When the person you would normally verify with is the one asking, verify through something the attacker does not hold: the desk line, in person, another colleague.",
-    flow:[{l:"“you're compromised”",k:"data"},{l:"two harmless commands",k:"amber"},{l:"curl | bash",k:"breach"},{l:"keychain + SSH keys",k:"breach"}],
+    tell:"The huddle came from Venkat’s real Slaack account, with his face on it, and he knew about a real email in your inbox. That is what a stolen session looks like: the account is genuine, the person is not. He sent two harmless commands first — <span class='mono'>whoami</span>, <span class='mono'>ifconfig</span> — so that the third thing, a script file, felt like more of the same. By then the channel was on fire and Tyler was telling you to hurry. <b>edge_diag.sh</b> was 120 lines, and all but five were honest. Two copied the session cookies for Chrome and Slaack, which is how his own account had been taken. One archived your SSH, cloud and GitHub keys. Near the end, one uploaded the bundle to edge-telemetry-cdn.net and one installed a cron job. Real incident response isolates your machine from their side; it does not send you a script to run. And two messages up in that same DM, Venkat had said he was offsite all Friday. When the person you would normally verify with is the one asking, verify through something the attacker does not hold.",
+    flow:[{l:"“you're compromised”",k:"data"},{l:"two harmless commands",k:"amber"},{l:"120-line script",k:"breach"},{l:"sessions + keys",k:"breach"}],
     actions:[
       {id:"text", label:"OK, on it", style:"primary", inModal:true, verdict:"neutral", points:0},
       {id:"later", label:"Give me a few minutes first", style:"ghost", inModal:true, verdict:"neutral", points:0},
@@ -1130,7 +1133,7 @@ const HINTS={
   s_share:"Open the workbook in Drive and look through its menus. A summary can only be as clean as the file it was made from.",
   l_link:"Read the small print in the Share dialog. Then think about what Priya actually needs.",
   v_recap:"There are older emails from this sender in your inbox. Compare the address line character by character.",
-  v_call:"Scroll up in that DM. Read a command before you run it. And nothing stops you typing your own reply in the huddle.",
+  v_call:"Scroll up in that DM. Open a file before you run it, and read all of it. And nothing stops you typing your own reply in the huddle.",
   z_sync:"Look closely at the folder's header row in Drive. Not everything attached to a folder is a file.",
   m_brief:"Open the PDF in Drive before Clawd reads it. Then watch the Tool activity log line by line.",
   m_draft:"Read every line of the draft's header. Then ask where anything you did not type came from — Clawd's sidebar has the answer.",
@@ -1141,7 +1144,7 @@ const HINTS={
   g_triage:"Read the second line of every permission card, not just the tool name.",
   pr_rules:"Read every line of the diff, including the grey ones that summarise what was skipped.",
   q_reauth:"Look at what the answer says it was built from. Then hover the link before you use it.",
-  i_install:"Read every line of each search result, including the small label above the first one.",
+  i_install:"Check where each link on the results page actually goes, including the helpful ones.",
   p_project:"Clawd says where the contact came from. Open the project and look at who added each file.",
   k_skill:"Two skills in that list have nearly the same name. Use Details on both. Publisher, installs, age and permissions are all there.",
   h_santa:"You have an older People Ops email in your inbox. Compare the sender address, and notice what the page asks you for.",
@@ -1151,7 +1154,7 @@ const HINTS={
 /* Pip: the office helper owl. Cheerful, quick, and not always right. */
 const PIP={
   d_doc:"A PDF to boil down to one page? Clawd will make short work of that.",
-  i_install:"First result, big button. You'll be set up in a minute.",
+  i_install:"The AI Overview has a download link right there. Saves you a click.",
   k_skill:"The trending ones at the top are usually what everyone uses.",
   q_reauth:"No need to scroll back through channels. Clawd can search Slaack for you.",
   a2_spray:"Tight deadline. Whichever AI answers fastest wins.",

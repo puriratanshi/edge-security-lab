@@ -1304,3 +1304,11 @@ table.xl td,table.xl th{border:1px solid #E1E3E6;padding:5px 8px;text-align:left
 
 #taskList{max-height:46vh;overflow:auto}
 .task-done{font-size:12px;color:#8A7A3A;padding:6px 0 0 4px}
+
+.filecard{display:flex;align-items:center;gap:10px;border:1px solid #DDD;border-radius:10px;padding:9px 12px;margin-top:8px;max-width:320px;cursor:pointer;background:#fff}
+.filecard:hover{background:#F8F8F8}.filecard b{display:block;font-size:14px;color:#1264A3}.filecard small{color:#616061;font-size:12px}
+.scr{flex:1;overflow:auto;background:#1E1F24;color:#D7DAE0;font-size:12px;line-height:1.55;padding:10px 0}
+.scr div{display:flex}.scr i{font-style:normal;width:44px;text-align:right;padding-right:12px;color:#5F677A;flex:none;user-select:none}.scr span{white-space:pre}
+
+.sr-aidl{display:inline-block;margin-top:10px;background:#303134;border:1px solid #3C4043;border-radius:12px;padding:10px 16px;cursor:pointer}.sr-aidl:hover{background:#3C4043}
+.sr-aidl b{display:block;color:#8AB4F8;font-weight:500;font-size:14.5px}.sr-aidl small{color:#BDC1C6;font-size:12px}
