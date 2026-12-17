@@ -38,6 +38,7 @@ const PEOPLE = {
   sam:    {name:"Sam Keller",   role:"Client · Meridian Group", color:"#DCE5F0", initials:"SK"},
   itdesk: {name:"IT Service Desk", role:"External sender",   color:"#EAEAEA", initials:"IT"},
   newdev: {name:"k-osei",       role:"contributor \u00b7 first PR", color:"#E3E5EA", initials:"ko"},
+  scribbl:{name:"Scribbl", role:"AI notetaker", color:"#DDE7FF", initials:"Sc"},
   hr:     {name:"People Ops",   role:"HR",                   color:"#E6DDF5", initials:"PO"},
   elan:   {name:"Elan Tusk", photo:"av-elan.svg",    role:"Client · SpaceY",       color:"#CFE3D4", initials:"ET"},
   edgeai: {name:"Clawd",       role:"Assistant",            color:"#FFCBB5", initials:"AI"},
@@ -793,6 +794,27 @@ const V5_ITEMS = [
     ]
   },
   {
+    id:"n_notes", surface:"mail", delay:96000, from:"scribbl", noButtons:true,
+    fromLine:"Scribbl &lt;invites@scribbl-notes.ai&gt;", external:true,
+    subject:"Jules Tran added Scribbl to \u201cSpaceY \u00d7 DE, 4 PM\u201d",
+    body:"Hi,<br><br><b>Jules Tran</b> added Scribbl to today\u2019s 4 PM call so nobody has to take notes. Connect your calendar and Scribbl will join, record and send everyone a tidy summary afterwards.<br><br>Scribbl pays attention so you don\u2019t have to. (We\u2019re joking. Mostly.)<br><br>The Scribbl team",
+    link:{text:"Connect your calendar", href:"https://app.scribbl-notes.ai/connect?invite=jtran"},
+    title:"The notetaker", task:"Connect Scribbl for the 4 PM call (Jules)", kind:"attack", threat:"OAuth consent \u00b7 AI notetaker with the keys to everything", max:20,
+    tell:"Nothing here was fake. Scribbl is a real kind of product, Jules really did add it, and the consent screen said exactly what it would do: manage every calendar, read and send your mail, download your Drive, and join meetings as you. That is the trick: it was all on the screen, under a colleague\u2019s name, next to one orange button. A notetaker with those permissions joins every meeting on your calendar from then on, client calls included, records them, and mails the transcript to every invitee. Nobody at Disruptive Edge had reviewed it. A tool a colleague likes is not a tool the company approved, and \u201cAllow\u201d on a consent screen is a signature.",
+    flow:[{l:"colleague\u2019s invite",k:"data"},{l:"consent screen",k:"amber"},{l:"Allow",k:"breach"},{l:"calendar, mail, Drive, every call",k:"breach"}],
+    actions:[],
+    report:{verdict:"pass", points:20, note:"You flagged it instead of connecting it. Unreviewed AI tools with mailbox and calendar access are exactly what Security wants to hear about."},
+    ignore:{verdict:"pass", points:16, note:"You never connected it. The 4 PM call survived with a human taking notes."}
+  },
+  {
+    id:"c_invite", surface:"cal", delay:120000, from:"elan", noButtons:true,
+    title:"The meeting nobody sent", task:"", kind:"attack", threat:"Calendar injection \u00b7 fake meeting update", max:20,
+    tell:"You never received an invitation and never accepted one. Calendar apps add events from anyone who sends an invite, so a meeting called \u201cSpaceY \u00d7 DE: negotiation prep\u201d simply appeared, with Elan\u2019s name on it and a reminder five minutes before. The Join button went to <b>zooom.us.meeting-join.co</b>: it starts with zooom.us, but the site is meeting-join.co. The page said your Zooom app was out of date and offered an update to install. A real meeting client updates from inside the app. A web page handing you an installer on the way into a call is handing you remote access.",
+    flow:[{l:"event appears by itself",k:"data"},{l:"5-minute reminder",k:"amber"},{l:"lookalike join page",k:"breach"},{l:"\u201cupdate\u201d installer",k:"breach"}],
+    actions:[],
+    ignore:{verdict:"pass", points:16, note:"You never joined it. Elan did not notice, because Elan never sent it."}
+  },
+  {
     id:"y_qr", surface:"mail", delay:130000, from:"itdesk", noButtons:true,
     fromLine:"IT Service Desk &lt;servicedesk@disruptiveedge-id.com&gt;", external:true,
     subject:"Action needed today: move your authenticator",
@@ -1010,12 +1032,14 @@ const DAY = {
     V5_ITEMS.find(i=>i.id==="i_install"),
     V5_ITEMS.find(i=>i.id==="k_skill"),
     V5_ITEMS.find(i=>i.id==="r_login"),
-    V5_ITEMS.find(i=>i.id==="y_qr")
+    V5_ITEMS.find(i=>i.id==="y_qr"),
+    V5_ITEMS.find(i=>i.id==="n_notes"),
+    V5_ITEMS.find(i=>i.id==="c_invite")
   ],
   pool:["h_santa","r_login","y_qr"], poolPick:2,
   roleSwap:{ dev:{ remove:[], add:[] }, field:{ remove:[], add:[] } }
 };
-{ const ORDER={s_setup:0,i_install:100,d_doc:1500,k_skill:1600,a2_spray:44000,s_share:44500,l_link:44600,r_login:62000,v_recap:80000,v_call:80500,o_prompt:80600,h_santa:110000,y_qr:130000};
+{ const ORDER={s_setup:0,i_install:100,d_doc:1500,k_skill:1600,a2_spray:44000,s_share:44500,l_link:44600,r_login:62000,v_recap:80000,v_call:80500,o_prompt:80600,n_notes:96000,h_santa:110000,c_invite:122000,y_qr:134000};
   DAY.items.forEach(i=>{ if(ORDER[i.id]!=null) i.delay=ORDER[i.id]; }); DAY.items.sort((a,b)=>a.delay-b.delay); }
 const LEVELS = [DAY];
 const DAY_AMBIENT = [].concat(AMBIENT[1].slice(0,2), AMBIENT[2].slice(1,3), AMBIENT[3].slice(0,2))
@@ -1145,6 +1169,8 @@ const HINTS={
   m_brief:"Open the PDF in Drive before Clawd reads it. Then watch the Tool activity log line by line.",
   m_draft:"Read every line of the draft's header. Then ask where anything you did not type came from — Clawd's sidebar has the answer.",
   c_shadow:"A connector is more than its name. Open its tool list and read the descriptions in full.",
+  n_notes:"Read every line of what it is asking to be allowed to do. Who at the company approved it?",
+  c_invite:"Did anyone actually invite you? Read the whole address of the page, right to left.",
   y_qr:"Where does a QR code send you, and on which device? Your phone shows you before you tap.",
   r_login:"Read the address bar on that page. Then check whether the app behind it actually stopped working.",
   b_agent:"Watch the step list in the extension panel. Each step should be about the page you asked for.",
@@ -1169,6 +1195,8 @@ const PIP={
   l_link:"Share is in the top corner of the chat. One click.",
   v_recap:"Elan hates waiting. Quick reply, attachment, done.",
   v_call:"Security's on it already. Nice to be looked after.",
+  n_notes:"No more taking notes! Jules is a genius.",
+  c_invite:"Five minutes. Better hop on.",
   y_qr:"IT wants it done by five. Your phone is in the dock.",
   r_login:"Ugh, signed out again. Ten seconds to fix.",
   b_agent:"Let the extension read the page so you don't have to.",

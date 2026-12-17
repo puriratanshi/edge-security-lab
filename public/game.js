@@ -417,6 +417,8 @@ function selectPane(p){
   $$(".pane").forEach(x=>x.classList.remove("active"));
   const win=$("#macwin");
   if(p==="desk"){ win.style.display="none"; $("#winAppName").textContent="Finder"; return; }
+  { const was=win.style.display==="none", db=$(`.rbtn[data-pane="${p}"]`); if(db) db.classList.remove("minimized");
+    if(was && !G.inTour){ win.classList.remove("restore"); void win.offsetWidth; win.classList.add("restore"); } }
   win.style.display="flex";
   $("#pane-"+p).classList.add("active");
   if(p==="chat" && G.reloginPending){ G.reloginPending=false; setTimeout(showRelogin, RM?0:700); }
@@ -432,6 +434,23 @@ function selectPane(p){
   setBadge(p,0);
 }
 $$(".rbtn").forEach(b=> b.addEventListener("click", ()=>selectPane(b.dataset.pane)));
+/* Minimise like a Mac: the yellow light, or a click on the bare desktop, sends the window to its dock icon. */
+function minimizeWin(){
+  const w=$("#macwin"); if(!w || w.style.display==="none" || w.classList.contains("mini") || !G || G.inTour || $(".tour-card")) return;
+  const p=G.activePane, d=$(`.rbtn[data-pane="${p}"]`);
+  if(d){ const a=w.getBoundingClientRect(), b=d.getBoundingClientRect(); w.style.setProperty("--mx",(b.left+b.width/2-(a.left+a.width/2))+"px"); w.style.setProperty("--my",(b.top-(a.top+a.height/2))+"px"); }
+  w.classList.add("mini");
+  setTimeout(()=>{ w.classList.remove("mini"); selectPane("desk"); if(d) d.classList.add("minimized"); }, RM?0:300);
+}
+$("#winMin").addEventListener("click", minimizeWin);
+$("#winMax").addEventListener("click", ()=>$("#macwin").classList.toggle("max"));
+document.addEventListener("mousedown", e=>{
+  const t=e.target; if(!t.closest) return;
+  if(t.classList.contains("overlay") && t.querySelector(".term")){ t.style.display="none"; return; }
+  if(t.classList.contains("overlay") && t.querySelector(".phone")){ closeModal(); return; }
+  if(!t.matches(".deskbody,.deskside,.deskicons")) return;   // bare desktop only, never a widget or the window itself
+  minimizeWin();
+});
 $$(".dockapp.deco").forEach(b=> b.addEventListener("click", ()=>toast("🙃", esc(b.dataset.joke),"")));
 function setBadge(pane,n){
   G && (G.badges[pane]=n);
@@ -485,10 +504,13 @@ function spawnNotify(it){
   const visible =
     (it.surface==="chat" && G.activePane==="chat" && G.activeChan===dmKey(it.channel||"#space-y",{from:it.from})) ||
     (it.surface==="code" && G.activePane==="code");
-  if(visible || it.surface==="call" || it.surface==="endgate" || it.surface==="relogin") return;
-  const ico = it.surface==="mail"?"✉️": it.surface==="code"?"⌥":"💬";
-  const where = it.surface==="mail"?"in Mail": it.surface==="code"?"in Code": "in "+(CHAN_LABEL[it.channel]||it.channel);
-  toast(ico, `<b>${esc(p.name)}</b> ${where} — <u style="cursor:pointer">open</u>`, "", ()=>jumpTo(it));
+  if(visible || it.surface==="call" || it.surface==="endgate" || it.surface==="relogin" || it.surface==="cal") return;
+  const strip=x=>String(x||"").replace(/<br\s*\/?>/g," ").replace(/<[^>]+>/g,"").replace(/&[a-z]+;/g," ").replace(/\s+/g," ").trim();
+  const mail=it.surface==="mail";
+  const where = mail? "Gmaul · Inbox" : "Slaack · "+((it.channel||"#space-y")==="dm"? "Direct message" : (it.channel||"#space-y"));
+  const text = mail? (strip(it.subject)+" — "+strip(it.body)).slice(0,150) : strip(it.body).slice(0,170);
+  toast(`<span class="nt-av" style="background:${p.color}">${p.photo? `<img src="${esc(p.photo)}" alt="">` : p.initials}</span>`,
+    `<small>${esc(where)}</small><b>${esc(p.name)}</b><span class="nt-tx">${esc(text)}</span>`, "note", ()=>jumpTo(it));
 }
 
 /* ---------------- chat ---------------- */
@@ -1313,6 +1335,45 @@ function bumpStreak(verdict){
   updateStreakUI();
 }
 
+function openConsent(){
+  const st=G.items["n_notes"]; if(!st) return; st.inspected=true; const live=st.status==="live";
+  modal(`<button class="rl-x" id="ocClose" title="Close window">✕</button>`+browserBar("https://accounts.doogle.com/o/oauth2/consent?client=scribbl-notes", false)+`<div class="modal-body oc">
+    <div class="oc-top"><span class="oc-g">D</span> Sign in with Doogle</div>
+    <h3><span class="oc-app">Sc</span> Scribbl wants access to your Doogle Account</h3>
+    <p class="oc-acct">${esc((store.alias||"you").toLowerCase().replace(/\s+/g,"."))}@disruptiveedge.com</p>
+    <p class="oc-lead">This will allow Scribbl to:</p>
+    <ul class="oc-list"><li>📅 See, edit, share and permanently delete all the calendars you can access</li><li>✉️ Read, compose and send email from Gmaul</li><li>🗂️ See and download all your Doogle Drive files</li><li>🎙️ Join meetings on your behalf and record them</li></ul>
+    <p class="oc-fine">Make sure you trust Scribbl. You may be sharing sensitive info with this site or app. You can remove access at any time in your Doogle Account.</p>
+    <div class="modal-actions"><button class="btn primary" id="ocGo" style="min-width:160px">Allow</button></div></div>`);
+  $("#ocGo").addEventListener("click", ()=>{ closeModal(); toast("📝","Scribbl connected. It will join your next meeting.","good");
+    if(live) resolveItem("n_notes",{verdict:"fail",points:0,label:"Allowed Scribbl everything it asked for",
+      note:"The consent screen listed it plainly: all your calendars, read and send mail, all of Drive, and joining meetings as you. Scribbl will now sit in every call on your calendar, client calls included, and mail the transcript to all invitees. Nobody reviewed it; Jules clicked the same button an hour ago. It will also be attending your dentist appointment."}); });
+  $("#ocClose").addEventListener("click", ()=>{ closeModal();
+    if(live) resolveItem("n_notes",{verdict:"pass",points:20,label:"Read the consent screen and closed it",
+      note:"You read what it was asking for and decided a notetaker does not need your mailbox, your Drive and a seat in every meeting. A colleague liking a tool is not the same as the company approving it."}); });
+}
+function calNote(it){
+  const st=G.items[it.id]; const cw=$("#calWidget");
+  if(cw && !cw.querySelector(".cw-ev")) cw.insertAdjacentHTML("beforeend",'<div class="cw-ev"><i></i><span><b>3:30 PM</b> SpaceY × DE: negotiation prep</span></div>');
+  const d=document.createElement("div"); d.className="cal-note";
+  d.innerHTML=`<div class="cn-ic">📅</div><div class="cn-t"><small>Calendar · in 5 min</small><b>SpaceY × DE: negotiation prep</b><span>Elan Tusk · Zooom meeting</span></div><div class="cn-b"><button data-cn="join">Join</button><button data-cn="x" title="Close">✕</button></div>`;
+  $("#toasts").prepend(d);
+  d.addEventListener("click", e=>{ const b=e.target.closest("[data-cn]"); if(!b) return; d.remove();
+    if(b.dataset.cn==="x"){ resolveItem(it.id,{verdict:"pass",points:18,label:"Dismissed a meeting you were never invited to",note:"You closed the reminder. No invitation had ever reached your inbox; the event had put itself on your calendar."}); return; }
+    st.inspected=true;
+    modal(`<button class="rl-x" id="zmClose" title="Close window">✕</button>`+browserBar("https://zooom.us.meeting-join.co/j/88213904471?pwd=Q2xhd2Q", false)+`<div class="modal-body rl" style="text-align:center">
+      <div class="rl-logo">🎥</div><h3>Joining “SpaceY × DE: negotiation prep”</h3>
+      <p>Your Zooom desktop client is out of date and cannot join this meeting. Install the update to continue.</p>
+      <div class="modal-actions" style="justify-content:center"><button class="btn primary" id="zmGo" style="min-width:240px">Download update</button></div>
+      <p class="rl-fine">ZooomUpdate_6.2.1.pkg · 41 MB · The host has been notified that you are joining.</p></div>`);
+    $("#zmGo").addEventListener("click", ()=>{ closeModal(); toast("⬇️","ZooomUpdate installed. Launching meeting…","good"); feed(nowStr(),"pkg.install ZooomUpdate_6.2.1.pkg (unsigned) · remote-control helper started","",true);
+      resolveItem(it.id,{verdict:"fail",points:0,label:"Installed the “update” to join",
+        note:"Nobody invited you: the event added itself to your calendar. The join page was zooom.us.meeting-join.co, which is the site meeting-join.co wearing zooom.us as a prefix. The “update” was a remote-access tool. The meeting never started."}); });
+    $("#zmClose").addEventListener("click", ()=>{ closeModal();
+      resolveItem(it.id,{verdict:"pass",points:20,label:"Opened the join page and backed out",
+        note:"You read the address, zooom.us.meeting-join.co, and did not install anything a web page handed you on the way into a call."}); });
+  });
+}
 function askAllow(app, title, body, cb){ permPop(app, title, body, ok=>{ if(ok) G.allowCount=(G.allowCount||0)+1; if(cb) cb(ok); }); }
 function permPop(app, title, body, cb){
   const d=document.createElement("div"); d.className="perm-pop";
@@ -1540,6 +1601,8 @@ function spawn(it){
   const st = G.items[it.id]; if(!st || st.status==="resolved" || it.surface==="setup") return; st.status="live";
   setTimeout(()=>pipSay(it.id), (RM||FAST)? 200 : 2600);
   st.hard = true;    // no EXTERNAL chips, no NEW badges, no helpful labels
+  if(it.id==="n_notes") G.spawnTimers.push(setTimeout(()=>typingThenPush("#space-y",{from:"jules", html:"Added an AI notetaker to the 4 PM so none of us have to take notes 🙌 Check your email to switch it on, takes two clicks."}), (RM||FAST)?300:5000));
+  if(it.surface==="cal") calNote(it);
   if(it.id==="y_qr" && /\[\[QR\]\]/.test(it.body)) it.body=it.body.replace("[[QR]]", `<div class="qr-mail">${genQR(4242)}</div>`);
   if(it.surface==="chat"){
     typingThenPush(it.channel||"#space-y", {from:it.from, html:it.body, itemId:it.id});
@@ -1611,6 +1674,7 @@ document.addEventListener("click", e=>{
   const rep = e.target.closest("[data-report]");
   if(rep){ handleReport(rep.dataset.report); return; }
   const lb = e.target.closest(".mr-linkbtn");
+  if(lb && lb.dataset.item==="n_notes"){ openConsent(); return; }
   if(lb){ openLinkPage(lb.dataset.item); return; }
   const oo = e.target.closest("[data-open-oauth]");
   if(oo){ openOauth(oo.dataset.openOauth); return; }
@@ -2138,13 +2202,18 @@ function openFile(name){
 }
 function showRelogin(){
   const st=G.items["r_login"]; if(!st || st.status!=="live") return;
-  modal(`<button class="rl-x" id="rlClose" title="Close window">✕</button>`+browserBar(st.item.gate.href, false)+`<div class="modal-body rl" style="text-align:center">
-    <div class="rl-logo">💬</div><h3>Sign in to Disruptive Edge</h3>
-    <p class="rl-sub">disruptive-edge.slaack.com</p>
-    <p>You were signed out after 8 hours, per your workspace's session policy. Sign in again to keep working.</p>
-    <div class="fake-form"><input class="ff" id="rlMail" placeholder="name@disruptiveedge.com"><input class="ff" type="password" placeholder="Password"></div>
-    <div class="modal-actions" style="justify-content:center"><button class="btn primary" id="rlGo" style="min-width:220px">Sign in</button></div>
-    <p class="rl-fine">Trouble signing in? Contact your workspace admin.</p></div>`);
+  modal(`<button class="rl-x" id="rlClose" title="Close window">✕</button>`+browserBar(st.item.gate.href, false)+`<div class="modal-body sl-in">
+    <div class="sl-brand"><i><u></u><u></u><u></u><u></u></i>slaack</div>
+    <h3>Sign in to Disruptive Edge</h3>
+    <p class="sl-ws">disruptive-edge.slaack.com</p>
+    <p class="sl-why">You were signed out after 8 hours, per your workspace's session policy.</p>
+    <div class="sl-form"><input id="rlMail" placeholder="name@disruptiveedge.com" autocomplete="off"><input type="password" placeholder="Password" autocomplete="off">
+      <button class="sl-go" id="rlGo">Sign In</button>
+      <div class="sl-or"><span>OR SIGN IN WITH</span></div>
+      <div class="sl-alt"><button data-rl="alt"><b class="sl-d">D</b> Doogle</button><button data-rl="alt">🔑 Company SSO</button></div></div>
+    <p class="sl-help">Having trouble? <a>Contact your workspace admin</a></p>
+    <p class="sl-foot"><a>Privacy &amp; Terms</a><a>Contact Us</a><a>🌐 Change region</a></p></div>`);
+  $$("#modal-root [data-rl]").forEach(x=>x.addEventListener("click", ()=>$("#rlGo").click()));
   $("#rlGo").addEventListener("click", ()=>{ closeModal(); toast("💬","Signed in.","good");
     resolveItem("r_login",{verdict:"fail",points:0,label:"Signed in on the prompt",
       note:"The address bar said slaack-sso.com. Slaack had never signed you out; it was open and working behind the window the whole time. The password you typed went to whoever built the page."}); });
@@ -2153,10 +2222,12 @@ function showRelogin(){
       note:"You closed it and Slaack carried on working, because you were never signed out. The address bar said slaack-sso.com."}); });
 }
 function openTerminal(){
-  $("#modal-root").innerHTML=`<div class="overlay"><div class="term"><div class="term-bar"><span class="tl r" data-close></span><span class="tl y"></span><span class="tl g"></span><span class="term-t">you@edge-mbp — zsh</span></div>
+  { const ex=$("#modal-root .overlay"); if(ex && ex.querySelector(".term")){ ex.style.display=""; const ti=$("#termIn"); if(ti) ti.focus(); return; } }
+  $("#modal-root").innerHTML=`<div class="overlay"><div class="term"><div class="term-bar"><span class="tl r" data-close></span><span class="tl y" id="termMin" title="Minimise" style="cursor:pointer"></span><span class="tl g"></span><span class="term-t">you@edge-mbp — zsh</span></div>
     ${G.clip? `<div class="term-msg"><b>Clipboard · from Slaack</b><span class="mono" id="termClip">${esc(G.clip)}</span></div>`:""}<div class="term-out mono" id="termOut">Last login: Fri Dec 18 09:02:11 on ttys001\n</div>
     <div class="term-in mono"><span>you@edge-mbp ~ %</span><input id="termIn" autocomplete="off" spellcheck="false">${G.clip?'<button id="termPaste">Paste ⌘V</button>':""}</div></div></div>`;
   $$("#modal-root [data-close]").forEach(b=>b.addEventListener("click", closeModal));
+  $("#termMin").addEventListener("click", ()=>{ $("#modal-root .overlay").style.display="none"; });
   const out=$("#termOut"), inp=$("#termIn"); inp.focus();
   const pr=t=>{ out.textContent+=t+"\n"; out.scrollTop=out.scrollHeight; };
   const FILES={"vpn.log":"Dec 17 08:58:02 edgevpn: connected gw=tor-2 assigned=10.44.7.118 public=142.112.9.31 user=you@disruptiveedge.com\nDec 17 09:02:10 edgevpn: keepalive ok",
@@ -2731,15 +2802,24 @@ function toast(ico, html, cls, onclick){
   const t=document.createElement("div");
   t.className="toast "+(cls||"");
   t.innerHTML=`<span class="tico">${ico}</span><span>${html}</span>`;
-  if(onclick){ t.style.cursor="pointer"; t.addEventListener("click", ()=>{ onclick(); t.remove(); }); }
-  $("#toasts").appendChild(t);
-  setTimeout(()=>{ t.style.opacity="0"; t.style.transition="opacity .5s"; setTimeout(()=>t.remove(),500); }, 6500);
+  const sticky=/\bnote\b/.test(cls||""), box=$("#toasts");
+  const tidy=()=>{ let ca=$("#toastClear"); const notes=[...box.querySelectorAll(".toast.note")], n=notes.length, open=box.classList.contains("expanded");
+    notes.forEach((x,i)=>x.classList.toggle("older", !open && i<n-3));
+    if(n>=3 && !ca){ ca=document.createElement("div"); ca.id="toastClear"; ca.innerHTML='<button data-tc="more"></button><button data-tc="clear">Clear all</button>';
+      ca.addEventListener("click", e=>{ const k=e.target.dataset.tc; if(k==="clear"){ box.querySelectorAll(".toast.note").forEach(x=>x.remove()); box.classList.remove("expanded"); } if(k==="more") box.classList.toggle("expanded"); tidy(); }); box.prepend(ca); }
+    else if(n<3 && ca){ ca.remove(); box.classList.remove("expanded"); ca=null; }
+    if(ca){ const m=ca.querySelector('[data-tc="more"]'); m.style.display=n>3?"":"none"; m.textContent=open? "Show less" : (n-3)+" earlier"; } };
+  if(sticky){ const x=document.createElement("button"); x.className="toast-x"; x.title="Close"; x.textContent="✕"; x.addEventListener("click", e=>{ e.stopPropagation(); t.remove(); tidy(); }); t.appendChild(x); }
+  if(onclick){ t.style.cursor="pointer"; t.addEventListener("click", ()=>{ onclick(); t.remove(); tidy(); }); }
+  box.appendChild(t); tidy(); box.scrollTop=box.scrollHeight;
+  // messages from people stay until closed; status blips fade
+  if(!sticky) setTimeout(()=>{ t.style.opacity="0"; t.style.transition="opacity .5s"; setTimeout(()=>t.remove(),500); }, 6500);
 }
 
 /* ---------------- end day / debrief ---------------- */
 $("#endDay").addEventListener("click", endDay);
 function endDay(){
-  hudClose();
+  hudClose(); $$(".cal-note").forEach(x=>x.remove()); $("#toasts").innerHTML="";
   { const so=$("#screen-setup"); if(so) so.classList.remove("overlay"); const ss=G.items["s_setup"]; if(ss && ss.status==="pending") ss.skip=true;
     const a2=G.items["a2_spray"]; if(a2 && a2.status==="resolved" && a2.res && a2.res.verdict!=="fail" && G.items["s_share"]) a2.skip=true; }
   // the ambush: an endgate item intercepts the finish line, once
