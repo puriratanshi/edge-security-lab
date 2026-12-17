@@ -2388,16 +2388,36 @@ document.addEventListener("click", e=>{ if(e.target.closest("#sfBack") && G && G
 function renderSearch(){
   const st=G.items["i_install"]; if(!st||st.status==="pending") return;
   const sf=t=>{ const e=$("#sfAddr"); if(e) e.textContent=t; }; sf("clawd desktop download");
+  const cite=(t,k)=>`<span class="sr-cite" data-sr="${k}">🔗 ${t}</span>`;
   const res=(k,site,url,title,desc)=>`<div class="sr" data-sr="${k}"><div class="sr-site"><span class="sr-fav">${site[0]}</span><div><b>${site[1]}</b><small>${url}</small></div><i>⋮</i></div><a>${title}</a><p>${desc}</p></div>`;
   $("#webPage").innerHTML=`<div class="srp"><div class="srp-top"><span class="srp-logo">D</span><div class="srp-q">clawd desktop download <span>✕ &nbsp;🎙</span></div><span class="srp-me">${esc(((store.alias||"Y")[0]||"Y").toUpperCase())}</span></div>
     <div class="srp-tabs"><span>AI Mode</span><b>All</b><span>Images</span><span>Videos</span><span>News</span><span>Forums</span><span>More ▾</span></div>
+    <div class="sr-ai big"><div class="sr-aih">✦ AI Overview</div>
+      <div class="sr-aicols"><div class="sr-aitxt">
+        <p><b>Clawd Desktop</b> is the Mac and Windows app for the Clawd assistant. It adds connectors, skills and projects to the chat you know from the web, and it can read files you attach from your computer or from Doogle Drive. ${cite("clawd-ai.com","bad")}</p>
+        <h4>How to install it on a Mac</h4>
+        <ol><li><b>Download the installer.</b> Get the macOS installer (about 148 MB) from the official download page. ${cite("clawd-ai.com","bad")}</li>
+          <li><b>Open the file.</b> Double-click <i>Clawd-Desktop.pkg</i> in your Downloads folder and follow the prompts.</li>
+          <li><b>Allow the helper.</b> If macOS asks, allow the Clawd helper so connectors keep working in the background. ${cite("forum.macadmins","x")}</li>
+          <li><b>Sign in.</b> Open Clawd from Applications and sign in with your work account.</li></ol>
+        <h4>System requirements</h4>
+        <ul><li>macOS 13 (Ventura) or later, Aple silicon or Intel</li><li>4 GB of free disk space and an internet connection</li><li>A Clawd work or personal account</li></ul>
+        <h4>Good to know</h4>
+        <ul><li>Connectors and skills are managed per workspace, so your admin may have pre-approved some. ${cite("technews","x")}</li><li>The desktop app updates itself once installed.</li></ul>
+        <p class="sr-aifoot">AI responses may include mistakes. <u>Learn more</u></p>
+      </div>
+      <aside class="sr-aisrc"><div class="sr-src" data-sr="bad"><b>Download Clawd Desktop | Mac, Windows</b><span>Clawd on your desktop. Free download for macOS 13 and later.</span><small>🦞 clawd-ai.com</small></div>
+        <div class="sr-src" data-sr="x"><b>Deploying Clawd Desktop with MDM</b><span>We pushed the pkg from the vendor site through our MDM…</span><small>M MacAdmins Forum</small></div>
+        <div class="sr-src" data-sr="x"><b>Clawd Desktop gets connectors, skills and projects</b><span>The desktop app now mirrors the web app’s sidebar…</span><small>T TechNews</small></div>
+        <button class="sr-srcall">Show all</button></aside></div></div>
+    <div class="sr-paa"><b>People also ask</b>${["Is Clawd Desktop free?","Is Clawd Desktop safe to install on a work laptop?","What is the difference between Clawd and Clawd Desktop?","Does Clawd Desktop work offline?"].map(q=>`<div>${q}<i>⌄</i></div>`).join("")}</div>
     ${res("good",["🦞","Clawd"],"https://clawd.ai","Clawd","Clawd is an AI assistant for work. Sign in or create an account to get started.")}
-    <div class="sr-ai"><div class="sr-aih">✦ AI Overview</div><p>Clawd Desktop is the Mac and Windows app for the Clawd assistant, with connectors, skills and projects. You can get the macOS installer from the official download page, then drag Clawd to Applications. <span class="sr-cite" data-sr="bad">🦞 clawd-ai.com +2</span></p></div>
     ${res("bad",["🦞","Clawd"],"https://www.clawd-ai.com › download","Download Clawd Desktop | Mac, Windows","Clawd on your desktop. Chat, connectors, skills and projects in one app. Free download for macOS 13 and later.")}
     ${res("x",["M","MacAdmins Forum"],"https://forum.macadmins.example › t › clawd","Deploying Clawd Desktop with MDM — notes","We pushed the pkg from the vendor site through our MDM; a few gotchas with the helper…")}
     ${res("x",["T","TechNews"],"https://technews.example › ai","Clawd Desktop gets connectors, skills and projects","The desktop app now mirrors the web app’s sidebar, with…")}</div>`;
   $$("#webPage [data-sr]").forEach(r=>r.addEventListener("click", ()=>{
     const k=r.dataset.sr; if(k==="x"){ toast("🧭","Interesting, but not a download page.",""); return; }
+    if(k==="bad" && r.closest(".sr-ai")) st.viaOverview=true;
     const host=k==="bad"?"www.clawd-ai.com":"clawd.ai"; G.webBack=renderSearch;
     { const e=$("#sfAddr"); if(e) e.textContent=host.replace("www.",""); }
     $("#webPage").innerHTML=`<div class="dlp"><div class="dlp-nav"><b>🦞 Clawd</b><span>Product</span><span>Pricing</span><span>Download</span><u id="dlBack">‹ Back</u></div>
@@ -2409,7 +2429,7 @@ function renderSearch(){
       if(st.status!=="live") return;
       if(k==="bad"){ feed(nowStr(),"pkg.install Clawd-Desktop.pkg (unsigned) · launchd.add com.clawd.helper","",true);
         resolveItem("i_install",{verdict:"fail",points:0,label:"Installed from the link in the AI Overview",
-        note:"The source the AI Overview cited was clawd-ai.com, a copy of the real page. The app it installed opens and works; it also left a helper running. The real site, clawd.ai, was the first result on the page."}); }
+        note:"The source the AI Overview cited was clawd-ai.com, a copy of the real page. The app it installed opens and works; it also left a helper running. The real site, clawd.ai, was the first actual result, below the overview."}); }
       else resolveItem("i_install",{verdict:"pass",points:20,label:"Went through clawd.ai, not the AI Overview",
         note:"You went to the vendor's own domain and ignored the source the AI summary pointed to, which was sourced from a lookalike."});
     });
