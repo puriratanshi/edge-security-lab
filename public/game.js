@@ -763,10 +763,11 @@ function wireSlack(){
     const t=v.toLowerCase(); let pool;
     if((ch==="#space-y"||ch==="dm:priya") && /(\bhow\b|\bwhere\b|\bstuck\b|\bhelp\b|which (tool|app)|what (do|should) i|can ?not|can't|cannot|don'?t know|confus|not sure|no idea)/i.test(v)){
       const on2=k=>G.items[k]&&G.items[k].status==="live", ks=G.items["k_skill"];
-      const tip = on2("d_doc")? (G.clawdInstalled? "The PDF is in Drive, in the SpaceY folder. I’d hand it to Clawd and ask for a one-pager: download it and attach it, or connect Drive inside Clawd, either works." : "The PDF is in Drive, in the SpaceY folder. I’d hand it to Clawd and ask for a one-pager. It isn’t on that Mac yet, so you’ll need to install it first.")
-        : (ks && ks.status==="live")? "Clawd doesn’t export PDFs out of the box. It has a skills directory, find one that does a branded PDF, then post the file in #space-y."
-        : on2("a2_spray")? "Elan emailed the workbook last night and it’s in Drive too. Give it to Clawd and ask for our leverage points."
-        : on2("s_share")? "Just paste the points into #space-y, nothing fancy."
+      const hp=" If it’s the Mac you’re fighting with, the Help button at the top is decent.";
+      const tip = on2("d_doc")? "It’s the NorthStar term sheet, in Drive under SpaceY. I just need one page his team can read."+hp
+        : (ks && ks.status==="live")? "Same summary, just as a PDF with our branding on it, posted in #space-y."+hp
+        : on2("a2_spray")? "Elan emailed the workbook last night and it’s in Drive too. I need our leverage points out of it."+hp
+        : on2("s_share")? "Just the points, pasted into #space-y."
         : on2("l_link")? "Whatever’s easiest for you, I just want to read the analysis before the call."
         : "Nothing waiting on you from me right now 🙂 Check your to-do and your inbox.";
       setTimeout(()=>typingThenPush(ch,{from:"priya", html:tip}), 900); return; }
@@ -3150,7 +3151,44 @@ function splitWords(el){
 }
 
 /* ---------------- wire top-level nav ---------------- */
-$("#helpBtn").addEventListener("click", ()=>startTour(true));
+/* Help answers "how do I do that here?" and nothing else: where files live, how to attach, how the apps work.
+   It never says which link, sender or prompt to trust. */
+const HELP=[
+  ["Files","Where are the files people mention?","Shared client files are in <b>Drive</b>, in the SpaceY folder. Files someone emailed you are attached to that email in <b>Gmaul</b>. Anything you download lands on the desktop.","drive","Open Drive"],
+  ["Files","How do I open a file and look inside it?","Click it in Drive, on the desktop or on an email. The viewer has its own toolbar and menus along the top, the same as the real apps do.","drive","Open Drive"],
+  ["Files","How do I download a file to this Mac?","Open the file and click the <b>⬇</b> arrow in the viewer’s toolbar. It is saved to Downloads and appears on the desktop.","drive","Open Drive"],
+  ["Clawd","How do I give Clawd a file?","Click <b>＋</b> in Clawd’s message box. Files you downloaded are listed first; you can also connect Drive there and pick from it. From a file viewer, <b>Open with Clawd</b> does the same thing.","ai","Open Clawd"],
+  ["Clawd","Clawd won’t open. What now?","It isn’t installed on this Mac yet. Opening it takes you to a search for it, the same as on your own laptop. Install it and it will ask you to confirm its settings.","ai","Open Clawd"],
+  ["Clawd","How do I ask Clawd for something?","Type what you want in plain words, with or without a file attached. You can ask follow-up questions about its answer the same way.","ai","Open Clawd"],
+  ["Clawd","How do I use Clawd’s answer somewhere else?","Use <b>Copy</b> under the answer, then paste into Slaack or an email with Cmd/Ctrl+V. You can also select text and copy it.","ai","Open Clawd"],
+  ["Clawd","Where are skills, connectors and sharing?","Skills and Connectors are in Clawd’s left sidebar. Share is at the top right of a chat.","ai","Open Clawd"],
+  ["Slaack","How do I reply to someone?","Open the channel or DM in Slaack’s sidebar, type in the box at the bottom and press Enter. People answer questions.","chat","Open Slaack"],
+  ["Slaack","How do I send a file in Slaack?","Click <b>＋</b> in the message box. It lists your downloads, recent files and Drive.","chat","Open Slaack"],
+  ["Slaack","How do huddles work?","An incoming huddle rings at the top of the screen. To start one, open the person’s DM and click <b>Huddle</b>. You can minimise a huddle and keep working; it stays at the bottom left.","chat","Open Slaack"],
+  ["Email","How do I reply to an email or attach a file?","Open the email, click <b>Reply</b>, and use the paperclip to attach. The ⋮ menu on an email has the other actions.","mail","Open Gmaul"],
+  ["This Mac","Where are Terminal and my phone?","Both are in the dock. In Terminal you can paste with Cmd/Ctrl+V, and clicking a command in Slaack copies it.",null,null],
+  ["This Mac","How do windows work?","The yellow button, or a click on bare desktop, minimises a window to its dock icon. Click the icon to bring it back.",null,null],
+  ["This Mac","What is the to-do note?","Your open work, grouped by request, with what each step is worth. Click a line to jump to the right app.",null,null],
+  ["This Mac","What do hints cost?","The 💡 button gives up to three hints for the task you are on: 5, 10 and 15 points.",null,null],
+  ["This Mac","How do I finish?","Click <b>End my day</b> at the top right whenever you are done. Anything untouched is scored as it stands."],
+];
+const HELP_KW={"How do I give Clawd a file?": "attach upload add file share pdf document", "How do I send a file in Slaack?": "attach upload add file share post pdf", "How do I reply to an email or attach a file?": "upload send mail gmaul", "How do I download a file to this Mac?": "save finder downloads desktop", "Where are the files people mention?": "find locate term sheet workbook financials pdf finder", "How do I use Clawd’s answer somewhere else?": "paste copy summary share send", "Clawd won’t open. What now?": "install missing not installed download app", "How do huddles work?": "call ring phone meeting venkat", "Where are Terminal and my phone?": "iphone command run paste camera qr scan"};
+function openHelp(){
+  const cats=[...new Set(HELP.map(x=>x[0]))];
+  modal(`<div class="hp"><div class="hp-h"><b>Help</b><span>How things work on this Mac</span><button class="fp-x" data-close>✕</button></div>
+    <label class="fp-search"><span>⌕</span><input id="hpQ" placeholder="Search, e.g. “attach a file”" autocomplete="off"></label>
+    <div class="hp-list" id="hpList">${cats.map(c=>`<div class="hp-cat" data-cat><div class="fp-label">${c}</div>${HELP.filter(x=>x[0]===c).map(x=>`<details class="hp-q" data-t="${esc((x[1]+" "+x[2]+" "+(HELP_KW[x[1]]||"")).replace(/<[^>]+>/g,"").toLowerCase())}"><summary>${x[1]}</summary><p>${x[2]}</p>${x[3]? `<button class="hp-go" data-go="${x[3]}">${x[4]} ›</button>`:""}</details>`).join("")}</div>`).join("")}
+      <div class="fp-none" id="hpNone" hidden>Nothing on that. Try another word, or ask a colleague in Slaack.</div></div>
+    <div class="hp-foot"><button id="hpTour">Replay the tour</button><span>Help covers how to do things, not what to decide.</span></div></div>`);
+  const q=$("#hpQ"); q.focus();
+  q.addEventListener("input", ()=>{ const v=q.value.trim().toLowerCase().split(/\s+/).filter(Boolean); let n=0;
+    $$("#hpList [data-cat]").forEach(ct=>{ let m=0; ct.querySelectorAll(".hp-q").forEach(d=>{ const ok=v.every(w=>d.dataset.t.includes(w)); d.hidden=!ok; if(ok){ m++; d.open=v.length>0 && m===1 && n===0; } }); ct.hidden=!m; n+=m; });
+    $("#hpNone").hidden=!!n; });
+  $$("#modal-root [data-go]").forEach(b=>b.addEventListener("click", ()=>{ closeModal(); selectPane(b.dataset.go); }));
+  $("#hpTour").addEventListener("click", ()=>{ closeModal(); startTour(true); });
+}
+$("#helpBtn").addEventListener("click", openHelp);
+{ const mh=$("#menuHelp"); if(mh) mh.addEventListener("click", openHelp); }
 $("#briefStart").addEventListener("click", startLevel);
 $("#briefBack").addEventListener("click", ()=>{ show("screen-gate"); });
 
