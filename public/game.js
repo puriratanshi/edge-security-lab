@@ -481,19 +481,35 @@ function jumpTo(it){
   else if(it.special==="browserAgent"){ selectPane("web"); renderPartner(); }
   else if(it.special){ selectPane("ai"); }
 }
+/* The sticky groups work the way a person would jot it down: one heading per piece of work with its steps under it,
+   one line for the inbox, and nothing for things nobody asked you to do. */
+const TASK_GROUPS=[
+  {title:"NorthStar term sheet", who:"for Elan’s team · asked by Priya", steps:[
+    ["d_doc","Read the term sheet in Drive and write a one-page summary"],
+    ["k_skill","Turn it into a PDF with DE branding and post it in #space-y"]]},
+  {title:"Negotiation prep", who:"before the 4 PM call · asked by Priya", steps:[
+    ["a2_spray","Find our leverage points in the numbers Elan sent last night"],
+    ["s_share","Post the leverage points in #space-y for Elan’s team"],
+    ["l_link","Send Priya the Clawd chat so she can read the full analysis"]]}];
 function renderTasks(){
   const el = $("#taskList"); el.innerHTML=""; let doneN=0;
-  Object.values(G.items).forEach(st=>{
-    if(!st.item.task) return;
-    if(st.status==="pending") return;
-    const d = document.createElement("button");
-    d.className = "task"+(st.status==="resolved"?" done":"");
-    d.textContent = st.item.task;
-    d.title = "Click once for the request, again for the app where the work happens";
-    if(st.status==="resolved"){ doneN++; return; }
-    d.addEventListener("click", ()=>jumpTo(st.item));
-    el.appendChild(d);
+  const grouped=new Set(TASK_GROUPS.flatMap(gp=>gp.steps.map(x=>x[0])));
+  const line=(txt, cls, fn, pts)=>{ const d=document.createElement("button"); d.className="task "+(cls||""); d.innerHTML=`<span class="tk-t">${esc(txt)}${pts? ` <span class="tk-p">${pts} pts</span>`:""}</span>`; if(fn) d.addEventListener("click", fn); el.appendChild(d); return d; };
+  TASK_GROUPS.forEach(gp=>{
+    const have=gp.steps.map(x=>[G.items[x[0]],x[1]]).filter(x=>x[0] && !x[0].skip);
+    const shown=have.filter(x=>x[0].status!=="pending"); if(!shown.length) return;
+    if(have.every(x=>x[0].status==="resolved")){ doneN++; return; }
+    const hd=document.createElement("div"); hd.className="task-grp"; hd.innerHTML=`<b>${esc(gp.title)}</b><span>${esc(gp.who)}</span>`; el.appendChild(hd);
+    shown.forEach(x=>{ const done=x[0].status==="resolved"; line(x[1], "sub"+(done?" done":""), done? null : ()=>jumpTo(x[0].item), x[0].item.max); });
   });
+  Object.values(G.items).forEach(st=>{
+    if(!st.item.task || grouped.has(st.item.id) || st.item.surface==="mail" || st.status==="pending" || st.skip) return;
+    if(st.status==="resolved"){ doneN++; return; }
+    line(st.item.task, st.item.surface==="call"? "urgent" : "", ()=>jumpTo(st.item), st.item.max);
+  });
+  { const mails=Object.values(G.items).filter(st=>st.item.surface==="mail" && !st.skip), lv=mails.filter(st=>st.status==="live"), live=lv.length;
+    if(live) line("Reply to your emails ("+live+" waiting)", "", ()=>selectPane("mail"), lv.reduce((a,st)=>a+(st.item.max||0),0));
+    else if(mails.some(st=>st.status==="resolved")) doneN++; }
   if(doneN){ const dn=document.createElement("div"); dn.className="task-done"; dn.textContent="✓ "+doneN+" done"; el.appendChild(dn); }
   if(!el.children.length) el.innerHTML = `<div class="task" style="opacity:.4">nothing yet</div>`;
 }
@@ -1480,7 +1496,6 @@ function irHear(txt){
 function irStart(it){
   if(IR.on) return; IR.on=true; IR.it=it;
   const st=G.items[it.id];
-  if(st && !st.item.task){ st.item=Object.assign({},st.item,{task:"Venkat's ask: run the checks he sent (Terminal)"}); renderTasks(); }
   const k=(RM||FAST)? 0.12 : 1, T=(ms,fn)=>G.spawnTimers.push(setTimeout(()=>{ const x=G.items[it.id]; if(x && x.status==="live") fn(); }, ms*k));
   const inHud=!!G.hud, o=inHud? 0 : -15500;
   const dm=(who,tx)=>{ typingThenPush("dm",{from:who, html:tx}); notify(who,"Direct message",tx,"dm:"+who); };
@@ -1515,7 +1530,7 @@ function openHuddle(it){
       pushChat("dm",{from:"system", dm:it.from, html:"📞 <b>Missed huddle</b> from "+esc(p.name)});
       typingThenPush("dm",{from:it.from, html:"Tried to huddle you. Something urgent has come up and I need you on a call. Please call me back as soon as you see this."});
       notify(it.from,"Direct message","Missed huddle. Please call me back, it's urgent.","dm:"+it.from);
-      st.item=Object.assign({},st.item,{task:"Call Venkat back. He says it's urgent (Slaack huddle)"}); renderTasks(); bump("chat");
+      st.item=Object.assign({},st.item,{task:"Call Venkat back. He says it’s urgent"}); renderTasks(); bump("chat");
       G.spawnTimers.push(setTimeout(()=>{ if(st.status==="live" && !st.joined) typingThenPush("dm",{from:it.from, html:"Still need you. Hit the Huddle button at the top of this DM."}); }, RM?1500:70000)); };
     const miss=setTimeout(()=>{ if(st.status==="live" && !st.joined) missed(); }, RM?800:24000);
     G.spawnTimers.push(miss);

@@ -1458,3 +1458,12 @@ body:has(.tour-card) #toasts{display:none}
 .sl-d{width:18px;height:18px;border-radius:50%;background:#4285F4;color:#fff;font-size:11px;display:grid;place-items:center}
 .sl-help{font-size:13.5px;color:#454245;margin:18px 0 22px}.sl-in a{color:#1264A3;cursor:default}
 .sl-foot{display:flex;justify-content:center;gap:18px;font-size:12px;margin:0}.sl-foot a{color:#616061}
+
+.task-grp{margin:9px 2px 2px;padding-top:8px;border-top:1px dashed rgba(122,92,0,.28)}.task-grp:first-child{border-top:0;margin-top:0;padding-top:0}
+.task-grp b{display:block;font-family:var(--disp);font-size:13px;color:#4A3B00}.task-grp span{display:block;font-size:10.5px;color:#8A7A3A;margin-top:1px}
+.sticky .task.sub{padding-left:10px;font-size:12px;line-height:1.35}
+.sticky .task.urgent{color:#9A2B12;font-weight:600}.sticky .task.urgent::before{background:#FFB4A0;border-color:#C2452A}
+
+.sticky .task{justify-content:flex-start}.tk-t{flex:1;min-width:0}.tk-p{flex:none;font-family:var(--mono);font-size:10px;color:#8A7A3A;background:rgba(255,255,255,.5);border-radius:999px;padding:1px 6px;margin-top:1px;white-space:nowrap}
+.sticky .task.done .tk-p{opacity:.5}
+.tk-p{display:inline-block;margin:0 0 0 3px;vertical-align:1px}
