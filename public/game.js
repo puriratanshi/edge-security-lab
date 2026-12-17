@@ -2956,7 +2956,7 @@ function toast(ico, html, cls, onclick){
   const t=document.createElement("div");
   t.className="toast "+(cls||"");
   t.innerHTML=`<span class="tico">${ico}</span><span>${html}</span>`;
-  const sticky=/\bnote\b/.test(cls||""), box=(sticky && $("#notes")) || $("#toasts");
+  const sticky=/\bnote\b/.test(cls||""), box=$("#toasts");
   const tidy=()=>{ let ca=$("#toastClear"); const notes=[...box.querySelectorAll(".toast.note")], n=notes.length, open=box.classList.contains("expanded");
     notes.forEach((x,i)=>x.classList.toggle("older", !open && i<n-3));
     if(n>=3 && !ca){ ca=document.createElement("div"); ca.id="toastClear"; ca.innerHTML='<button data-tc="more"></button><button data-tc="clear">Clear all</button>';

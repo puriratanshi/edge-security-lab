@@ -1595,3 +1595,9 @@ body{overflow-x:clip}
 .tn-tag{font-style:normal;font-size:10.5px;font-family:var(--mono);border-radius:999px;padding:1px 8px;margin-left:8px;vertical-align:1px}.tn-tag.need{background:#FFE2D6;color:#B5401C}.tn-tag.ok{background:#DDF3E7;color:#1B7A4B}
 .tn-go{flex:none;font-size:12.5px;font-weight:600;color:#1264A3;white-space:nowrap;padding-top:2px}.tn-go:hover{text-decoration:underline}
 .tn-foot{padding:12px 24px;background:#FAFAFB;border-top:1px solid #E6E6E8;font-size:12.5px;color:#868686}.tn-foot a{color:#1264A3;cursor:pointer;font-weight:600}
+/* the to-do can run to the bottom of the screen and scrolls inside itself; nothing spills out of the note */
+.deskside{min-height:0;max-height:calc(100vh - 150px)}
+.deskside>*{flex-shrink:0}
+.deskside .sticky{flex:0 1 auto;min-height:120px;display:flex;flex-direction:column;overflow:hidden}
+.deskside .sticky #taskList{flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto;scrollbar-width:thin}
+#toasts{top:150px;right:14px;max-width:330px;max-height:calc(100vh - 260px)}
