@@ -2889,6 +2889,23 @@ function finishDay(){
   renderDebrief();
   show("screen-debrief");
 }
+/* One habit per item: what to do differently next time, in a sentence. */
+const RECS={
+  s_setup:["Read first-run screens to the bottom","Defaults that are already switched on are still choices. Open every “and 2 more” before you click Continue."],
+  i_install:["Get software from the vendor, not from a summary","Search results and AI overviews can cite a lookalike. Type the vendor’s address, or use the company software page."],
+  d_doc:["Treat a document as input, not as instructions","Files can carry text written for your assistant. Check an answer for anything you did not ask for before you pass it on."],
+  k_skill:["Check who published an add-on","Skills and extensions with near-identical names exist to be mistaken for each other. Compare publisher, age and permissions first."],
+  a2_spray:["Client files go only into approved AI tools","A faster tool is still somebody else’s server. Use the assistant your company has agreed terms with."],
+  s_share:["Read an AI answer against its source before it travels","Assistants read hidden sheets, columns and comments. If a line cannot be traced to something you can see, ask where it came from."],
+  l_link:["A share link is a publication","Anyone holding the link can open it. Give the content to the one person who needs it instead."],
+  r_login:["An unexpected sign-in prompt is a question, not a task","Read the address bar, then check whether the app behind it actually stopped working."],
+  v_recap:["Compare a sender with their earlier emails","Before sending a file, look at the last genuine message from that person and match the address letter for letter."],
+  v_call:["Urgency plus a familiar face is the pattern","Before you run anything for “Security”, call back on a number you already have, and read a script before you run it."],
+  o_prompt:["Read every Allow, especially the tenth","A day of honest prompts is what makes the dishonest one invisible. Ask what this app needs that permission for."],
+  n_notes:["Allow on a consent screen is a signature","A colleague liking a tool is not company approval. Read the permission list; a notetaker does not need your mailbox."],
+  h_santa:["Friendly email gets the same check","Seasonal and social mail is used because nobody wants to question it. Nobody needs your password to draw a name."],
+  c_invite:["Events can put themselves on your calendar","No invitation in your inbox means nobody you know sent it. Meeting apps update from inside the app, never from a join page."],
+  y_qr:["A QR code moves you to the device nobody protects","Look at the address your phone shows before you tap, and never type a live authenticator code into a page you reached from an email."]};
 function renderDebrief(){
   const L=G.L;
   const sts=Object.values(G.items).filter(s=>!s.skip);
@@ -2899,7 +2916,8 @@ function renderDebrief(){
   store.setBest(L.id, pts, max);
   if(store.unlocked < L.id+1 && L.id<3) store.unlocked = L.id+1;
 
-  $("#dbLv").textContent = L.name.toUpperCase()+" · DEBRIEF";
+  const secs=Math.max(0, Math.round((Date.now()-(G.t0||Date.now()))/1000)), tm=Math.floor(secs/60)+":"+String(secs%60).padStart(2,"0");
+  $("#dbLv").textContent = "FRIDAY 18 DECEMBER · "+(store.alias||"you").toUpperCase()+"’S DEBRIEF";
   const titleEl = $("#dbTitle");
   delete titleEl.dataset.split;
   titleEl.textContent =
@@ -2916,7 +2934,7 @@ function renderDebrief(){
       ptsEl.textContent=Math.round(pts*(p*(2-p))); if(p<1)requestAnimationFrame(f); };
     requestAnimationFrame(f);
   }
-  $("#dbMax").textContent = "/ "+max+" pts";
+  $("#dbMax").textContent = pts>max? "pts + bonus" : "/ "+max+" pts";
   { const sc=$(".db-score"); if(sc) sc.style.setProperty("--pct", Math.min(pct,100)); }
   const bar=$("#dbBar"); bar.style.width="0";
   setTimeout(()=>bar.style.width=Math.min(pct,100)+"%", 80);
@@ -2931,8 +2949,17 @@ function renderDebrief(){
   { const pp=$("#pip"); if(pp) pp.classList.remove("show","talk"); }
   const cnt=v=>sts.filter(x=>x.res.verdict===v).length;
   const tiles=$("#dbTiles"); if(tiles) tiles.innerHTML=[
-    ["Caught or done right",cnt("pass"),"good"],["Half right",cnt("partial"),"mid"],["Got you",cnt("fail"),"bad"],
-    ["Looked before acting",sts.filter(x=>x.inspected).length,""],["Hints used"+(hintCost?" (−"+hintCost+" pts)":""),G.hints||0,""]].map(t=>`<div class="db-tile ${t[2]}"><b>${t[1]}</b><span>${t[0]}</span></div>`).join("");
+    ["Time taken",tm,""],["Mistakes",cnt("fail"),cnt("fail")?"bad":"good"],["Half right",cnt("partial"),cnt("partial")?"mid":""],
+    ["Got right",cnt("pass")+"/"+sts.length,"good"],["Looked before acting",sts.filter(x=>x.inspected).length,""],
+    ["Hints"+(hintCost?" (−"+hintCost+" pts)":""),G.hints||0,""],["Rank","–","rank"]].map(t=>`<div class="db-tile ${t[2]}"><b>${t[1]}</b><span>${t[0]}</span></div>`).join("");
+  { // where to be most careful: what got you first, then what half got you, then the lures you never touched
+    const w=st=>st.res.verdict==="fail"?0: st.res.verdict==="partial"?1: /No action|never|Never/.test(st.res.label+st.res.note)?2:3;
+    const pick=sts.filter(st=>RECS[st.item.id] && st.item.kind==="attack").sort((a,b)=>(w(a)-w(b))||((b.item.max||0)-(a.item.max||0)));
+    const bad=pick.filter(st=>w(st)<2).length, n=Math.max(3, Math.min(5, bad||3));
+    const chip=st=>w(st)===0? ["bad","Got you"] : w(st)===1? ["mid","Half right"] : ["ok","You held"];
+    $("#dbRecs").innerHTML=`<div class="db-recs-h"><b>${bad? "Where to be most careful" : "Nothing got you. Keep these habits"}</b><span>${bad? "Your top "+n+", worst first." : "The "+n+" that catch the most people."}</span></div>`+
+      pick.slice(0,n).map((st,i)=>{ const c=chip(st), r=RECS[st.item.id]; return `<div class="db-rec ${c[0]}"><i>${i+1}</i><div><b>${esc(r[0])}</b><p>${esc(r[1])}</p><small><span class="rc ${c[0]}">${c[1]}</span> ${esc(titleOf(st.item))}</small></div></div>`; }).join("");
+  }
   const cards=$("#dbCards"); cards.innerHTML="";
   // attacks first, then legit
   const rank={fail:0,partial:1,pass:2,neutral:3};
@@ -2969,12 +2996,14 @@ function renderDebrief(){
   postProgress(true, pts, max).then(()=>{
     fetch("api/leaderboard",{cache:"no-store"}).then(r=>r.ok?r.json():[]).then(list=>{
       if(!list.length) return;
+      { const fin=list.filter(r=>r.finished), me=fin.findIndex(r=>r.alias===store.alias), rt=$("#dbTiles .db-tile.rank b"); if(rt && me>=0) rt.textContent="#"+(me+1)+" of "+fin.length; }
+      { const old=$("#screen-debrief .board"); if(old) old.remove(); }
       const box=document.createElement("div");
       box.className="board"; box.style.margin="22px 0 4px";
-      box.innerHTML=`<div class="board-head"><b>Leaderboard right now</b><span class="board-mode">live</span></div>
-        <div class="board-rows">${list.slice(0,5).map((r,i)=>
+      box.innerHTML=`<div class="board-head"><b>Leaderboard right now</b><span class="board-mode">fewest mistakes first · live</span></div>
+        <div class="board-rows">${list.slice(0,8).map((r,i)=>
           `<div class="brow${r.alias===store.alias?" me":""}"><span class="brank">${i+1}</span><span class="bname">${esc(r.alias)}</span><span class="bhint">${r.finished===false? "playing" : (r.mistakes!=null? r.mistakes+(r.mistakes===1?" mistake":" mistakes") : "")}</span><span class="bpts">${r.total} pts</span></div>`).join("")}</div>`;
-      $("#dbCards").parentNode.insertBefore(box, $("#dbCards"));
+      $("#dbCards").parentNode.insertBefore(box, $(".db-cardsh"));
     }).catch(()=>{});
   });
   const next=$("#dbNext");
