@@ -9,83 +9,98 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-  :root{--ink:#141519;--muted:#5F6370;--faint:#9AA2B6;--peach:#E85C33;--peach-soft:#FFF0E9;
-    --mint:#0E9F6E;--line:rgba(20,21,25,.1)}
+  :root{--bg:#0E1016;--panel:#161922;--panel2:#1D212C;--ink:#F3F4F6;--muted:#A9ADB8;--faint:#6F7482;--peach:#FF8A5C;--mint:#5EE0A8;--amber:#FFC96B;--line:rgba(255,255,255,.09);
+    --disp:"Bricolage Grotesque","IBM Plex Sans",sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:"IBM Plex Sans",sans-serif;background:#fff;color:var(--ink);min-height:100vh;
-    background-image:radial-gradient(900px 500px at 85% -10%,var(--peach-soft),transparent 60%);
-    display:flex;flex-direction:column;align-items:center;padding:6vh 24px}
-  .brand{display:flex;align-items:center;gap:10px;font-family:"Bricolage Grotesque";font-weight:700;margin-bottom:28px}
-  .dot{width:12px;height:12px;border-radius:3px;background:var(--peach)}
-  h1{font-family:"Bricolage Grotesque";font-weight:800;font-size:clamp(34px,5vw,58px);letter-spacing:-.02em;margin-bottom:8px}
-  .sub{color:var(--muted);margin-bottom:36px;font-size:17px}
-  .rows{width:min(680px,92vw);display:flex;flex-direction:column;gap:10px}
-  .row{display:flex;align-items:center;gap:18px;background:#fff;border:1px solid var(--line);border-radius:14px;
-    padding:16px 22px;box-shadow:0 2px 10px rgba(20,21,25,.05);transition:transform .4s;font-size:19px}
-  .row.lead{border-color:var(--peach);background:linear-gradient(90deg,var(--peach-soft),#fff 60%);transform:scale(1.03)}
-  .rank{font-family:"Bricolage Grotesque";font-weight:800;font-size:24px;width:44px;color:var(--faint)}
-  .row.lead .rank{color:var(--peach)}
-  .name{font-weight:700;flex:1}
-  .pts{font-family:"IBM Plex Mono";color:var(--mint);font-weight:500}
-  .medal{font-size:22px;width:26px}
-  .name small{font-weight:400;opacity:.7;font-size:14px}
-  .state{display:flex;flex-direction:column;align-items:center;min-width:86px;line-height:1.1}
-  .state i{font-style:normal;font-size:11px;color:var(--faint);font-family:"IBM Plex Mono"}
-  .mk{font-family:"Bricolage Grotesque";font-size:24px}.mk.zero{color:var(--mint)}.mk.live{font-size:17px;color:var(--muted)}
-  .time{font-family:"IBM Plex Mono";font-size:14px;color:var(--faint);min-width:52px;text-align:right}
-  .row.playing{opacity:.78;border-style:dashed}
-  .rows{width:min(780px,94vw)!important}
-  .cols{display:flex;gap:28px;align-items:flex-start;justify-content:center;width:min(1240px,96vw);margin:0 auto}
-  .cols .rows{margin:0!important;flex:1 1 auto}
-  .feedbox{flex:0 0 340px;border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:14px 16px;max-height:70vh;overflow:hidden}
-  .feedbox h2{font-family:"Bricolage Grotesque";font-size:18px;margin:0 0 8px}
-  .fd{padding:9px 0;border-top:1px solid var(--line);font-size:14.5px;line-height:1.4;display:flex;flex-direction:column;gap:2px}
-  .fd b{color:var(--peach-deep)}.fd i{font-style:normal;font-size:11px;color:var(--faint);font-family:"IBM Plex Mono"}
-  .fd.new{animation:fdin .6s}@keyframes fdin{from{opacity:0;transform:translateY(-8px)}}
-  @media(max-width:980px){.cols{flex-direction:column}.feedbox{flex:1 1 auto;width:100%}}
-  .empty{color:var(--faint);padding:30px;text-align:center}
-  .foot{margin-top:auto;padding-top:30px;color:var(--faint);font-size:12.5px;font-family:"IBM Plex Mono"}
-  .flash{animation:up .6s ease}
-  @keyframes up{0%{background:#E7F8F0}100%{}}
+  body{font-family:"IBM Plex Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;padding:26px 32px 18px;display:flex;flex-direction:column;
+    background-image:radial-gradient(900px 480px at 92% -12%,rgba(255,138,92,.16),transparent 62%),radial-gradient(700px 420px at -5% 105%,rgba(94,224,168,.08),transparent 60%)}
+  header{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:22px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:9px;font-family:var(--mono);font-size:12.5px;color:var(--muted);margin-bottom:6px}
+  .dot{width:10px;height:10px;border-radius:3px;background:var(--peach)}
+  h1{font-family:var(--disp);font-weight:800;font-size:clamp(30px,4vw,52px);letter-spacing:-.025em;line-height:1}
+  .sub{color:var(--muted);margin-top:8px;font-size:15px}
+  .stats{display:flex;gap:10px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 16px;min-width:112px}
+  .stat b{display:block;font-family:var(--disp);font-size:28px;line-height:1.1}.stat span{font-size:11.5px;color:var(--faint);font-family:var(--mono)}
+  .cols{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:22px;align-items:start;flex:1}
+  .rows{display:flex;flex-direction:column;gap:9px}
+  .row{display:grid;grid-template-columns:40px 46px minmax(0,1fr) auto auto;align-items:center;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:13px 18px;transition:transform .4s,border-color .4s}
+  .row.lead{border-color:rgba(255,138,92,.65);background:linear-gradient(90deg,rgba(255,138,92,.16),var(--panel) 55%)}
+  .row.playing{background:transparent;border-style:dashed}
+  .rank{font-family:var(--disp);font-weight:800;font-size:24px;color:var(--faint);text-align:center}.row.lead .rank{color:var(--peach)}
+  .av{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;font-family:var(--disp);font-weight:800;font-size:17px;color:#14161C}
+  .who b{display:block;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.who b small{font-weight:400;font-size:13px;margin-left:4px}
+  .doing{display:flex;flex-direction:column;align-items:flex-start;gap:5px;margin-top:4px;font-size:13px;color:var(--muted);min-width:0}
+  .doing span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bar{display:flex;gap:3px;flex:none}.bar i{width:11px;height:7px;border-radius:2px;background:rgba(255,255,255,.1)}.bar i.on{background:var(--peach)}
+  .row.fin .bar i.on{background:var(--mint)}
+  .big{text-align:center;min-width:84px}.big b{display:block;font-family:var(--disp);font-size:30px;line-height:1}.big i{font-style:normal;font-size:11px;color:var(--faint);font-family:var(--mono)}
+  .big.zero b{color:var(--mint)}.big.some b{color:var(--amber)}.big.live b{font-size:22px;color:var(--muted)}
+  .side{text-align:right;font-family:var(--mono);min-width:86px}.side b{display:block;font-size:16px;font-weight:500;color:var(--mint)}.side i{font-style:normal;font-size:12px;color:var(--faint)}
+  .flash{animation:up .9s ease}@keyframes up{0%{border-color:var(--mint);transform:scale(1.012)}}
+  .feedbox{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px 18px 8px;position:sticky;top:20px;max-height:calc(100vh - 150px);overflow:hidden}
+  .feedbox h2{font-family:var(--disp);font-size:19px;display:flex;align-items:center;gap:9px;margin-bottom:6px}
+  .pulse{width:9px;height:9px;border-radius:50%;background:#FF5C5C;animation:pulse 1.4s infinite}@keyframes pulse{50%{opacity:.25}}
+  .fd{display:flex;gap:12px;padding:11px 0;border-top:1px solid var(--line);align-items:flex-start}
+  .fd .em{flex:none;width:36px;height:36px;border-radius:11px;background:var(--panel2);display:grid;place-items:center;font-size:18px}
+  .fd p{font-size:14.5px;line-height:1.4}.fd p b{color:var(--peach)}.fd small{display:block;font-size:11px;color:var(--faint);font-family:var(--mono);margin-top:2px}
+  .fd.new{animation:fdin .7s cubic-bezier(.2,.8,.3,1)}@keyframes fdin{from{opacity:0;transform:translateY(-14px)}}
+  .empty{color:var(--faint);padding:34px 10px;text-align:center;font-size:14px}
+  .foot{padding-top:16px;color:var(--faint);font-size:12px;font-family:var(--mono);display:flex;justify-content:space-between}
+  @media(max-width:1000px){.cols{grid-template-columns:1fr}.feedbox{position:static;max-height:none}}
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-  <div class="brand"><span class="dot"></span>Disruptive Edge · Security Lab</div>
-  <h1>Who hasn't been fooled?</h1>
-  <div class="sub" id="sub">Fewest mistakes wins. Ties go to points, then time.</div>
-  <div class="cols"><div class="rows" id="rows"></div><aside class="feedbox"><h2>Meanwhile, at Disruptive Edge</h2><div id="feed"><div class="empty">Quiet so far.</div></div></aside></div>
-</div>
-  <div class="foot" id="foot"></div>
+  <header>
+    <div><div class="brand"><span class="dot"></span>Disruptive Edge · Security Lab · Friday 18 December</div>
+      <h1>Who hasn’t been fooled?</h1>
+      <div class="sub" id="sub">Fewest mistakes wins. Ties go to points, then time.</div></div>
+    <div class="stats"><div class="stat"><b id="sPlay">0</b><span>at their desks</span></div><div class="stat"><b id="sDone">0</b><span>done for the day</span></div><div class="stat"><b id="sFast">–</b><span>fastest finish</span></div></div>
+  </header>
+  <div class="cols">
+    <div class="rows" id="rows"><div class="empty">Waiting for the first player…</div></div>
+    <aside class="feedbox"><h2><span class="pulse"></span>Meanwhile, at Disruptive Edge</h2><div id="feed"><div class="empty">Quiet so far.</div></div></aside>
+  </div>
+  <div class="foot"><span id="foot"></span><span>live · refreshes every 3 seconds</span></div>
 <script>
   const MEDALS=["🥇","🥈","🥉"];
-  let last={};
+  const PLACE={chat:"💬 In Slaack",mail:"✉️ Reading email",web:"🧭 Browsing the web",drive:"📁 Digging through Drive",ai:"🦞 Talking to Clawd",grok:"🦝 Poking at Brok",desk:"🖥️ Staring at the desktop",
+    huddle:"🎧 On a huddle",phone:"📱 On their phone",terminal:"⌨️ In Terminal",setup:"⚙️ Clicking through settings",code:"🛠️ In Repellit",sign:"✍️ Signing something",zap:"⚡ In Zapper"};
+  const EMO={start:"☕",clawd:"🔎",installed:"🦞",allow:"✅",drive:"📁",skill:"🧩",huddle:"🎧",missed:"📵",terminal:"⌨️",santa:"🎅",phone:"📱",hint:"💡",help:"📖",priya:"🙋",mini:"🪟",copy:"📋",half:"🍪",finish:"🏁",mail:"✉️",brok:"🦝"};
+  const HUES=["#FFB199","#9AD9C0","#F5D488","#B5C6FF","#F2B5E0","#A6E3F2","#D9C2F0","#C8E6A0"];
   const esc=s=>String(s).replace(/[<>&"]/g,"");
   const tm=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+  const hue=n=>HUES[[...n].reduce((a,c)=>a+c.charCodeAt(0),0)%HUES.length];
+  const ini=n=>n.trim().split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase();
+  let last={}, lastFeedT=0;
   async function tick(){
     try{
       const r=await fetch("api/leaderboard?t="+Date.now(),{cache:"no-store"});
       if(!r.ok) throw 0;
-      const list=await r.json();
-      const rows=document.getElementById("rows");
+      const list=await r.json(), rows=document.getElementById("rows");
       document.getElementById("sub").textContent="Fewest mistakes wins. Ties go to points, then time.";
-      if(!list.length){ rows.innerHTML='<div class="empty">Waiting for the first player…</div>'; return; }
-      let rank=0;
-      rows.innerHTML=list.slice(0,30).map(p=>{
-        const fin=p.finished, changed = last[p.alias]!==undefined && last[p.alias]!==p.total+"|"+p.done+"|"+fin;
-        if(fin) rank++;
-        const state = fin? `<b class="mk ${p.mistakes===0?"zero":""}">${p.mistakes}</b><i>${p.mistakes===1?"mistake":"mistakes"}</i>` : `<b class="mk live">${p.done}/${p.items}</b><i>playing</i>`;
-        return `<div class="row ${fin&&rank===1?"lead":""} ${fin?"":"playing"} ${changed?"flash":""}">
-          <span class="rank">${fin? rank : "·"}</span><span class="medal">${fin? (MEDALS[rank-1]||"") : ""}</span>
-          <span class="name">${esc(p.alias)} <small>${p.hints? "💡".repeat(Math.min(p.hints,3)) : ""}</small></span>
-          <span class="state">${state}</span><span class="pts">${p.total} pts</span><span class="time">${tm(p.elapsed||0)}</span></div>`;
-      }).join("");
-      last=Object.fromEntries(list.map(p=>[p.alias,p.total+"|"+p.done+"|"+p.finished]));
-      try{ const f=await (await fetch("api/feed?t="+Date.now(),{cache:"no-store"})).json(); const now=Date.now();
+      const fin=list.filter(p=>p.finished), play=list.filter(p=>!p.finished && (p.quiet==null || p.quiet<1800));
+      document.getElementById("sPlay").textContent=play.length; document.getElementById("sDone").textContent=fin.length;
+      document.getElementById("sFast").textContent=fin.length? tm(Math.min(...fin.map(p=>p.elapsed||0))) : "–";
+      if(!list.length){ rows.innerHTML='<div class="empty">Waiting for the first player…</div>'; }
+      else{ let rank=0;
+        rows.innerHTML=list.slice(0,40).map(p=>{
+          const f=p.finished, sig=p.total+"|"+p.done+"|"+f+"|"+(p.place||""), changed=last[p.alias]!==undefined && last[p.alias]!==sig; if(f) rank++;
+          const n=Math.max(1,p.items||1), bar='<span class="bar">'+Array.from({length:n},(_,i)=>`<i class="${i<p.done?"on":""}"></i>`).join("")+'</span>';
+          const doing = f? `<span>🏁 Finished in ${tm(p.elapsed||0)}</span>` : `<span>${(p.quiet>120? "☕ Gone quiet" : (PLACE[p.place]||"🪑 Settling in"))} · ${p.done} of ${n} done</span>${bar}`;
+          const big = f? `<div class="big ${p.mistakes===0?"zero":"some"}"><b>${p.mistakes}</b><i>${p.mistakes===1?"mistake":"mistakes"}</i></div>` : `<div class="big live"><b>${tm(p.elapsed||0)}</b><i>on the clock</i></div>`;
+          return `<div class="row ${f?"fin":"playing"} ${f&&rank===1?"lead":""} ${changed?"flash":""}">
+            <span class="rank">${f? (MEDALS[rank-1]||rank) : "·"}</span><span class="av" style="background:${hue(p.alias)}">${esc(ini(p.alias))}</span>
+            <div class="who"><b>${esc(p.alias)}<small>${p.hints? "💡".repeat(Math.min(p.hints,3)) : ""}</small></b><div class="doing">${doing}</div></div>
+            ${big}<div class="side"><b>${p.total} pts</b><i>${f? "final" : "so far"}</i></div></div>`; }).join("");
+        last=Object.fromEntries(list.map(p=>[p.alias,p.total+"|"+p.done+"|"+p.finished+"|"+(p.place||"")])); }
+      try{ const fd=await (await fetch("api/feed?t="+Date.now(),{cache:"no-store"})).json(); const now=Date.now();
         const ago=t=>{ const s2=Math.max(0,Math.round((now-t)/1000)); return s2<50? "just now" : s2<3600? Math.round(s2/60)+" min ago" : Math.round(s2/3600)+" h ago"; };
-        document.getElementById("feed").innerHTML = f.length? f.map((e,i)=>{ const parts=esc(e.line).split("{n}"); return `<div class="fd ${i===0&&now-e.t<6000?"new":""}"><span>${parts[0]}<b>${esc(e.alias)}</b>${parts.slice(1).join("")}</span><i>${ago(e.t)}</i></div>`; }).join("") : '<div class="empty">Quiet so far.</div>';
+        document.getElementById("feed").innerHTML = fd.length? fd.slice(0,12).map(e=>{ const parts=esc(e.line).split("{n}"); return `<div class="fd ${e.t>lastFeedT&&lastFeedT?"new":""}"><span class="em">${EMO[e.key]||"✨"}</span><p>${parts[0]}<b>${esc(e.alias)}</b>${parts.slice(1).join("")}<small>${ago(e.t)}</small></p></div>`; }).join("") : '<div class="empty">Quiet so far. Somebody do something.</div>';
+        if(fd.length) lastFeedT=fd[0].t;
       }catch(_){}
-      const n=list.length, f=list.filter(p=>p.finished).length;
-      document.getElementById("foot").textContent=n+" on the board · "+f+" finished · updated "+new Date().toLocaleTimeString();
+      document.getElementById("foot").textContent=list.length+" on the board · updated "+new Date().toLocaleTimeString();
     }catch(e){
       document.getElementById("sub").textContent="⚠ no backend reachable — the shared board needs the Node server (see README)";
     }

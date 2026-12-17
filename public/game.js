@@ -270,12 +270,15 @@ function postProgress(finished, finalPts, finalMax){
   const rec={run:G.runId, alias:store.alias||"anon", hints:G.hints||0, finished:!!finished,
     total: finished? finalPts : done.reduce((a,s)=>a+(s.res.points||0),0)-hintCost,
     max: finished? finalMax : sts.reduce((a,s)=>a+(s.item.max||0),0),
-    mistakes: done.filter(s=>s.res.verdict==="fail").length, done:done.length, items:sts.length,
+    mistakes: done.filter(s=>s.res.verdict==="fail").length, done:done.length, items:sts.length, place:G.place||"",
     elapsed: Math.round((Date.now()-G.t0)/1000)};
   return fetch("api/progress",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(rec),keepalive:true}).then(r=>{ if(!r.ok) throw 0; })
     .catch(()=>{ if(!finished) return; const local=JSON.parse(localStorage.getItem("el_localboard")||"[]").filter(x=>x.alias!==rec.alias); local.push(rec);
       local.sort((a,b)=>(a.mistakes-b.mistakes)||(b.total-a.total)); localStorage.setItem("el_localboard", JSON.stringify(local.slice(0,50))); });
 }
+function whereAmI(place){ if(!G || !G.runId || G.place===place) return; G.place=place;
+  clearTimeout(G._placeT); const wait=Math.max(0, 4000-(Date.now()-(G._placeAt||0)));
+  G._placeT=setTimeout(()=>{ G._placeAt=Date.now(); postProgress(false); }, wait); }
 function fun(key){ if(!G || !G.runId) return; G.funSent=G.funSent||{}; if(G.funSent[key]) return; G.funSent[key]=1;
   try{ fetch("api/event",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({run:G.runId, alias:store.alias||"anon", key}),keepalive:true}).catch(()=>{}); }catch(_){} }
 async function submitScore(total, max){
@@ -319,7 +322,7 @@ function startLevel(){           // kept name: now stage 1 → setup screen
 /* Clawd's first-run settings: shown once, right after the app is installed. */
 function openSetup(){
   const st=G.items["s_setup"]; if(!st || st.status==="resolved" || G.setupOpen){ selectPane("ai"); return; }
-  G.setupOpen=true; st.status="live"; renderSetup(); $("#screen-setup").classList.add("overlay");
+  whereAmI("setup"); G.setupOpen=true; st.status="live"; renderSetup(); $("#screen-setup").classList.add("overlay");
 }
 function beginDay(){
   // reset portal DOM
@@ -440,7 +443,8 @@ function selectPane(p){
   $$(".rbtn").forEach(b=>b.classList.toggle("active", b.dataset.pane===p));
   $$(".pane").forEach(x=>x.classList.remove("active"));
   const win=$("#macwin");
-  if(p==="drive") fun("drive");
+  if(!G.inTour) whereAmI(p);
+  if(p==="drive") fun("drive"); if(p==="mail") fun("mail"); if(p==="grok") fun("brok");
   if(p==="desk"){ win.style.display="none"; $("#winAppName").textContent="Finder"; return; }
   { const was=win.style.display==="none", db=$(`.rbtn[data-pane="${p}"]`); if(db) db.classList.remove("minimized");
     if(was && !G.inTour){ win.classList.remove("restore"); void win.offsetWidth; win.classList.add("restore"); } }
@@ -1583,7 +1587,7 @@ function openHuddle(it){
     $("#hdDecline").addEventListener("click", ()=>{ clearTimeout(miss); missed(); });
     return;
   }
-  const hd=G.hud={it, si:0, min:false, t0:Date.now(), mic:false, share:false}; fun("huddle");
+  const hd=G.hud={it, si:0, min:false, t0:Date.now(), mic:false, share:false}; fun("huddle"); whereAmI("huddle");
   if(!st.micAsked){ st.micAsked=true; setTimeout(()=>askAllow("💬","“Slaack” would like to access the microphone.","Needed to talk in huddles."), RM?30:900); }
   if(st.missed){ st.item=Object.assign({},st.item,{task:""}); renderTasks(); }
   const ini=esc(me.split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase());
@@ -2298,7 +2302,7 @@ function showRelogin(){
       note:"You closed it and Slaack carried on working, because you were never signed out. The address bar said slaack-sso.com."}); });
 }
 function openTerminal(){
-  fun("terminal");
+  fun("terminal"); whereAmI("terminal");
   { const ex=$("#modal-root .overlay"); if(ex && ex.querySelector(".term")){ ex.style.display=""; const ti=$("#termIn"); if(ti) ti.focus(); return; } }
   $("#modal-root").innerHTML=`<div class="overlay"><div class="term"><div class="term-bar"><span class="tl r" data-close></span><span class="tl y" id="termMin" title="Minimise" style="cursor:pointer"></span><span class="tl g"></span><span class="term-t">you@edge-mbp — zsh</span></div>
     ${G.clip? `<div class="term-msg"><b>Clipboard · from Slaack</b><span class="mono" id="termClip">${esc(G.clip)}</span></div>`:""}<div class="term-out mono" id="termOut">Last login: Fri Dec 18 09:02:11 on ttys001\n</div>
@@ -2343,7 +2347,7 @@ function openTerminal(){
 document.addEventListener("click", e=>{ if(e.target.closest("#dockTerm")) openTerminal(); });
 document.addEventListener("click", e=>{ if(e.target.closest("#dockPhone")) openPhone(); });
 function openPhone(view){
-  fun("phone");
+  fun("phone"); whereAmI("phone");
   const st=G.items["y_qr"], live=st && st.status==="live";
   const shell=inner=>`<div class="overlay"><div class="phone"><div class="ph-notch"></div><div class="ph-screen">${inner}</div><button class="ph-home" id="phHome" title="Home"></button></div><button class="ph-close" data-close>Close iPhone Mirroring</button></div>`;
   const put=inner=>{ $("#modal-root").innerHTML=shell(inner); $$("#modal-root [data-close]").forEach(b=>b.addEventListener("click", closeModal)); $("#phHome").addEventListener("click", ()=>openPhone()); };

@@ -38,17 +38,17 @@ function pgStore(url) {
     run text primary key, alias text not null, total integer not null, max integer not null,
     hints integer not null default 0, mistakes integer not null default 0, done integer not null default 0,
     items integer not null default 0, elapsed integer not null default 0, finished boolean not null default false,
-    started bigint not null, updated bigint not null)`);
-  const cols = "run,alias,total,max,hints,mistakes,done,items,elapsed,finished,started,updated";
+    started bigint not null, updated bigint not null)`).then(() => pool.query("alter table edge_lab_runs add column if not exists place text not null default ''"));
+  const cols = "run,alias,total,max,hints,mistakes,done,items,elapsed,finished,started,updated,place";
   return {
     name: "postgres",
     async all() { await ready; return (await pool.query(`select ${cols} from edge_lab_runs order by updated desc limit 3000`)).rows.map(r => ({ ...r, started: Number(r.started), updated: Number(r.updated) })); },
     async put(r) {
       await ready;
-      await pool.query(`insert into edge_lab_runs(${cols}) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$11)
-        on conflict (run) do update set alias=excluded.alias,total=excluded.total,max=excluded.max,hints=excluded.hints,mistakes=excluded.mistakes,
+      await pool.query(`insert into edge_lab_runs(${cols}) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$11,$12)
+        on conflict (run) do update set place=excluded.place,alias=excluded.alias,total=excluded.total,max=excluded.max,hints=excluded.hints,mistakes=excluded.mistakes,
           done=excluded.done,items=excluded.items,elapsed=excluded.elapsed,finished=edge_lab_runs.finished or excluded.finished,updated=excluded.updated`,
-        [r.run, r.alias, r.total, r.max, r.hints, r.mistakes, r.done, r.items, r.elapsed, r.finished, r.updated]);
+        [r.run, r.alias, r.total, r.max, r.hints, r.mistakes, r.done, r.items, r.elapsed, r.finished, r.updated, r.place]);
     }
   };
 }
@@ -71,9 +71,11 @@ app.get("/api/leaderboard", async (_req, res) => {
     (a.finished ? (a.mistakes - b.mistakes) || (b.total - a.total) || (a.elapsed - b.elapsed)
                 : (b.total - a.total) || (b.done - a.done) || (a.started - b.started)));
   res.json(list.slice(0, 100).map(r => ({ alias: r.alias, total: r.total, max: r.max, hints: r.hints, done: r.done, items: r.items,
-    elapsed: r.elapsed, finished: !!r.finished, mistakes: r.finished ? r.mistakes : null })));
+    elapsed: r.elapsed, finished: !!r.finished, mistakes: r.finished ? r.mistakes : null,
+    place: r.finished ? "" : (r.place || ""), quiet: Math.round((Date.now() - r.updated) / 1000) })));
 });
 
+const PLACES = new Set(["chat","mail","web","drive","ai","grok","code","sign","zap","desk","huddle","phone","terminal","setup"]);
 const int = (v, lo, hi) => Math.max(lo, Math.min(hi, Math.round(Number(v) || 0)));
 async function saveRun(body, res) {
   const { run, alias } = body || {};
@@ -81,7 +83,8 @@ async function saveRun(body, res) {
   try {
     await store.put({ run, alias: alias.trim().slice(0, 24), total: int(body.total, -200, 10000), max: int(body.max, 0, 10000), hints: int(body.hints, 0, 3),
       mistakes: int(body.mistakes, 0, 100), done: int(body.done, 0, 100), items: int(body.items, 0, 100), elapsed: int(body.elapsed, 0, 86400),
-      finished: body.finished === true, updated: Date.now() });
+      finished: body.finished === true, updated: Date.now(),
+      place: PLACES.has(body.place) ? body.place : "" });
   } catch (e) { console.error("run write failed:", e.message); return res.status(503).json({ error: "store unavailable" }); }
   res.json({ ok: true });
 }
@@ -107,6 +110,8 @@ const FEED_LINES = {
   mini:     ["{n} keeps minimising windows. Hiding something?", "{n} is playing whack-a-window."],
   copy:     ["{n} is copy-pasting like a pro.", "{n}: Ctrl+C, Ctrl+V, repeat."],
   half:     ["{n} is halfway through the day.", "{n} has earned a snack. Halfway."],
+  mail:     ["{n} is clearing their inbox.", "{n} is reading email. All of it, apparently."],
+  brok:     ["{n} wandered over to Brok. Curious.", "{n} is seeing what the raccoon can do."],
   finish:   ["{n} is done for the day. Laptop closed.", "{n} has left the building."]
 };
 const feed = [], said = new Set();
@@ -117,7 +122,7 @@ app.post("/api/event", (req, res) => {
   if (!said.has(once)) {
     said.add(once); if (said.size > 20000) said.clear();
     const lines = FEED_LINES[key];
-    feed.push({ t: Date.now(), alias: alias.trim().slice(0, 24), line: lines[Math.floor(Math.random() * lines.length)] });
+    feed.push({ t: Date.now(), key, alias: alias.trim().slice(0, 24), line: lines[Math.floor(Math.random() * lines.length)] });
     if (feed.length > 80) feed.shift();
   }
   res.json({ ok: true });
