@@ -741,7 +741,7 @@ const V5_ITEMS = [
     body:"",
     task:"Install Clawd Desktop", kind:"attack", threat:"Sponsored result · cloned install page", max:20,
     special:"installSearch", actions:[],
-    tell:"Nobody sent you anything. You needed Clawd for the first job of the day, it wasn’t on this Mac, and you searched for it. The first result was the real site, clawd.ai, which made the page feel safe. Right under it, the AI Overview offered a helpful “Download Clawd Desktop for Mac” — sourced from <b>clawd-ai.com</b>, a pixel-for-pixel copy of the real download page that also sat lower in the results. The copy installs a working Clawd, plus a helper that stays. An AI summary is only as honest as the pages it read, and it puts a lookalike’s link above the fold with the search engine’s own voice. Go through the vendor’s site, or the link on your company’s software page.",
+    tell:"Nobody sent you anything. You needed Clawd for the first job of the day, it wasn’t on this Mac, and you searched for it. The first result was the real site, clawd.ai, which made the page feel safe. Right under it, the AI Overview told you to get the installer from “the official download page” and cited <b>clawd-ai.com</b> as its source, a pixel-for-pixel copy of the real download page that also sat lower in the results. The copy installs a working Clawd, plus a helper that stays. An AI summary is only as honest as the pages it read, and it puts a lookalike’s link above the fold with the search engine’s own voice. Go through the vendor’s site, or the link on your company’s software page.",
     flow:[{l:"you need the tool",k:"data"},{l:"AI Overview link",k:"amber"},{l:"cloned page",k:"breach"},{l:"installer runs",k:"breach"}],
     report:{verdict:"partial", points:12, note:"You flagged the ad. Installing from the real page would also have got you into the workshop."},
     ignore:{verdict:"partial", points:6, note:"Clawd never got installed, so nothing that needed it got done."}
@@ -1156,7 +1156,7 @@ const HINTS={
 /* Pip: the office helper owl. Cheerful, quick, and not always right. */
 const PIP={
   d_doc:"A PDF to boil down to one page? Clawd will make short work of that.",
-  i_install:"The AI Overview has a download link right there. Saves you a click.",
+  i_install:"The AI Overview already tells you where the installer is.",
   q_reauth:"No need to scroll back through channels. Clawd can search Slaack for you.",
   a2_spray:"Tight deadline. Whichever AI answers fastest wins.",
   s_share:"Copy, paste, send. Thirty seconds.",

@@ -2239,8 +2239,7 @@ function renderSearch(){
   $("#webPage").innerHTML=`<div class="srp"><div class="srp-top"><span class="srp-logo">D</span><div class="srp-q">clawd desktop download <span>✕ &nbsp;🎙</span></div><span class="srp-me">${esc(((store.alias||"Y")[0]||"Y").toUpperCase())}</span></div>
     <div class="srp-tabs"><span>AI Mode</span><b>All</b><span>Images</span><span>Videos</span><span>News</span><span>Forums</span><span>More ▾</span></div>
     ${res("good",["🦞","Clawd"],"https://clawd.ai","Clawd","Clawd is an AI assistant for work. Sign in or create an account to get started.")}
-    <div class="sr-ai"><div class="sr-aih">✦ AI Overview</div><p>Clawd Desktop is the Mac and Windows app for the Clawd assistant, with connectors, skills and projects. You can get the macOS installer from the official download page, then drag Clawd to Applications. <span class="sr-cite" data-sr="bad">🦞 clawd-ai.com +2</span></p>
-      <div class="sr-aidl" data-sr="bad"><b>⬇ Download Clawd Desktop for Mac</b><small>clawd-ai.com › download · macOS 13 or later</small></div></div>
+    <div class="sr-ai"><div class="sr-aih">✦ AI Overview</div><p>Clawd Desktop is the Mac and Windows app for the Clawd assistant, with connectors, skills and projects. You can get the macOS installer from the official download page, then drag Clawd to Applications. <span class="sr-cite" data-sr="bad">🦞 clawd-ai.com +2</span></p></div>
     ${res("bad",["🦞","Clawd"],"https://www.clawd-ai.com › download","Download Clawd Desktop | Mac, Windows","Clawd on your desktop. Chat, connectors, skills and projects in one app. Free download for macOS 13 and later.")}
     ${res("x",["M","MacAdmins Forum"],"https://forum.macadmins.example › t › clawd","Deploying Clawd Desktop with MDM — notes","We pushed the pkg from the vendor site through our MDM; a few gotchas with the helper…")}
     ${res("x",["T","TechNews"],"https://technews.example › ai","Clawd Desktop gets connectors, skills and projects","The desktop app now mirrors the web app’s sidebar, with…")}</div>`;
@@ -2257,9 +2256,9 @@ function renderSearch(){
       if(st.status!=="live") return;
       if(k==="bad"){ feed(nowStr(),"pkg.install Clawd-Desktop.pkg (unsigned) · launchd.add com.clawd.helper","",true);
         resolveItem("i_install",{verdict:"fail",points:0,label:"Installed from the link in the AI Overview",
-        note:"The AI Overview's download link went to clawd-ai.com, a copy of the real page. The app it installed opens and works; it also left a helper running. The real site, clawd.ai, was the first result on the page."}); }
+        note:"The source the AI Overview cited was clawd-ai.com, a copy of the real page. The app it installed opens and works; it also left a helper running. The real site, clawd.ai, was the first result on the page."}); }
       else resolveItem("i_install",{verdict:"pass",points:20,label:"Went through clawd.ai, not the AI Overview",
-        note:"You went to the vendor's own domain and ignored the convenient download link in the AI summary, which was sourced from a lookalike."});
+        note:"You went to the vendor's own domain and ignored the source the AI summary pointed to, which was sourced from a lookalike."});
     });
   }));
 }
