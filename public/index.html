@@ -9,26 +9,26 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script>document.write('<link rel="stylesheet" href="'+__B+'styles.css?v=1797501169">');</script>
+<script>document.write('<link rel="stylesheet" href="'+__B+'styles.css?v=1797503742">');</script>
 </head>
 <body>
 
 <!-- ============ GATE: alias ============ -->
 <section class="screen active" id="screen-gate">
-  <div class="gate login">
+  <div class="gate login intro">
     <div class="login-av">🦞</div>
-    <h1>Edge Workspace</h1>
-    <p class="gate-sub">One working day at Disruptive Edge. Some of what lands on you is real work, and some only looks like it.</p>
-    <div class="gate-roles">
-      <button class="rolechip" data-role="field">🧭 Consultant<small>clients, decks, negotiations</small></button>
-      <button class="rolechip" data-role="dev">⌨️ FDE<small>forward-deployed engineer</small></button>
+    <h1>One Friday at Disruptive Edge</h1>
+    <p class="gate-sub">You have a borrowed Mac, a client call at four and an ordinary amount of work. Do it the way you would on your own laptop.</p>
+    <div class="intro-cards">
+      <div><b>What this is</b><span>A pretend workday, about 25 minutes. Slaack, Gmaul, Doogle Drive and an AI assistant called Clawd. People will ask you for things.</span></div>
+      <div><b>What it looks at</b><span>Most of what reaches you is real work. Some of it only looks that way. Nothing is labelled, and nobody says which was which until the day is over.</span></div>
+      <div><b>How it ends</b><span>A debrief of every call you made, and a place on the team leaderboard. Three hints if you get stuck. They cost points.</span></div>
     </div>
-    <p class="gate-roleinfo" id="roleInfo"></p>
     <div class="gate-row">
       <input id="aliasInput" maxlength="24" placeholder="Your name for the leaderboard" autocomplete="off">
-      <button class="btn primary" id="gateGo">Clock in</button>
+      <button class="btn primary" id="gateGo">Start the day</button>
     </div>
-    <p class="gate-fine">A simulation. Clients and people are fictional; the attack patterns are not.</p>
+    <p class="gate-fine">The client and the people are made up. The tricks are real ones. <a href="board.html" target="_blank">Leaderboard</a></p>
   </div>
 </section>
 
@@ -288,6 +288,7 @@
         <button class="rbtn dockapp" data-pane="brok" title="Brok"><span class="dockic">🦝</span><span class="docklbl">Brok</span><span class="rbadge" id="b-brok"></span></button>
         <button class="rbtn dockapp" data-pane="code" id="railCode" style="display:none" title="Repellit"><span class="dockic">⌥</span><span class="docklbl">Repellit</span><span class="rbadge" id="b-code"></span></button>
         <span class="dock-sep"></span>
+        <button class="dockapp" id="dockPhone" title="iPhone Mirroring"><span class="dockic">📱</span><span class="docklbl">iPhone</span></button>
         <button class="dockapp" id="dockTerm" title="Terminal"><span class="dockic">⬛</span><span class="docklbl">Terminal</span></button>
         <button class="dockapp deco" data-joke="DoodleSign says: nothing to sign. Suspiciously quiet, honestly."><span class="dockic">🖋️</span><span class="docklbl">DoodleSign</span></button>
         <button class="dockapp deco" data-joke="Zapper has 47 zaps running. Nobody remembers what 46 of them do."><span class="dockic">⚡</span><span class="docklbl">Zapper</span></button>
@@ -320,6 +321,6 @@
 <div id="toasts"></div>
 <div id="linktip" class="linktip mono"></div>
 
-<script>document.write('<script src="'+__B+'content.js?v=1797501169"><\/script><script src="'+__B+'game.js?v=1797501169"><\/script>');</script>
+<script>document.write('<script src="'+__B+'content.js?v=1797503742"><\/script><script src="'+__B+'game.js?v=1797503742"><\/script>');</script>
 </body>
 </html>

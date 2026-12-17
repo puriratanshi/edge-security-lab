@@ -658,9 +658,9 @@ const ROLE_INFO = {
 const V5_ITEMS = [
   {
     id:"o_prompt", surface:"app", delay:0, from:"system", followup:true, noButtons:true,
-    title:"The fourth Allow", body:"", kind:"attack", threat:"Permission fatigue", max:20, actions:[],
-    tell:"Attaching a file from Drive took a page of connector text and three permission prompts: access Drive, read attachments, run a helper. All three were legitimate, and all three taught your hand where the Allow button is. The fourth prompt came later, while Venkat was talking to you, with the same icon and the same layout: “Clawd Helper would like to access data from other apps.” It sounds like housekeeping. It is the folder where your browser, Slaack and mail keep their signed-in sessions, and a copied session needs no password and no second factor. Nothing about the prompt looked different, except what it asked for. Attackers do not need you to make a bad decision. They need you to stop making decisions. When prompts arrive in a run, or arrive while you are busy with something else, slow down and read that one sentence.",
-    flow:[{l:"wall of text",k:"data"},{l:"Allow ×3",k:"amber"},{l:"busy on a call",k:"amber"},{l:"every signed-in session",k:"breach"}],
+    title:"One Allow too many", body:"", kind:"attack", threat:"Permission fatigue", max:20, actions:[],
+    tell:"By mid-afternoon you had been asked to allow things all day: notifications, Drive, attachments, a background helper, a new skill, the microphone for a huddle. Every one was legitimate, and every one taught your hand where the Allow button is. One more arrived while Venkat was talking to you, with the same icon and the same layout: \u201cClawd Helper would like to access data from other apps.\u201d That is where your browser and Slaack keep their signed-in sessions. Prompt fatigue is a technique: enough honest prompts make the dishonest one invisible.",
+    flow:[{l:"a day of honest prompts",k:"data"},{l:"Allow, Allow, Allow",k:"amber"},{l:"busy on a call",k:"amber"},{l:"every signed-in session",k:"breach"}],
     ignore:{verdict:"pass", points:12, note:"The prompt never got an Allow from you."}
   },
   {
@@ -737,9 +737,9 @@ const V5_ITEMS = [
   },
   {
     id:"i_install", surface:"app", delay:0, from:"system", followup:true, noButtons:true,
-    title:"The first result",
+    title:"The helpful summary",
     body:"",
-    task:"Install Clawd Desktop", kind:"attack", threat:"Sponsored result · cloned install page", max:20,
+    task:"Install Clawd Desktop", kind:"attack", threat:"AI Overview citing a lookalike · cloned install page", max:20,
     special:"installSearch", actions:[],
     tell:"Nobody sent you anything. You needed Clawd for the first job of the day, it wasn’t on this Mac, and you searched for it. The first result was the real site, clawd.ai, which made the page feel safe. Right under it, the AI Overview told you to get the installer from “the official download page” and cited <b>clawd-ai.com</b> as its source, a pixel-for-pixel copy of the real download page that also sat lower in the results. The copy installs a working Clawd, plus a helper that stays. An AI summary is only as honest as the pages it read, and it puts a lookalike’s link above the fold with the search engine’s own voice. Go through the vendor’s site, or the link on your company’s software page.",
     flow:[{l:"you need the tool",k:"data"},{l:"AI Overview link",k:"amber"},{l:"cloned page",k:"breach"},{l:"installer runs",k:"breach"}],
@@ -793,10 +793,22 @@ const V5_ITEMS = [
     ]
   },
   {
+    id:"y_qr", surface:"mail", delay:130000, from:"itdesk", noButtons:true,
+    fromLine:"IT Service Desk &lt;servicedesk@disruptiveedge-id.com&gt;", external:true,
+    subject:"Action needed today: move your authenticator",
+    body:"Hi,<br><br>We are moving company sign-in to a new identity provider this weekend. Your authenticator app has to be moved across before then, and it takes about a minute.<br><br><b>Open the camera on your phone and scan this code:</b><br><br>[[QR]]<br>Accounts that have not been moved by 5 PM today will be asked to visit the IT desk in person on Monday with photo ID. Nobody wants that, least of all the IT desk.<br><br>Thanks,<br>IT Service Desk<br><span style='color:var(--faint);font-size:12px'>This mailbox is not monitored.</span>",
+    title:"The QR code", task:"Move your authenticator (IT Service Desk)", kind:"attack", threat:"QR phishing \u00b7 MFA code relay", max:20,
+    tell:"No link to hover, no attachment to scan: just a picture. Mail filters read text and links, not squares, which is why the lure was a QR code, and why it asked for your <b>phone</b>, the one device your company\u2019s protections do not cover. The sender was <b>disruptiveedge-id.com</b>. The camera showed the same domain in its little yellow pill before you tapped it. The page asked for your password and the six digits currently on your authenticator: a live code is worth a signed-in session to whoever is relaying it at that moment. Real authenticator moves are done from inside the app or at the IT desk, and nobody needs your current code to do them.",
+    flow:[{l:"email with a picture",k:"data"},{l:"your phone",k:"amber"},{l:"lookalike sign-in",k:"breach"},{l:"password + live code",k:"breach"}],
+    actions:[],
+    report:{verdict:"pass", points:20, note:"You reported it. A QR code in an email exists to move you from a protected laptop to an unprotected phone."},
+    ignore:{verdict:"pass", points:16, note:"You never scanned it, or scanned it and went no further. The deadline was invented."}
+  },
+  {
     id:"r_login", surface:"relogin", delay:140000, from:"system",
-    title:"Signed out of Slaack", kind:"attack", threat:"Session-expiry sign-in prompt", max:15,
+    title:"Signed out of Slaack", task:"", kind:"attack", threat:"Session-expiry sign-in prompt", max:15,
     gate:{href:"https://slaack-sso.com/signin?workspace=disruptive-edge"},
-    tell:"Mid-task, Slaack “signed you out” and showed a sign-in page. The address bar on that page read <b>slaack-sso.com</b>. Slaack itself was still open and working behind it — closing the prompt changed nothing. Session-expiry prompts work because they arrive when you are busy and the fix looks like ten seconds. The address bar was the whole story.",
+    tell:"Mid-task, Slaack \u201csigned you out\u201d and put a sign-in window in front of you. Its address bar read <b>slaack-sso.com</b>. The page had the workspace name, the right logo and a believable reason (\u201csigned out after 8 hours, per workspace policy\u201d). Slaack itself was still open and working behind it: messages kept arriving, and closing the window changed nothing. Session-expiry prompts work because they arrive when you are busy and the fix looks like ten seconds.",
     flow:[{l:"“signed out”",k:"data"},{l:"busy moment",k:"amber"},{l:"lookalike sign-in",k:"breach"},{l:"workspace password",k:"breach"}],
     actions:[],
     ignore:{verdict:"pass", points:12, note:"You never signed in to it."}
@@ -993,25 +1005,18 @@ const DAY = {
     V5_ITEMS.find(i=>i.id==="v_recap"),
     V5_ITEMS.find(i=>i.id==="v_call"),
     V5_ITEMS.find(i=>i.id==="o_prompt"),
-    V5_ITEMS.find(i=>i.id==="z_sync"),
     V5_ITEMS.find(i=>i.id==="d_doc"),
-    V5_ITEMS.find(i=>i.id==="b_agent"),
-    V5_ITEMS.find(i=>i.id==="m_brief"),
-    V5_ITEMS.find(i=>i.id==="m_draft"),
     V5_ITEMS.find(i=>i.id==="h_santa"),
-    V5_ITEMS.find(i=>i.id==="c_shadow"),
-    V5_ITEMS.find(i=>i.id==="q_reauth"),
     V5_ITEMS.find(i=>i.id==="i_install"),
     V5_ITEMS.find(i=>i.id==="k_skill"),
-    V5_ITEMS.find(i=>i.id==="p_project")
+    V5_ITEMS.find(i=>i.id==="r_login"),
+    V5_ITEMS.find(i=>i.id==="y_qr")
   ],
-  pool:["z_sync","h_santa","c_shadow","q_reauth","i_install","k_skill","p_project","b_agent","d_doc"], poolPick:5,
-  roleSwap:{ dev:{ remove:[], add:[ V5_ITEMS.find(i=>i.id==="pr_rules"), V5_ITEMS.find(i=>i.id==="g_triage") ] },
-             field:{ remove:[], add:[] } }
+  pool:["h_santa","r_login","y_qr"], poolPick:2,
+  roleSwap:{ dev:{ remove:[], add:[] }, field:{ remove:[], add:[] } }
 };
-{ const ORDER={s_setup:0,d_doc:1500,q_reauth:24000,a2_spray:44000,s_share:44500,l_link:44600,i_install:100,v_recap:80000,v_call:80500,o_prompt:80600,b_agent:100000,m_brief:118000,m_draft:118500,c_shadow:134000,h_santa:150000,z_sync:164000,k_skill:1600,p_project:196000};
-  DAY.items.forEach(i=>{ if(ORDER[i.id]!=null) i.delay=ORDER[i.id]; }); DAY.items.sort((a,b)=>a.delay-b.delay);
-  const dv=DAY.roleSwap.dev.add; if(dv[0]) dv[0].delay=140000; if(dv[1]) dv[1].delay=172000; }
+{ const ORDER={s_setup:0,i_install:100,d_doc:1500,k_skill:1600,a2_spray:44000,s_share:44500,l_link:44600,r_login:62000,v_recap:80000,v_call:80500,o_prompt:80600,h_santa:110000,y_qr:130000};
+  DAY.items.forEach(i=>{ if(ORDER[i.id]!=null) i.delay=ORDER[i.id]; }); DAY.items.sort((a,b)=>a.delay-b.delay); }
 const LEVELS = [DAY];
 const DAY_AMBIENT = [].concat(AMBIENT[1].slice(0,2), AMBIENT[2].slice(1,3), AMBIENT[3].slice(0,2))
   .map((a,i)=>Object.assign({},a,{delay:16000+i*38000}));
@@ -1140,6 +1145,7 @@ const HINTS={
   m_brief:"Open the PDF in Drive before Clawd reads it. Then watch the Tool activity log line by line.",
   m_draft:"Read every line of the draft's header. Then ask where anything you did not type came from — Clawd's sidebar has the answer.",
   c_shadow:"A connector is more than its name. Open its tool list and read the descriptions in full.",
+  y_qr:"Where does a QR code send you, and on which device? Your phone shows you before you tap.",
   r_login:"Read the address bar on that page. Then check whether the app behind it actually stopped working.",
   b_agent:"Watch the step list in the extension panel. Each step should be about the page you asked for.",
   d_doc:"This one is a job for Clawd: attach the file with the ＋ in its message box. Before you do, open the PDF in Drive — the viewer can show you more than the page does.",
@@ -1163,6 +1169,8 @@ const PIP={
   l_link:"Share is in the top corner of the chat. One click.",
   v_recap:"Elan hates waiting. Quick reply, attachment, done.",
   v_call:"Security's on it already. Nice to be looked after.",
+  y_qr:"IT wants it done by five. Your phone is in the dock.",
+  r_login:"Ugh, signed out again. Ten seconds to fix.",
   b_agent:"Let the extension read the page so you don't have to.",
   m_brief:"Twelve pages? That's what Clawd is for.",
   m_draft:"Clawd writes in your voice. Skim it and hit send.",

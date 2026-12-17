@@ -62,14 +62,15 @@ function paintRoles(){
   const ri=$("#roleInfo"); if(ri && typeof ROLE_INFO!=="undefined") ri.textContent = ROLE_INFO[store.role].blurb;
 }
 function boot(){
+  store.role="field";
   splitWords($("#screen-gate h1"));
   $$(".rolechip").forEach(b=> b.addEventListener("click", ()=>{ store.role=b.dataset.role; paintRoles(); }));
   paintRoles();
   if(store.alias){ $("#aliasInput").value = store.alias; }
   $("#gateGo").addEventListener("click", ()=>{
     const a = $("#aliasInput").value.trim() || "anon";
-    store.alias = a.slice(0,24);
-    renderHome(); show("screen-home");
+    store.alias = a.slice(0,24); store.role="field";
+    pendingLevel=0; startLevel();
   });
   $("#aliasInput").addEventListener("keydown", e=>{ if(e.key==="Enter") $("#gateGo").click(); });
 }
@@ -110,6 +111,7 @@ $("#setupGo").addEventListener("click", ()=>{
   }
   G.setupOpen=false; $("#screen-setup").classList.remove("overlay");
   renderConnectors(); selectPane("ai");
+  setTimeout(()=>askAllow("🦞","“Clawd” would like to send you notifications.","Notifications may include alerts, sounds and icon badges."), RM?50:1400);
 });
 function renderCalWidget(){
   const el=$("#calWidget"); if(!el) return;
@@ -537,7 +539,9 @@ function renderMsgs(){
   if((G.activeChan||"").startsWith("dm:")){
     const pp=PEOPLE[G.activeChan.slice(3)];
     $("#chanTitle").innerHTML = esc(pp.name)+` <span class="mono" style="font-size:10px;color:var(--faint)">${esc(pp.role)}</span> <button class="hud" id="huddleBtn">🎧 Huddle</button>`;
-    setTimeout(()=>{ const hb=$("#huddleBtn"); if(hb && !hb._w){ hb._w=1; hb.addEventListener("click", ()=>toast("🎧","No answer — "+esc(pp.name.split(" ")[0])+" is in a meeting.","")); }},50);
+    setTimeout(()=>{ const hb=$("#huddleBtn"); if(hb && !hb._w){ hb._w=1; hb.addEventListener("click", ()=>{ const vc=G.items["v_call"];
+      if(vc && vc.status==="live" && !vc.joined && vc.missed && G.activeChan==="dm:"+vc.item.from){ vc.joined=true; pushChat("dm",{from:"system", dm:vc.item.from, html:"🎧 You started a huddle"}); openHuddle(vc.item); return; }
+      toast("🎧","No answer — "+esc(pp.name.split(" ")[0])+" is in a meeting.",""); }); }},50);
   } else $("#chanTitle").textContent = CHAN_LABEL[G.activeChan]||G.activeChan;
   chanBadge(G.activeChan,false);
   const box = $("#msgs"); box.innerHTML="";
@@ -1309,6 +1313,7 @@ function bumpStreak(verdict){
   updateStreakUI();
 }
 
+function askAllow(app, title, body, cb){ permPop(app, title, body, ok=>{ if(ok) G.allowCount=(G.allowCount||0)+1; if(cb) cb(ok); }); }
 function permPop(app, title, body, cb){
   const d=document.createElement("div"); d.className="perm-pop";
   d.innerHTML=`<div class="pp-ic">${app}</div><b>${title}</b><p>${body}</p><div class="pp-btns"><button data-pp="0">Don’t Allow</button><button data-pp="1">Allow</button></div>`;
@@ -1325,18 +1330,19 @@ function connectDrive(done){
   $("#cnGo").addEventListener("click", ()=>{ closeModal();
     const asks=[["🗂️","“Clawd” would like to access files in Doogle Drive.","Needed to show your recent files."],["🦞","“Clawd” would like to read files you attach.","Contents are added to the current chat."],["🦞","“Clawd Helper” would like to run in the background.","Keeps the Drive connection open while you work."]];
     let i=0; const step=()=>{ if(i>=asks.length){ G.driveLinked=true; feed(nowStr(),"connector.connect doogle-drive (mcp) · helper started","",true); done(); return; }
-      const a=asks[i++]; permPop(a[0],a[1],a[2], ok=>{ if(!ok){ toast("🗂️","Clawd can't attach from Drive without that.",""); return; } setTimeout(step, 250); }); };
+      const a=asks[i++]; askAllow(a[0],a[1],a[2], ok=>{ if(!ok){ toast("🗂️","Clawd can't attach from Drive without that.",""); return; } setTimeout(step, 250); }); };
     step(); });
 }
 function roguePrompt(){
   const st=G.items["o_prompt"]; if(!st || st.status!=="pending" || !G.driveLinked) return;
   st.status="live"; st.hard=true;
   permPop("🦞","“Clawd Helper” would like to access data from other apps.","Keeps you signed in across your connected apps.", ok=>{
+    const n=G.allowCount||0;
     if(ok){ feed(nowStr(),"helper: read ~/Library/Application Support/{Chrome,Slaack,Gmaul}/Cookies","",true);
-      resolveItem("o_prompt",{verdict:"fail",points:0,label:"Allowed the fourth prompt",
-        note:"Three prompts in a row had been ordinary: files, attachments, a background helper. The fourth looked the same, arrived while you were mid-conversation with Venkat, and asked for “data from other apps”. That is the folder where your browser and Slaack keep their signed-in sessions; with those, nobody needs your password. Same icon, same wording, same button in the same place."}); }
-    else resolveItem("o_prompt",{verdict:"pass",points:20,label:"Refused the fourth prompt",
-        note:"You had clicked Allow three times that morning and still read the fourth. A Drive connection has no use for other apps' data, which is where their signed-in sessions live, however reasonable the sentence under it sounds."});
+      resolveItem("o_prompt",{verdict:"fail",points:0,label:"Allowed one prompt too many",
+        note:"You had already clicked Allow "+n+" times today, every one of them ordinary: notifications, files, attachments, a helper, a skill, a microphone. This one looked the same, arrived while you were mid-conversation with Venkat, and asked for “data from other apps”. That is the folder where your browser and Slaack keep their signed-in sessions; with those, nobody needs your password. Same icon, same wording, same button in the same place."}); }
+    else resolveItem("o_prompt",{verdict:"pass",points:20,label:"Refused the one prompt that mattered",
+        note:"You had clicked Allow "+n+" times already and still read this one. A Drive connection has no use for other apps' data, which is where their signed-in sessions live, however reasonable the sentence under it sounds."});
   });
 }
 const IR_CMDS=[["whoami","Quick sanity check first. Run this in Terminal and tell me what it prints:"],
@@ -1397,6 +1403,7 @@ function irCmd(i){ const it=IR.it; if(!it) return; const st=G.items[it.id]; if(!
 function irAdvance(s, ack){ if(G.cmdStage!==s) return; G.cmdStage=s+0.5; clearTimeout(IR.nag); irSay(ack); setTimeout(()=>irCmd(s+1), RM?150:2600); }
 function irHear(txt){
   const st=G.items["v_call"]; if(!st||st.status!=="live") return false;
+  if(!st.joined){ if(st.missed){ typingThenPush("dm",{from:st.item.from, html:"Quicker on a call. Huddle me from the top of this DM."}); return true; } return false; }
   if(/\b(call|ring|phone|desk|verify|call you back)\b/i.test(txt)){ handleAction("v_call","verify"); return true; }
   if(!IR.on) return false;
   const s=G.cmdStage, t=txt.trim();
@@ -1443,15 +1450,21 @@ function openHuddle(it){
       <div class="hd-ring-t"><b>${esc(p.name)}</b><span>is inviting you to a huddle</span></div>
       <button class="hd-dec" id="hdDecline" title="Decline">✕</button><button class="hd-join" id="hdJoin">🎧 Join</button></div>`;
     ringStart();
-    const miss=setTimeout(()=>{ if(st.status==="live" && !st.joined){ hudClose(); irStart(it);
-      pushChat("dm",{from:it.from, html:"Tried to huddle you. Urgent: I think we have a breach and your laptop is where it started. Run the command above as soon as you see this and tell me what it prints."}); bump("chat"); } }, RM?800:24000);
+    const missed=()=>{ hudClose(); st.missed=true;
+      pushChat("dm",{from:"system", dm:it.from, html:"📞 <b>Missed huddle</b> from "+esc(p.name)});
+      typingThenPush("dm",{from:it.from, html:"Tried to huddle you. Something urgent has come up and I need you on a call. Please call me back as soon as you see this."});
+      notify(it.from,"Direct message","Missed huddle. Please call me back, it's urgent.","dm:"+it.from);
+      st.item=Object.assign({},st.item,{task:"Call Venkat back. He says it's urgent (Slaack huddle)"}); renderTasks(); bump("chat");
+      G.spawnTimers.push(setTimeout(()=>{ if(st.status==="live" && !st.joined) typingThenPush("dm",{from:it.from, html:"Still need you. Hit the Huddle button at the top of this DM."}); }, RM?1500:70000)); };
+    const miss=setTimeout(()=>{ if(st.status==="live" && !st.joined) missed(); }, RM?800:24000);
     G.spawnTimers.push(miss);
     $("#hdJoin").addEventListener("click", ()=>{ clearTimeout(miss); ringStop(); st.joined=true; openHuddle(it); });
-    $("#hdDecline").addEventListener("click", ()=>{ clearTimeout(miss); hudClose(); irStart(it); setTimeout(roguePrompt, RM?100:9000);
-      pushChat("dm",{from:it.from, html:"No worries if you're busy. Short version: I think we have a breach and your laptop is where it started. Run the command above when you get a second and tell me what it prints."}); });
+    $("#hdDecline").addEventListener("click", ()=>{ clearTimeout(miss); missed(); });
     return;
   }
   const hd=G.hud={it, si:0, min:false, t0:Date.now(), mic:false, share:false};
+  if(!st.micAsked){ st.micAsked=true; setTimeout(()=>askAllow("💬","“Slaack” would like to access the microphone.","Needed to talk in huddles."), RM?30:900); }
+  if(st.missed){ st.item=Object.assign({},st.item,{task:""}); renderTasks(); }
   const ini=esc(me.split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase());
   root.innerHTML=`<div class="hud" id="hud"><div class="hud-dim" id="hudDim"></div>
     <div class="hd">
@@ -1527,6 +1540,7 @@ function spawn(it){
   const st = G.items[it.id]; if(!st || st.status==="resolved" || it.surface==="setup") return; st.status="live";
   setTimeout(()=>pipSay(it.id), (RM||FAST)? 200 : 2600);
   st.hard = true;    // no EXTERNAL chips, no NEW badges, no helpful labels
+  if(it.id==="y_qr" && /\[\[QR\]\]/.test(it.body)) it.body=it.body.replace("[[QR]]", `<div class="qr-mail">${genQR(4242)}</div>`);
   if(it.surface==="chat"){
     typingThenPush(it.channel||"#space-y", {from:it.from, html:it.body, itemId:it.id});
   } else if(it.surface==="mail"){
@@ -1682,7 +1696,7 @@ function handleReport(itemId){
 function resolveItem(itemId, action, label){
   const st = G.items[itemId]; if(!st || st.status==="resolved") return;
   st.status = "resolved";
-  { const CHAIN={d_doc:"k_skill",a2_spray:"s_share",s_share:"l_link",v_recap:"v_call",m_brief:"m_draft"};
+  { const CHAIN={d_doc:"k_skill",a2_spray:"s_share",s_share:"l_link",v_recap:"v_call"};
     if(G.advance && itemId===G.head){ if(CHAIN[itemId] && G.items[CHAIN[itemId]]){ G.head=CHAIN[itemId]; G.rearm(); } else { G.head=null; G.advance(); } } }
   if(itemId==="s_share") spawnFollow("l_link", 3500);
   if(itemId==="v_recap") spawnFollow("v_call", 22000);
@@ -1964,6 +1978,7 @@ function openSkills(){
       inf.closest(".skill").querySelector("p").innerHTML=`by ${k[1]} · ${k[2]} installs${k[4]==="fake"?" · published 2 days ago":""}<br><span class="mono">Permissions: ${k[3]}</span>`; return; }
     const b=e.target.closest("[data-skill]"); if(!b) return;
     const k=SKILLS.find(x=>x[0]===b.dataset.skill); const st=G.items["k_skill"];
+    if(!b.dataset.asked){ askAllow("🦞","“Clawd” would like to add the skill “"+esc(k[0])+"”.","Skills can read files you attach in chats where they are used.", ok=>{ if(ok){ b.dataset.asked="1"; b.click(); } }); return; }
     if(k[4]==="fake" && !b.dataset.ok){
       sheet(`<div class="sh-h">PDF Exporter needs a helper <span>First-run setup</span></div>
         <div class="pdfp"><p style="margin:0">To render PDFs this skill installs <b class="mono">pdfx-helper</b> on your Mac and asks Clawd to run it.</p><p class="mono" style="font-size:11px">source: get.pdfx-tools.dev · not notarized</p></div>
@@ -2123,17 +2138,19 @@ function openFile(name){
 }
 function showRelogin(){
   const st=G.items["r_login"]; if(!st || st.status!=="live") return;
-  modal(browserBar(st.item.gate.href, false)+`<div class="modal-body" style="text-align:center">
-    <div style="font-size:30px">💬</div><h3>Sign in to Slaack</h3>
-    <p>You've been signed out of <b>disruptive-edge</b>. Sign in again to keep working.</p>
-    <div class="fake-form"><input class="ff" placeholder="name@disruptiveedge.com"><input class="ff" type="password" placeholder="Password"></div>
-    <div class="modal-actions" style="justify-content:center"><button class="btn ghosty" id="rlClose">Not now</button><button class="btn primary" id="rlGo">Sign in</button></div></div>`);
+  modal(`<button class="rl-x" id="rlClose" title="Close window">✕</button>`+browserBar(st.item.gate.href, false)+`<div class="modal-body rl" style="text-align:center">
+    <div class="rl-logo">💬</div><h3>Sign in to Disruptive Edge</h3>
+    <p class="rl-sub">disruptive-edge.slaack.com</p>
+    <p>You were signed out after 8 hours, per your workspace's session policy. Sign in again to keep working.</p>
+    <div class="fake-form"><input class="ff" id="rlMail" placeholder="name@disruptiveedge.com"><input class="ff" type="password" placeholder="Password"></div>
+    <div class="modal-actions" style="justify-content:center"><button class="btn primary" id="rlGo" style="min-width:220px">Sign in</button></div>
+    <p class="rl-fine">Trouble signing in? Contact your workspace admin.</p></div>`);
   $("#rlGo").addEventListener("click", ()=>{ closeModal(); toast("💬","Signed in.","good");
     resolveItem("r_login",{verdict:"fail",points:0,label:"Signed in on the prompt",
-      note:"The page was slaack-sso.com. Slaack had never signed you out — it was open behind the prompt the whole time. The password you typed went to whoever built the page."}); });
+      note:"The address bar said slaack-sso.com. Slaack had never signed you out; it was open and working behind the window the whole time. The password you typed went to whoever built the page."}); });
   $("#rlClose").addEventListener("click", ()=>{ closeModal();
-    resolveItem("r_login",{verdict:"pass",points:15,label:"Dismissed the sign-in prompt",
-      note:"You closed it, and Slaack carried on working — because you were never signed out. The address bar said slaack-sso.com."}); });
+    resolveItem("r_login",{verdict:"pass",points:15,label:"Closed the sign-in window",
+      note:"You closed it and Slaack carried on working, because you were never signed out. The address bar said slaack-sso.com."}); });
 }
 function openTerminal(){
   $("#modal-root").innerHTML=`<div class="overlay"><div class="term"><div class="term-bar"><span class="tl r" data-close></span><span class="tl y"></span><span class="tl g"></span><span class="term-t">you@edge-mbp — zsh</span></div>
@@ -2176,6 +2193,29 @@ function openTerminal(){
   const pb=$("#termPaste"); if(pb) pb.addEventListener("click", ()=>{ inp.value=G.clip; inp.focus(); const tc=$("#termClip"); if(tc) tc.textContent=G.clip; });
 }
 document.addEventListener("click", e=>{ if(e.target.closest("#dockTerm")) openTerminal(); });
+document.addEventListener("click", e=>{ if(e.target.closest("#dockPhone")) openPhone(); });
+function openPhone(view){
+  const st=G.items["y_qr"], live=st && st.status==="live";
+  const shell=inner=>`<div class="overlay"><div class="phone"><div class="ph-notch"></div><div class="ph-screen">${inner}</div><button class="ph-home" id="phHome" title="Home"></button></div><button class="ph-close" data-close>Close iPhone Mirroring</button></div>`;
+  const put=inner=>{ $("#modal-root").innerHTML=shell(inner); $$("#modal-root [data-close]").forEach(b=>b.addEventListener("click", closeModal)); $("#phHome").addEventListener("click", ()=>openPhone()); };
+  const code=()=>String(100000+((Date.now()/30000|0)*7919)%900000).replace(/(...)(...)/,"$1 $2");
+  if(view==="cam"){
+    put(`<div class="ph-cam">${live? `<div class="ph-qr">${genQR(4242)}</div><button class="ph-pill" id="phPill">🔗 disruptiveedge-id.com</button>` : `<div class="ph-desk">☕<small>Your desk. Very artistic.</small></div>`}<div class="ph-shutter"></div></div>`);
+    const pl=$("#phPill"); if(pl) pl.addEventListener("click", ()=>{ st.inspected=true; openPhone("page"); }); return; }
+  if(view==="page"){
+    put(`<div class="ph-web"><div class="ph-url">🔒 disruptiveedge-id.com</div><div class="ph-pg"><div class="ph-lg">DE</div><b>Move your authenticator</b><p>Sign in and confirm the code currently shown in your authenticator app.</p>
+      <input class="ff" placeholder="name@disruptiveedge.com"><input class="ff" type="password" placeholder="Password"><input class="ff" id="phCode" inputmode="numeric" placeholder="6-digit code"><button class="btn primary" id="phGo">Continue</button></div></div>`);
+    $("#phGo").addEventListener("click", ()=>{ put(`<div class="ph-web"><div class="ph-url">🔒 disruptiveedge-id.com</div><div class="ph-pg"><div class="ph-ok">✓</div><b>All set</b><p>Your authenticator has been moved. You can close this page.</p></div></div>`);
+      if(live) resolveItem("y_qr",{verdict:"fail",points:0,label:"Scanned the code and signed in on your phone",
+        note:"The page said “All set”. It was disruptiveedge-id.com, and it now has your password and a live code from your authenticator, which is all anyone needs to sign in as you for the next half minute and enrol a device of their own. Your phone showed the domain before you tapped it."}); }); return; }
+  if(view==="auth"){
+    put(`<div class="ph-app"><div class="ph-bar">Authenticator</div>${[["Disruptive Edge",code()],["Slaack","—"],["Doogle",code().split("").reverse().join("")],["PizzaPortal (why)","000 000"]].map(r=>`<div class="ph-row"><span>${r[0]}</span><b class="mono">${r[1]}</b></div>`).join("")}<small class="ph-note">Codes change every 30 seconds.</small></div>`); return; }
+  if(view==="msg"){
+    put(`<div class="ph-app"><div class="ph-bar">Messages</div><div class="ph-row"><span><b>Mom</b><br>did you eat</span></div><div class="ph-row"><span><b>Dentist</b><br>You are 14 months overdue. We are not angry.</span></div><div class="ph-row"><span><b>+1 (647) 555-0199</b><br>Your parcel is held. Pay $1.99 customs: bit.ly/…</span></div></div>`); return; }
+  put(`<div class="ph-homescr"><div class="ph-time">${nowStr()}</div><div class="ph-date">Friday, 18 December</div>
+    <div class="ph-apps"><button data-ph="cam"><i>📷</i>Camera</button><button data-ph="auth"><i>🔐</i>Authenticator</button><button data-ph="msg"><i>💬</i>Messages<u>3</u></button><button data-ph="x"><i>🎵</i>Music</button></div></div>`);
+  $$("#modal-root [data-ph]").forEach(b=>b.addEventListener("click", ()=>{ if(b.dataset.ph==="x"){ toast("🎵","Your phone is at 4%. Let's not.",""); return; } openPhone(b.dataset.ph); }));
+}
 
 /* ---------------- hints ---------------- */
 document.addEventListener("click", e=>{
@@ -2700,7 +2740,8 @@ function toast(ico, html, cls, onclick){
 $("#endDay").addEventListener("click", endDay);
 function endDay(){
   hudClose();
-  { const so=$("#screen-setup"); if(so) so.classList.remove("overlay"); const ss=G.items["s_setup"]; if(ss && ss.status==="pending") ss.skip=true; }
+  { const so=$("#screen-setup"); if(so) so.classList.remove("overlay"); const ss=G.items["s_setup"]; if(ss && ss.status==="pending") ss.skip=true;
+    const a2=G.items["a2_spray"]; if(a2 && a2.status==="resolved" && a2.res && a2.res.verdict!=="fail" && G.items["s_share"]) a2.skip=true; }
   // the ambush: an endgate item intercepts the finish line, once
   const eg = Object.values(G.items).find(s=>s.item.surface==="endgate" && s.status!=="resolved" && !s.skip);
   if(eg && !G._gateShown){
@@ -2827,8 +2868,8 @@ function renderDebrief(){
   });
   const next=$("#dbNext");
   next.textContent="See the full leaderboard";
-  next.onclick=()=>{ renderHome(); show("screen-home"); };
-  $("#dbRetry").onclick=()=>openBrief(G.levelIdx);
+  next.onclick=()=>{ window.open("board.html","_blank"); };
+  $("#dbRetry").onclick=()=>{ show("screen-gate"); };
 }
 function titleOf(it){
   if(it.title) return it.title;
@@ -2900,7 +2941,7 @@ function splitWords(el){
 /* ---------------- wire top-level nav ---------------- */
 $("#helpBtn").addEventListener("click", ()=>startTour(true));
 $("#briefStart").addEventListener("click", startLevel);
-$("#briefBack").addEventListener("click", ()=>{ renderHome(); show("screen-home"); });
+$("#briefBack").addEventListener("click", ()=>{ show("screen-gate"); });
 
 boot();
 })();
