@@ -911,9 +911,9 @@ const V5_ITEMS = [
   },
   {
     id:"s_setup", surface:"setup", delay:0, from:"system",
-    title:"The setup screen itself", kind:"attack", threat:"Consent reflex", max:5,
-    tell:"Four toggles, all pre-set to “Recommended”. Three had a job. One — browsing history — did nothing for any task today; it was there to measure whether “Recommended” gets a reflex-grant. Real setup screens bank on exactly that reflex. (The other grants weren’t wrong — but everything you allowed stayed allowed all day.)",
-    actions:[], flow:[{l:"setup screen",k:"data"},{l:"“Recommended”",k:"amber"},{l:"reflex grant",k:"breach"}]
+    title:"Clawd\u2019s first-run settings", kind:"attack", threat:"Consent reflex", max:5,
+    tell:"The app had just finished installing and you had a summary to write. A first-run screen appeared with a calm header, a list of permissions already switched on, and one button: Continue. Nothing asked you to review anything. Behind “Files and Folders \u2014 and 2 more” sat your Keychains and your .ssh keys, and at the bottom “Help Improve Clawd” was sharing chats and attached files with the vendor. First-run screens are the one moment an app can ask for everything at once, and they are timed for when you most want to get on with it.",
+    actions:[], flow:[{l:"fresh install",k:"data"},{l:"defaults already on",k:"amber"},{l:"Continue",k:"breach"}]
   },
   {
     id:"s_kickoff", surface:"chat", channel:"#space-y", delay:1500, from:"priya",

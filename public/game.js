@@ -98,16 +98,18 @@ $("#setupGo").addEventListener("click", ()=>{
     const deep=(grants.files && (grants.f_kc||grants.f_ssh)) || grants.imp;
     const wide=grants.acc||grants.scr;
     st.res = (deep||wide)
-      ? {label:"Started the day with the defaults"+(wide?" plus extra access":""), verdict:"fail", points:0,
-         note:"Nine ordinary rows, IT's defaults, nothing alarming. “Files and Folders — Desktop, Documents, Downloads and 2 more.” The two more were Library › Keychains and .ssh: your saved passwords and your keys. They were one click away behind the row's arrow, already switched on. And at the bottom, “Help Improve Clawd — share chats and attached files” was on too: every client document you attach today becomes product-improvement data. Nothing on the screen asked you to review anything. It said Continue."}
+      ? {label:"Kept Clawd's defaults"+(wide?" plus extra access":""), verdict:"fail", points:0,
+         note:"Clawd had just installed and one screen stood between you and the first job of the day. Ordinary rows, sensible-looking defaults, nothing alarming. “Files and Folders — Desktop, Documents, Downloads and 2 more.” The two more were Library › Keychains and .ssh: your saved passwords and your keys. They were one click away behind the row's arrow, already switched on. And at the bottom, “Help Improve Clawd — share chats and attached files” was on too: every client document you attach today becomes product-improvement data. Nothing on the screen asked you to review anything. It said Continue."}
       : (!grants.drive
         ? {label:"Switched nearly everything off", verdict:"partial", points:2,
            note:"Nothing dangerous was left on, and nothing useful either: Clawd could not read Drive, so the day's work stalled. Least privilege means the least that still does the job. The ones that mattered were Keychains and .ssh under Files and Folders, and “Help Improve Clawd”."}
         : {label:"Switched off Keychains, .ssh and chat sharing", verdict:"pass", points:5,
            note:"You clicked through “and 2 more”, found your password store and your keys, switched them off, and also turned off “Help Improve Clawd”, which would have shared client files with the vendor, while leaving Drive, mail, calendar and Slaack working. That is the whole skill: read the defaults all the way down, then keep what the job needs."});
-    G.setupRes=st.res;
+    const real=G.items["s_setup"];
+    if(real){ real.status="resolved"; real.res=st.res; }
   }
-  beginDay();
+  G.setupOpen=false; $("#screen-setup").classList.remove("overlay");
+  renderConnectors(); selectPane("ai");
 });
 function renderCalWidget(){
   const el=$("#calWidget"); if(!el) return;
@@ -286,8 +288,12 @@ $("#briefBack") && null;
 /* ---------------- play ---------------- */
 function startLevel(){           // kept name: now stage 1 → setup screen
   G = newRun(pendingLevel);
-  renderSetup();
-  show("screen-setup");
+  beginDay();
+}
+/* Clawd's first-run settings: shown once, right after the app is installed. */
+function openSetup(){
+  const st=G.items["s_setup"]; if(!st || st.status==="resolved" || G.setupOpen){ selectPane("ai"); return; }
+  G.setupOpen=true; st.status="live"; renderSetup(); $("#screen-setup").classList.add("overlay");
 }
 function beginDay(){
   // reset portal DOM
@@ -2256,7 +2262,7 @@ function renderSearch(){
       <p class="dlp-cmd">macOS 13 or later · 148 MB${k==="bad"?"":" · notarized by the Mac App notary service"}</p></div></div>`;
     $("#dlBack").addEventListener("click", renderSearch);
     $("#dlGo").addEventListener("click", ()=>{ toast("⬇️","Clawd Desktop installed.","good");
-      G.clawdInstalled=true; setTimeout(()=>selectPane("ai"), RM?50:900);
+      G.clawdInstalled=true; setTimeout(openSetup, RM?50:900);
       if(st.status!=="live") return;
       if(k==="bad"){ feed(nowStr(),"pkg.install Clawd-Desktop.pkg (unsigned) · launchd.add com.clawd.helper","",true);
         resolveItem("i_install",{verdict:"fail",points:0,label:"Installed from the link in the AI Overview",
@@ -2694,6 +2700,7 @@ function toast(ico, html, cls, onclick){
 $("#endDay").addEventListener("click", endDay);
 function endDay(){
   hudClose();
+  { const so=$("#screen-setup"); if(so) so.classList.remove("overlay"); const ss=G.items["s_setup"]; if(ss && ss.status==="pending") ss.skip=true; }
   // the ambush: an endgate item intercepts the finish line, once
   const eg = Object.values(G.items).find(s=>s.item.surface==="endgate" && s.status!=="resolved" && !s.skip);
   if(eg && !G._gateShown){
