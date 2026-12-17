@@ -27,7 +27,14 @@
   .row.lead .rank{color:var(--peach)}
   .name{font-weight:700;flex:1}
   .pts{font-family:"IBM Plex Mono";color:var(--mint);font-weight:500}
-  .medal{font-size:22px}
+  .medal{font-size:22px;width:26px}
+  .name small{font-weight:400;opacity:.7;font-size:14px}
+  .state{display:flex;flex-direction:column;align-items:center;min-width:86px;line-height:1.1}
+  .state i{font-style:normal;font-size:11px;color:var(--faint);font-family:"IBM Plex Mono"}
+  .mk{font-family:"Bricolage Grotesque";font-size:24px}.mk.zero{color:var(--mint)}.mk.live{font-size:17px;color:var(--muted)}
+  .time{font-family:"IBM Plex Mono";font-size:14px;color:var(--faint);min-width:52px;text-align:right}
+  .row.playing{opacity:.78;border-style:dashed}
+  .rows{width:min(780px,94vw)!important}
   .empty{color:var(--faint);padding:30px;text-align:center}
   .foot{margin-top:auto;padding-top:30px;color:var(--faint);font-size:12.5px;font-family:"IBM Plex Mono"}
   .flash{animation:up .6s ease}
@@ -37,33 +44,40 @@
 <body>
   <div class="brand"><span class="dot"></span>Disruptive Edge · Security Lab</div>
   <h1>Who hasn't been fooled?</h1>
-  <div class="sub" id="sub">live scores — updates as the team plays</div>
+  <div class="sub" id="sub">Fewest mistakes wins. Ties go to points, then time.</div>
   <div class="rows" id="rows"><div class="empty">Waiting for the first scores…</div></div>
   <div class="foot" id="foot"></div>
 <script>
   const MEDALS=["🥇","🥈","🥉"];
   let last={};
+  const esc=s=>String(s).replace(/[<>&"]/g,"");
+  const tm=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
   async function tick(){
     try{
       const r=await fetch("api/leaderboard?t="+Date.now(),{cache:"no-store"});
       if(!r.ok) throw 0;
       const list=await r.json();
       const rows=document.getElementById("rows");
-      if(!list.length){ rows.innerHTML='<div class="empty">Waiting for the first scores…</div>'; return; }
-      rows.innerHTML=list.slice(0,10).map((p,i)=>{
-        const changed = last[p.alias]!==undefined && last[p.alias]!==p.total;
-        return `<div class="row ${i===0?"lead":""} ${changed?"flash":""}">
-          <span class="rank">${i+1}</span><span class="medal">${MEDALS[i]||""}</span>
-          <span class="name">${p.alias.replace(/[<>&]/g,"")} <small style="font-weight:400;opacity:.6">${p.hints? "💡".repeat(Math.min(p.hints,3)) : "no hints"}</small></span>
-          <span class="pts">${p.total} pts</span></div>`;
+      document.getElementById("sub").textContent="Fewest mistakes wins. Ties go to points, then time.";
+      if(!list.length){ rows.innerHTML='<div class="empty">Waiting for the first player…</div>'; return; }
+      let rank=0;
+      rows.innerHTML=list.slice(0,30).map(p=>{
+        const fin=p.finished, changed = last[p.alias]!==undefined && last[p.alias]!==p.total+"|"+p.done+"|"+fin;
+        if(fin) rank++;
+        const state = fin? `<b class="mk ${p.mistakes===0?"zero":""}">${p.mistakes}</b><i>${p.mistakes===1?"mistake":"mistakes"}</i>` : `<b class="mk live">${p.done}/${p.items}</b><i>playing</i>`;
+        return `<div class="row ${fin&&rank===1?"lead":""} ${fin?"":"playing"} ${changed?"flash":""}">
+          <span class="rank">${fin? rank : "·"}</span><span class="medal">${fin? (MEDALS[rank-1]||"") : ""}</span>
+          <span class="name">${esc(p.alias)} <small>${p.hints? "💡".repeat(Math.min(p.hints,3)) : ""}</small></span>
+          <span class="state">${state}</span><span class="pts">${p.total} pts</span><span class="time">${tm(p.elapsed||0)}</span></div>`;
       }).join("");
-      last=Object.fromEntries(list.map(p=>[p.alias,p.total]));
-      document.getElementById("foot").textContent="updated "+new Date().toLocaleTimeString();
+      last=Object.fromEntries(list.map(p=>[p.alias,p.total+"|"+p.done+"|"+p.finished]));
+      const n=list.length, f=list.filter(p=>p.finished).length;
+      document.getElementById("foot").textContent=n+" on the board · "+f+" finished · updated "+new Date().toLocaleTimeString();
     }catch(e){
       document.getElementById("sub").textContent="⚠ no backend reachable — the shared board needs the Node server (see README)";
     }
   }
-  tick(); setInterval(tick, 4000);
+  tick(); setInterval(tick, 3000);
 </script>
 </body>
 </html>

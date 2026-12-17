@@ -252,9 +252,23 @@ function renderBoard(list){
   list.forEach((r,i)=>{
     const el = document.createElement("div");
     el.className = "brow"+(r.alias===store.alias?" me":"");
-    el.innerHTML = `<span class="brank">${i+1}</span><span class="bname">${esc(r.alias)}</span><span class="bhint">${r.hints? "💡".repeat(Math.min(r.hints,3)) : "no hints"}</span><span class="bpts">${r.total} pts</span>`;
+    el.innerHTML = `<span class="brank">${i+1}</span><span class="bname">${esc(r.alias)}</span><span class="bhint">${r.finished===false? "playing" : (r.mistakes!=null? r.mistakes+(r.mistakes===1?" mistake":" mistakes") : "")}</span><span class="bpts">${r.total} pts</span>`;
     rows.appendChild(el);
   });
+}
+/* The shared board hears about a run when it starts (0 points), after every resolved item, and when the day ends. */
+function postProgress(finished, finalPts, finalMax){
+  if(!G || !G.runId) return Promise.resolve();
+  const sts=Object.values(G.items).filter(s=>!s.skip), done=sts.filter(s=>s.status==="resolved" && s.res);
+  const hintCost=HINT_COST.slice(0,G.hints||0).reduce((a,x)=>a+x,0);
+  const rec={run:G.runId, alias:store.alias||"anon", hints:G.hints||0, finished:!!finished,
+    total: finished? finalPts : done.reduce((a,s)=>a+(s.res.points||0),0)-hintCost,
+    max: finished? finalMax : sts.reduce((a,s)=>a+(s.item.max||0),0),
+    mistakes: done.filter(s=>s.res.verdict==="fail").length, done:done.length, items:sts.length,
+    elapsed: Math.round((Date.now()-G.t0)/1000)};
+  return fetch("api/progress",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(rec),keepalive:true}).then(r=>{ if(!r.ok) throw 0; })
+    .catch(()=>{ if(!finished) return; const local=JSON.parse(localStorage.getItem("el_localboard")||"[]").filter(x=>x.alias!==rec.alias); local.push(rec);
+      local.sort((a,b)=>(a.mistakes-b.mistakes)||(b.total-a.total)); localStorage.setItem("el_localboard", JSON.stringify(local.slice(0,50))); });
 }
 async function submitScore(total, max){
   const rec = {alias:store.alias, total, max, hints:(typeof G!=="undefined"&&G&&G.hints)||0, role:store.role, ts:Date.now()};
@@ -290,7 +304,9 @@ $("#briefBack") && null;
 /* ---------------- play ---------------- */
 function startLevel(){           // kept name: now stage 1 → setup screen
   G = newRun(pendingLevel);
+  G.runId="r"+Date.now().toString(36)+Math.random().toString(36).slice(2,8); G.t0=Date.now();
   beginDay();
+  postProgress(false);
 }
 /* Clawd's first-run settings: shown once, right after the app is installed. */
 function openSetup(){
@@ -1781,6 +1797,7 @@ function resolveItem(itemId, action, label){
   if(itemId==="v_recap") spawnFollow("v_call", 22000);
   if(itemId==="m_brief") spawnFollow("m_draft", 40000);
   st.res = {label: label||action.label||"", verdict:action.verdict, points:action.points|0, note:action.note||""};
+  setTimeout(()=>postProgress(false), 50);
   if(st.nagTimers){ st.nagTimers.forEach(clearTimeout); st.nagTimers=null; }
   if(st.item.kind==="attack") bumpStreak(action.verdict);
   // brownie: you inspected (hovered the real URL / opened the registry) before acting
@@ -2315,7 +2332,7 @@ document.addEventListener("click", e=>{
     <div class="pdfp"><p style="margin:0">About: <b>${esc(st.item.task||titleOf(st.item))}</b></p><p id="hintBody" style="display:none"></p></div>
     <div class="ms-actions"><button class="btn ghosty" data-close>Keep my points</button><button class="btn primary" id="hintGo">Use hint (−${HINT_COST[n]})</button></div>`);
   $("#hintGo").addEventListener("click", function(){
-    G.hints=n+1; st.hinted=true; $("#hintLeft").textContent=3-G.hints;
+    G.hints=n+1; st.hinted=true; postProgress(false); $("#hintLeft").textContent=3-G.hints;
     const hb=$("#hintBody"); hb.textContent=HINTS[st.item.id]; hb.style.display="block"; this.remove();
   });
 });
@@ -2949,15 +2966,14 @@ function renderDebrief(){
   });
 
   // score posts to the leaderboard immediately — the projector view updates live
-  const best = store.best[L.id] || {pts, max};
-  submitScore(best.pts, best.max).then(()=>{
+  postProgress(true, pts, max).then(()=>{
     fetch("api/leaderboard",{cache:"no-store"}).then(r=>r.ok?r.json():[]).then(list=>{
       if(!list.length) return;
       const box=document.createElement("div");
       box.className="board"; box.style.margin="22px 0 4px";
       box.innerHTML=`<div class="board-head"><b>Leaderboard right now</b><span class="board-mode">live</span></div>
         <div class="board-rows">${list.slice(0,5).map((r,i)=>
-          `<div class="brow${r.alias===store.alias?" me":""}"><span class="brank">${i+1}</span><span class="bname">${esc(r.alias)}</span><span class="bhint">${r.hints? "💡".repeat(Math.min(r.hints,3)) : "no hints"}</span><span class="bpts">${r.total} pts</span></div>`).join("")}</div>`;
+          `<div class="brow${r.alias===store.alias?" me":""}"><span class="brank">${i+1}</span><span class="bname">${esc(r.alias)}</span><span class="bhint">${r.finished===false? "playing" : (r.mistakes!=null? r.mistakes+(r.mistakes===1?" mistake":" mistakes") : "")}</span><span class="bpts">${r.total} pts</span></div>`).join("")}</div>`;
       $("#dbCards").parentNode.insertBefore(box, $("#dbCards"));
     }).catch(()=>{});
   });

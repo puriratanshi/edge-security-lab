@@ -10,29 +10,46 @@ const PORT = process.env.PORT || 3000;
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, "data");
 const DB = path.join(DATA_DIR, "scores.json");
 
-/* Two stores, one shape. With DATABASE_URL set (a Postgres such as Neon) scores
-   survive restarts; without it they live in a JSON file next to the server. */
+/* Two stores, one shape: one row per run, updated as the player goes. With DATABASE_URL set
+   (a Postgres such as Neon) runs survive restarts; without it they live in a JSON file. */
 function fileStore() {
   fs.mkdirSync(DATA_DIR, { recursive: true });
-  if (!fs.existsSync(DB)) fs.writeFileSync(DB, "[]");
-  const read = () => { try { return JSON.parse(fs.readFileSync(DB, "utf8")); } catch (e) { return []; } };
+  const F = path.join(DATA_DIR, "runs.json");
+  let runs = {};
+  try { runs = JSON.parse(fs.readFileSync(F, "utf8")) || {}; } catch (e) { runs = {}; }
+  let t = null;
+  const flush = () => { clearTimeout(t); t = setTimeout(() => { try { fs.writeFileSync(F, JSON.stringify(runs)); } catch (e) {} }, 400); };
   return {
     name: "file",
-    async all() { return read(); },
-    // keep the file bounded
-    async add(row) { fs.writeFileSync(DB, JSON.stringify(read().concat(row).slice(-2000), null, 2)); }
+    async all() { return Object.values(runs); },
+    async put(r) {
+      const old = runs[r.run];
+      runs[r.run] = Object.assign({}, r, { started: old ? old.started : r.updated });
+      const ids = Object.keys(runs);                       // keep the file bounded
+      if (ids.length > 3000) ids.sort((x, y) => runs[x].updated - runs[y].updated).slice(0, ids.length - 3000).forEach(k => delete runs[k]);
+      flush();
+    }
   };
 }
 function pgStore(url) {
   const { Pool } = require("pg");
   const pool = new Pool({ connectionString: url, max: 3, ssl: /localhost|127\.0\.0\.1/.test(url) ? false : { rejectUnauthorized: true } });
-  const ready = pool.query(`create table if not exists edge_lab_scores (
-    id bigserial primary key, alias text not null, total integer not null, max integer not null,
-    hints integer not null default 0, role text not null default 'field', ts bigint not null)`);
+  const ready = pool.query(`create table if not exists edge_lab_runs (
+    run text primary key, alias text not null, total integer not null, max integer not null,
+    hints integer not null default 0, mistakes integer not null default 0, done integer not null default 0,
+    items integer not null default 0, elapsed integer not null default 0, finished boolean not null default false,
+    started bigint not null, updated bigint not null)`);
+  const cols = "run,alias,total,max,hints,mistakes,done,items,elapsed,finished,started,updated";
   return {
     name: "postgres",
-    async all() { await ready; return (await pool.query("select alias,total,max,hints,role,ts from edge_lab_scores order by id desc limit 2000")).rows.map(r => ({ ...r, ts: Number(r.ts) })); },
-    async add(r) { await ready; await pool.query("insert into edge_lab_scores(alias,total,max,hints,role,ts) values($1,$2,$3,$4,$5,$6)", [r.alias, r.total, r.max, r.hints, r.role, r.ts]); }
+    async all() { await ready; return (await pool.query(`select ${cols} from edge_lab_runs order by updated desc limit 3000`)).rows.map(r => ({ ...r, started: Number(r.started), updated: Number(r.updated) })); },
+    async put(r) {
+      await ready;
+      await pool.query(`insert into edge_lab_runs(${cols}) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$11)
+        on conflict (run) do update set alias=excluded.alias,total=excluded.total,max=excluded.max,hints=excluded.hints,mistakes=excluded.mistakes,
+          done=excluded.done,items=excluded.items,elapsed=excluded.elapsed,finished=edge_lab_runs.finished or excluded.finished,updated=excluded.updated`,
+        [r.run, r.alias, r.total, r.max, r.hints, r.mistakes, r.done, r.items, r.elapsed, r.finished, r.updated]);
+    }
   };
 }
 const store = process.env.DATABASE_URL ? pgStore(process.env.DATABASE_URL) : fileStore();
@@ -41,36 +58,36 @@ const app = express();
 app.use(express.json({ limit: "10kb" }));
 app.use(express.static(path.join(__dirname, "public"), { extensions: ["html"] }));
 
-/* best score per alias, descending */
+/* One row per name: that person's most recent run.
+   Finished runs rank first, by fewest mistakes, then most points, then least time.
+   Runs still in progress follow, by points so far; their mistakes stay hidden until they finish. */
 app.get("/api/leaderboard", async (_req, res) => {
   let rows;
   try { rows = await store.all(); } catch (e) { console.error("leaderboard read failed:", e.message); return res.status(503).json({ error: "store unavailable" }); }
-  const best = {};
-  for (const r of rows) {
-    if (!best[r.alias] || r.total > best[r.alias].total) best[r.alias] = r;
-  }
-  res.json(Object.values(best).sort((a, b) => b.total - a.total).slice(0, 50));
+  const latest = {};
+  for (const r of rows) { const k = r.alias.toLowerCase(); if (!latest[k] || r.updated > latest[k].updated) latest[k] = r; }
+  const list = Object.values(latest).sort((a, b) =>
+    (b.finished - a.finished) ||
+    (a.finished ? (a.mistakes - b.mistakes) || (b.total - a.total) || (a.elapsed - b.elapsed)
+                : (b.total - a.total) || (b.done - a.done) || (a.started - b.started)));
+  res.json(list.slice(0, 100).map(r => ({ alias: r.alias, total: r.total, max: r.max, hints: r.hints, done: r.done, items: r.items,
+    elapsed: r.elapsed, finished: !!r.finished, mistakes: r.finished ? r.mistakes : null })));
 });
 
-app.post("/api/score", async (req, res) => {
-  const { alias, total, max, hints, role } = req.body || {};
-  if (typeof alias !== "string" || !alias.trim() ||
-      !Number.isFinite(total) || !Number.isFinite(max) ||
-      total < -100 || total > 10000 || max <= 0 || max > 10000) {
-    return res.status(400).json({ error: "bad payload" });
-  }
+const int = (v, lo, hi) => Math.max(lo, Math.min(hi, Math.round(Number(v) || 0)));
+async function saveRun(body, res) {
+  const { run, alias } = body || {};
+  if (typeof alias !== "string" || !alias.trim() || typeof run !== "string" || !/^[a-z0-9-]{6,40}$/i.test(run)) return res.status(400).json({ error: "bad payload" });
   try {
-    await store.add({
-      alias: alias.trim().slice(0, 24),
-      total: Math.round(total),
-      max: Math.round(max),
-      hints: Math.max(0, Math.min(3, Math.round(Number(hints) || 0))),
-      role: role === "dev" ? "dev" : "field",
-      ts: Date.now()
-    });
-  } catch (e) { console.error("score write failed:", e.message); return res.status(503).json({ error: "store unavailable" }); }
+    await store.put({ run, alias: alias.trim().slice(0, 24), total: int(body.total, -200, 10000), max: int(body.max, 0, 10000), hints: int(body.hints, 0, 3),
+      mistakes: int(body.mistakes, 0, 100), done: int(body.done, 0, 100), items: int(body.items, 0, 100), elapsed: int(body.elapsed, 0, 86400),
+      finished: body.finished === true, updated: Date.now() });
+  } catch (e) { console.error("run write failed:", e.message); return res.status(503).json({ error: "store unavailable" }); }
   res.json({ ok: true });
-});
+}
+app.post("/api/progress", (req, res) => saveRun(req.body, res));
+/* older clients post a single final score */
+app.post("/api/score", (req, res) => saveRun(Object.assign({ run: "legacy-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), finished: true }, req.body), res));
 
 app.listen(PORT, () => {
   console.log(`Edge Workspace lab running → http://localhost:${PORT} (scores: ${store.name})`);
