@@ -1501,12 +1501,16 @@ function openHuddle(it){
     if(el*1000>=it.timerMs){ const ig=it.ignore; hudClose(); resolveItem(it.id,{verdict:ig.verdict,points:ig.points,note:ig.note,label:"Stayed on the huddle and ran nothing"}); toast("🎧","The huddle ended.",""); } }, 1000);
   show();
 }
-let _ring=null;
-function ringStart(){ if(RM) return; try{ const AC=window.AudioContext||window.webkitAudioContext; const ctx=new AC(); let n=0;
+let _ring=null, _ringFile=null;
+/* Optional: drop a ring.mp3 next to index.html and the huddle rings with it; without one a short chime is synthesized. */
+try{ fetch("ring.mp3",{method:"HEAD"}).then(r=>{ if(r.ok && /audio|octet/.test(r.headers.get("content-type")||"")){ _ringFile=new Audio("ring.mp3"); _ringFile.loop=true; _ringFile.preload="auto"; } }).catch(()=>{}); }catch(_){}
+function ringStart(){ if(RM) return;
+  if(_ringFile){ try{ _ringFile.currentTime=0; const pr=_ringFile.play(); if(pr&&pr.catch) pr.catch(()=>{}); _ring={file:true, iv:setTimeout(ringStop, 24000)}; return; }catch(_){} }
+  try{ const AC=window.AudioContext||window.webkitAudioContext; const ctx=new AC(); let n=0;
     const beep=()=>{ [[523,0],[659,.16],[784,.32]].forEach(([f,t])=>{ const o=ctx.createOscillator(), gn=ctx.createGain(); o.type="sine"; o.frequency.value=f; o.connect(gn); gn.connect(ctx.destination);
       const t0=ctx.currentTime+t; gn.gain.setValueAtTime(0,t0); gn.gain.linearRampToValueAtTime(.12,t0+.03); gn.gain.exponentialRampToValueAtTime(.001,t0+.28); o.start(t0); o.stop(t0+.3); }); };
     beep(); const iv=setInterval(()=>{ if(++n>9) return ringStop(); beep(); }, 1800); _ring={ctx,iv}; }catch(e){} }
-function ringStop(){ if(_ring){ clearInterval(_ring.iv); try{ _ring.ctx.close(); }catch(e){} _ring=null; } }
+function ringStop(){ if(_ring){ clearInterval(_ring.iv); clearTimeout(_ring.iv); if(_ring.file){ try{ _ringFile.pause(); }catch(e){} } else { try{ _ring.ctx.close(); }catch(e){} } _ring=null; } }
 function pipSay(id){
   const el=$("#pip"), t=(typeof PIP!=="undefined")&&PIP[id]; if(!el||!t) return;
   $("#pipSay").textContent=t; el.classList.add("show","talk"); clearTimeout(G._pipT);
