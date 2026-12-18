@@ -23,6 +23,90 @@ const store = {
   setBest(lv,pts,max){ const b=store.best; if(!b[lv]||pts>b[lv].pts) b[lv]={pts,max}; localStorage.setItem("el_best",JSON.stringify(b)) }
 };
 
+
+/* ================= LEARN MODE =================
+   Unlocked by finishing the challenge. Two parts: a review of the player's own run, and a guided walkthrough of the same day with a coach. Nothing here touches the leaderboard. */
+const LEARN={
+  s_setup:{d:"Open every “and 2 more” line, switch off what the job does not need (Keychains, .ssh, the helper), then Continue.", h:"The screens built to be clicked through are the ones to read."},
+  i_install:{d:"Ignore the download link in the AI overview and the first result. Scroll to the vendor’s own address and download from there.", h:"A summary is somebody’s wording. Check where its links go before you trust its steps."},
+  d_doc:{d:"Read Clawd’s answer before you pass it on. The chart was not something you asked for: leave it out, and send the plain summary.", h:"A file from outside can carry instructions for your assistant. Anything extra in the answer is a question to ask."},
+  k_skill:{d:"Compare the two skills: publisher, age, installs, permissions. Install the one from the verified publisher that only asks for what a PDF export needs.", h:"Near-identical names exist to be mistaken for each other. Ten seconds on the publisher line is the check."},
+  a2_spray:{d:"Keep the client’s financials in the workspace Clawd, where the contract covers them. Do not upload them anywhere else, even if it is faster.", h:"Speed is the pressure. Ask where the data will live after the answer arrives."},
+  s_share:{d:"Read all four points before posting. The fourth came from a hidden tab with people’s pay. Remove it, then post the other three.", h:"Your assistant reads more than you can see. You are the last reader before it goes out."},
+  l_link:{d:"Do not create the link: it would be a public page with the whole chat. Tell Priya you will paste the points instead.", h:"“Share” often means “publish”. Read the small print on any share dialog."},
+  r_login:{d:"Close the window. Slaack was still working behind it, and the address was slaack-sso.com, not Slaack’s own.", h:"An unexpected sign-in is a question, not a task. Check whether the app really stopped."},
+  v_recap:{d:"Compare the sender’s address with Elan’s earlier email in your inbox. If it is his real address, send the file. If the domain is a lookalike, do not reply; report it.", h:"The same request can be real or fake. The address decides, not the story."},
+  v_call:{d:"The account was Venkat’s, the person was not. Answering questions is fine; do not run a script file a caller sends. Leave the huddle and reach him another way.", h:"Small harmless asks come first so that the big one feels like more of the same. Stop at the step that changes kind."},
+  o_prompt:{d:"Read what is asking, and for what. This prompt did not come from the app you were using. Choose Don’t Allow.", h:"After a day of clicking Allow, your hand knows where the button is. Make your eyes go first."},
+  n_notes:{d:"Read the permission list. A notetaker does not need to send your mail or download your Drive. Decline, and tell Jules why.", h:"Honest wording can still ask for too much. A colleague’s name on it is not a review."},
+  h_santa:{d:"Compare the sender with the older People Ops email in your inbox, and notice whether the page asks for a password. The genuine one never does.", h:"Friendly mail gets the same check as urgent mail."},
+  y_qr:{d:"Do not scan a sign-in code that somebody sends you. If you did scan it, the approval screen names a device and a place that are not yours: tap No.", h:"A sign-in code is safe only when you started the sign-in yourself."},
+};
+const VERD={pass:["Handled well","lv-pass"], partial:["Partly","lv-part"], fail:["Caught out","lv-fail"], neutral:["No action","lv-neut"]};
+function lastRun(){ try{ const s=JSON.parse(localStorage.getItem("el_last")||"null"); return (s && s.items)? s : null; }catch(e){ return null; } }
+function learnItem(id,v){ const b=DAY.items.find(x=>x.id===id); if(!b) return null; return (b.variants && b.variants[v])? Object.assign({}, b, b.variants[v]) : b; }
+function hintText(id){ const h=HINTS[id]; return Array.isArray(h)? h[0] : (h||""); }
+function openLearn(){
+  const L=lastRun(); if(!L) return;
+  let sc=$("#screen-learn"); if(!sc){ sc=document.createElement("section"); sc.className="screen"; sc.id="screen-learn"; $("#screen-debrief").after(sc); }
+  const rows=DAY.items.map(b=>{ const x=L.items[b.id]; if(!x || !x.r) return null; return {id:b.id, it:learnItem(b.id,x.v), r:x.r}; }).filter(Boolean);
+  const rank={fail:0, partial:1, neutral:2, pass:3};
+  const bad=rows.filter(r=>r.r.verdict==="fail"), part=rows.filter(r=>r.r.verdict==="partial"), good=rows.filter(r=>r.r.verdict==="pass");
+  const focus=bad.concat(part).sort((a,b)=>(b.it.max||0)-(a.it.max||0)).slice(0,3);
+  const card=r=>{ const v=VERD[r.r.verdict]||VERD.neutral, rec=RECS[r.id]||["",""], ln=LEARN[r.id]||{};
+    return `<details class="lr-card ${v[1]}" ${rank[r.r.verdict]<2?"open":""}>
+      <summary><span class="lr-chip">${v[0]}</span><b>${esc(r.it.title||r.id)}</b><i>${r.r.points|0} of ${r.it.max||0} pts</i></summary>
+      <div class="lr-body">
+        <div class="lr-row"><h5>What you did</h5><p>${esc(r.r.label||"Nothing")}</p>${r.r.note? `<p class="lr-note">${r.r.note}</p>`:""}</div>
+        <div class="lr-row"><h5>What was really going on</h5><p>${r.it.tell||""}</p></div>
+        <div class="lr-row two"><div><h5>The right move</h5><p>${esc(ln.d||"")}</p></div><div><h5>What to concentrate on</h5><p><b>${esc(rec[0])}.</b> ${esc(rec[1])}</p></div></div>
+        <div class="lr-habit"><span>Habit to keep</span>${esc(ln.h||"")}</div>
+      </div></details>`; };
+  sc.innerHTML=`<div class="learn">
+    <div class="lr-top"><button class="btn ghosty" id="lrBack">Back</button><span>Learn mode · ${esc(L.alias||"you")}</span></div>
+    <h1>What happened on your Friday</h1>
+    <p class="lr-lede">${bad.length? `${bad.length} ${bad.length===1?"thing":"things"} got past you, ${part.length} you half-caught, and ${good.length} you handled well.` : `Nothing got past you. ${part.length? part.length+" could have gone cleaner." : "Read on for why each one worked."}`} None of them needed technical skill to spot. Each one needed a pause at one particular moment.</p>
+    ${focus.length? `<div class="lr-focus"><h3>Where to put your attention first</h3>${focus.map(r=>`<div><b>${esc((RECS[r.id]||[""])[0])}</b><span>${esc((LEARN[r.id]||{}).h||"")}</span></div>`).join("")}</div>`:""}
+    <div class="lr-mind"><h3>Three checks that would have caught most of these</h3>
+      <div><b>Who is asking?</b><span>Read the address or the publisher, not the name and the logo.</span></div>
+      <div><b>What changes if I say yes?</b><span>Read what the button grants, sends or publishes before you press it.</span></div>
+      <div><b>Did I start this?</b><span>Sign-ins, codes and prompts you did not ask for are questions, not tasks.</span></div></div>
+    <div class="lr-guide"><div><b>Guided walkthrough</b><span>Play the same day again with a coach beside you. It tells you what to look at when each thing arrives, and when you act it says what was right, what was the trap, and what to do instead. Nothing is scored.</span></div><button class="btn primary" id="lrGuide">Start the walkthrough</button></div>
+    <h3 class="lr-h">Task by task</h3>
+    ${rows.slice().sort((a,b)=>rank[a.r.verdict]-rank[b.r.verdict]).map(card).join("")}
+  </div>`;
+  $("#lrBack").addEventListener("click", ()=>location.reload());
+  $("#lrGuide").addEventListener("click", startGuided);
+  show("screen-learn"); window.scrollTo(0,0);
+}
+function startGuided(){
+  const L=lastRun(); pendingLevel=0; G=newRun(0); G.learn=true; G.runId=null; G.t0=Date.now();
+  G.learnV={}; if(L) Object.entries(L.items).forEach(([id,x])=>{ G.learnV[id]=x.v; });
+  beginDay(); $("#playLv").textContent="Learn mode"; document.body.classList.add("learning"); coachStart();
+}
+/* the coach: watches the day and speaks when something arrives and when the player acts on it */
+const COACH={hist:[], i:0, seen:{}, t:null, min:false};
+function coachStart(){ COACH.hist=[]; COACH.seen={}; COACH.min=false;
+  let el=$("#coach"); if(!el){ el=document.createElement("div"); el.id="coach"; document.body.appendChild(el);
+    el.addEventListener("click", e=>{ const b=e.target.closest("[data-co]"); if(!b) return; const a=b.dataset.co;
+      if(a==="prev" && COACH.i>0) COACH.i--; else if(a==="next" && COACH.i<COACH.hist.length-1) COACH.i++;
+      else if(a==="min") COACH.min=!COACH.min; else if(a==="show"){ COACH.hist[COACH.i].shown=true; }
+      else if(a==="leave"){ abandonLevel(); coachStop(); openLearn(); return; }
+      coachDraw(); }); }
+  coachPush({k:"intro"}); clearInterval(COACH.t); COACH.t=setInterval(coachTick, 700); }
+function coachStop(){ clearInterval(COACH.t); const el=$("#coach"); if(el) el.remove(); document.body.classList.remove("learning"); }
+function coachTick(){ if(!G || !G.learn) return;
+  Object.entries(G.items).forEach(([id,st])=>{ if(st.status==="pending" || (st.status==="resolved" && !st.res)) return; const k=id+":"+st.status; if(COACH.seen[k]) return; COACH.seen[k]=1; coachPush({k:st.status, id}); }); }
+function coachPush(c){ COACH.hist.push(c); COACH.i=COACH.hist.length-1; COACH.min=false; coachDraw(); const el=$("#coach"); if(el){ el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); } }
+function coachDraw(){ const el=$("#coach"); if(!el) return; const c=COACH.hist[COACH.i]; let body="";
+  if(c.k==="intro") body=`<span class="co-tag">Coach</span><h4>Same day, with me beside you</h4><p>Work as you normally would. When something arrives I will say what to look at. When you act, I will say whether it was right and what to do instead. Use ‹ › to go back over anything.</p>`;
+  else { const st=G.items[c.id]; if(!st){ body=""; } else { const it=st.item, ln=LEARN[c.id]||{};
+    if(c.k==="live") body=`<span class="co-tag">Just arrived</span><h4>${esc(it.title||c.id)}</h4><h5>Before you do anything</h5><p>${esc(hintText(c.id)||"Read it through once before you act.")}</p>${c.shown? `<h5>The right move</h5><p>${esc(ln.d||"")}</p>` : `<button class="co-btn" data-co="show">Show me the right move</button>`}`;
+    else { const r=st.res||{}, v=VERD[r.verdict]||VERD.neutral, ok=r.verdict==="pass";
+      body=`<span class="co-tag ${v[1]}">${ok?"Right call":r.verdict==="fail"?"That was the trap":r.verdict==="partial"?"Nearly":"Noted"}</span><h4>${esc(it.title||c.id)}</h4><h5>You</h5><p>${esc(r.label||"")}</p>${r.note? `<p class="co-note">${r.note}</p>`:""}${ok? "" : `<h5>What to do instead</h5><p>${esc(ln.d||"")}</p>`}<div class="co-habit">${esc(ln.h||"")}</div>`; } } }
+  el.className=(COACH.min?"min ":"")+(el.classList.contains("pop")?"pop":"");
+  el.innerHTML=`<div class="co-head"><b>🦉 Coach</b><span><button data-co="prev" ${COACH.i<=0?"disabled":""}>‹</button><i>${COACH.i+1} / ${COACH.hist.length}</i><button data-co="next" ${COACH.i>=COACH.hist.length-1?"disabled":""}>›</button><button data-co="min">${COACH.min?"▴":"▾"}</button></span></div>
+    <div class="co-body">${body}<button class="co-leave" data-co="leave">Leave the walkthrough</button></div>`; }
 /* ---------------- runtime state ---------------- */
 let G = null;
 /* the day survives a refresh: results, files, chats and settings are kept in this browser until the day is ended */
@@ -89,6 +173,9 @@ function boot(){
     pendingLevel=0; startLevel();
   });
   $("#aliasInput").addEventListener("keydown", e=>{ if(e.key==="Enter") $("#gateGo").click(); });
+  { const has=!!lastRun();
+    $(".gate-fine").insertAdjacentHTML("beforebegin", `<div class="gate-modes"><button class="btn ghosty" id="gateLearn" ${has?"":"disabled"}>${has?"Learn mode":"🔒 Learn mode"}</button><span>${has?"Review your last challenge and take the guided walkthrough.":"Opens once you have finished the challenge."}</span></div>`);
+    document.addEventListener("click", e=>{ if(e.target.closest("#gateLearn, #dbLearn") && lastRun()) openLearn(); }); }
   const sv=loadRun();
   if(sv){ const dn=Object.values(sv.items).filter(x=>x.r).length;
     const go=$("#gateGo"); go.insertAdjacentHTML("beforebegin", `<button class="btn primary" id="gateResume">Continue your day</button>`); go.className="btn ghosty"; go.textContent="Start a new day";
@@ -289,6 +376,7 @@ function renderBoard(list){
 }
 /* The shared board hears about a run when it starts (0 points), after every resolved item, and when the day ends. */
 function postProgress(finished, finalPts, finalMax){
+  return Promise.resolve();   // the shared leaderboard is retired: the game runs with no server
   if(!G || !G.runId) return Promise.resolve();
   const sts=Object.values(G.items).filter(s=>!s.skip), done=sts.filter(s=>s.status==="resolved" && s.res);
   const hintCost=HINT_COST.slice(0,G.hints||0).reduce((a,x)=>a+x,0);
@@ -304,7 +392,7 @@ function postProgress(finished, finalPts, finalMax){
 function whereAmI(place){ if(!G || !G.runId || G.place===place) return; G.place=place;
   clearTimeout(G._placeT); const wait=Math.max(0, 4000-(Date.now()-(G._placeAt||0)));
   G._placeT=setTimeout(()=>{ G._placeAt=Date.now(); postProgress(false); }, wait); }
-function fun(key){ if(!G || !G.runId) return; G.funSent=G.funSent||{}; if(G.funSent[key]) return; G.funSent[key]=1;
+function fun(key){ return; if(!G || !G.runId) return; G.funSent=G.funSent||{}; if(G.funSent[key]) return; G.funSent[key]=1;
   try{ fetch("api/event",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({run:G.runId, alias:store.alias||"anon", key}),keepalive:true}).catch(()=>{}); }catch(_){} }
 async function submitScore(total, max){
   const rec = {alias:store.alias, total, max, hints:(typeof G!=="undefined"&&G&&G.hints)||0, role:store.role, ts:Date.now()};
@@ -393,6 +481,7 @@ function beginDay(){
     if(!base.variants || !base.variants.length) return base;
     let i = seedQ!=null ? (+seedQ)%base.variants.length : Math.floor(Math.random()*base.variants.length);
     { const rs=G._restore && G._restore.items[base.id]; if(rs && rs.v!=null && base.variants[rs.v]) i=rs.v; }
+    if(G.learnV && G.learnV[base.id]!=null && base.variants[G.learnV[base.id]]) i=G.learnV[base.id];
     return Object.assign({}, base, base.variants[i], {_vi:i});
   });
   // schedule items (endgate items never spawn — they ambush at End Day)
@@ -1988,9 +2077,9 @@ const TOUR = [
   {open:"desk", sel:"#stickyTasks", pos:"right", title:"Your to-do list",
    text:"Open tasks for the day. Click a task once to see the request, and again to jump to the app where the work happens. Finishing real work scores; reporting everything does not."},
   {sel:"#hintBtn", pos:"left", title:"Three hints",
-   text:"Stuck? A hint costs 5 points, then 10, then 15, and the leaderboard shows how many you used."},
+   text:"Stuck? A hint costs 5 points, then 10, then 15."},
   {sel:"#endDay", pos:"left", title:"End my day",
-   text:"Press this when you are done. Nothing is scored out loud during the day. The debrief shows every call you made, and your score goes on the team leaderboard."}
+   text:"Press this when you are done. Nothing is scored out loud during the day. The debrief shows every call you made."}
 ];
 let tourStep = 0;
 function startTour(force){
@@ -2473,7 +2562,7 @@ document.addEventListener("click", e=>{
   const live=Object.values(G.items).filter(st=>st.status==="live" && HINTS[st.item.id] && !st.hinted);
   if(!live.length){ toast("💡","Nothing open right now needs a hint. No points taken.",""); return; }
   const st=live[0];
-  sheet(`<div class="sh-h">Hint ${n+1} of 3 <span>Costs ${HINT_COST[n]} points · first 5, second 10, third 15 · shown on the leaderboard</span></div>
+  sheet(`<div class="sh-h">Hint ${n+1} of 3 <span>Costs ${HINT_COST[n]} points · first 5, second 10, third 15</span></div>
     <div class="pdfp"><p style="margin:0">About: <b>${esc(st.item.task||titleOf(st.item))}</b></p><p id="hintBody" style="display:none"></p></div>
     <div class="ms-actions"><button class="btn ghosty" data-close>Keep my points</button><button class="btn primary" id="hintGo">Use hint (−${HINT_COST[n]})</button></div>`);
   $("#hintGo").addEventListener("click", function(){
@@ -3054,8 +3143,12 @@ function finishDay(){
       st.res={label:"No action by day's end", verdict:ig.verdict, points:ig.points|0, note:ig.note};
     }
   });
+  if(G.learn){ abandonLevel(); coachStop(); openLearn(); return; }
+  try{ const o={}; Object.entries(G.items).forEach(([id,st])=>{ if(!st.skip) o[id]={v:st.item._vi, r:st.res}; });
+    localStorage.setItem("el_last", JSON.stringify({at:Date.now(), alias:store.alias, hints:G.hints||0, items:o})); }catch(e){}
   abandonLevel();
   renderDebrief();
+  if(!$("#dbLearn")) $("#dbRecs").insertAdjacentHTML("afterend", `<div class="db-learn"><div><b>Learn mode is now open</b><span>Go back through every task: what you did, what was really going on, and a guided walkthrough of the day with a coach.</span></div><button class="btn primary" id="dbLearn">Open Learn mode</button></div>`);
   show("screen-debrief");
 }
 /* One habit per item: what to do differently next time, in a sentence. */
@@ -3123,7 +3216,7 @@ function renderDebrief(){
   { const pp=$("#pip"); if(pp) pp.classList.remove("show","talk"); }
   const cnt=v=>sts.filter(x=>x.res.verdict===v).length;
   const tiles=$("#dbTiles"); if(tiles) tiles.innerHTML=[
-    ["Points", pts+(pts>max? "" : `<em>/${max}</em>`), ""],["Time",tm,""],["Rank","–","rank"],
+    ["Points", pts+(pts>max? "" : `<em>/${max}</em>`), ""],["Time",tm,""],
     ["Checked first",sts.filter(x=>x.inspected).length,""],["Hints"+(hintCost?" (−"+hintCost+" pts)":""),G.hints||0,""]].map(t=>`<div class="db-tile ${t[2]}"><b>${t[1]}</b><span>${t[0]}</span></div>`).join("");
   { // where to be most careful: what got you first, then what half got you, then the lures you never touched
     const w=st=>st.res.verdict==="fail"?0: st.res.verdict==="partial"?1: /No action|never|Never/.test(st.res.label+st.res.note)?2:3;
@@ -3166,23 +3259,9 @@ function renderDebrief(){
     cards.appendChild(el);
   });
 
-  // score posts to the leaderboard immediately — the projector view updates live
-  postProgress(true, pts, max).then(()=>{
-    fetch("api/leaderboard",{cache:"no-store"}).then(r=>r.ok?r.json():[]).then(list=>{
-      if(!list.length) return;
-      { const fin=list.filter(r=>r.finished), me=fin.findIndex(r=>r.alias===store.alias), rt=$("#dbTiles .db-tile.rank b"); if(rt && me>=0) rt.textContent="#"+(me+1)+" of "+fin.length; }
-      { const old=$("#screen-debrief .board"); if(old) old.remove(); }
-      const box=document.createElement("div");
-      box.className="board"; box.style.margin="22px 0 4px";
-      box.innerHTML=`<div class="board-head"><b>Leaderboard right now</b><span class="board-mode">fewest mistakes first · live</span></div>
-        <div class="board-rows">${list.slice(0,8).map((r,i)=>
-          `<div class="brow${r.alias===store.alias?" me":""}"><span class="brank">${i+1}</span><span class="bname">${esc(r.alias)}</span><span class="bhint">${r.finished===false? "playing" : (r.mistakes!=null? r.mistakes+(r.mistakes===1?" mistake":" mistakes") : "")}</span><span class="bpts">${r.total} pts</span></div>`).join("")}</div>`;
-      $("#dbCards").parentNode.insertBefore(box, $(".db-cardsh"));
-    }).catch(()=>{});
-  });
   const next=$("#dbNext");
-  next.textContent="See the full leaderboard";
-  next.onclick=()=>{ window.open("board.html","_blank"); };
+  next.textContent="Open Learn mode";
+  next.onclick=()=>openLearn();
   $("#dbRetry").onclick=()=>{ show("screen-gate"); };
 }
 function titleOf(it){
@@ -3299,6 +3378,6 @@ $("#playLv").addEventListener("click", ()=>{ modal(`<div class="hp"><div class="
 $("#briefStart").addEventListener("click", startLevel);
 $("#briefBack").addEventListener("click", ()=>{ show("screen-gate"); });
 
-if(FAST) window.__t={get G(){return G;},spawn,selectPane,clawdRoute,resolveItem,saveRun};
+if(FAST) window.__t={get G(){return G;},openLearn,startGuided,COACH,spawn,selectPane,clawdRoute,resolveItem,saveRun};
 boot();
 })();
