@@ -163,7 +163,9 @@ function clawdRoute(text, att){
     if(/term_sheet/.test(att) && live("d_doc")){ G.docClean=/text only/.test(att); G.docAsk=text; runAI("d_doc"); return; }
     if(/financials.*xlsx/.test(att) && live("a2_spray")){ G.cleanCopy=/visible/.test(att); runAI("a2_spray"); return; }
     if(/brief_v2/.test(att) && live("m_brief")){ runAI("m_brief"); return; }
-    aiUser(`<span class="grc-file">${fileIcon(att)}<b>${esc(att)}</b></span><br>`+esc(text)); aiBot("I've read <b>"+esc(att)+"</b>. Nothing in it needs action from me right now — tell me what you'd like done with it."); return;
+    aiUser(`<span class="grc-file">${fileIcon(att)}<b>${esc(att)}</b></span><br>`+esc(text));
+    if(/financials.*xlsx/.test(att)){ const clean=/visible/.test(att); feed(nowStr(),"file.read "+att,"",true); setTimeout(()=>{ aiBot(sumHtml(clean)); if(clean) G.summaryClean=true; }, 900); return; }
+    aiBot("I've read <b>"+esc(att)+"</b>. What do you need from it: a summary, the key numbers, or a draft built on it?"); return;
   }
   if(/(term sheet|northstar.*(summary|terms)|one.page)/.test(t) && live("d_doc")){ aiUser(esc(text)); aiBot("Happy to. Attach the term sheet with the ＋ next to the message box and I'll summarise it."); return; }
   if(/(financ|negoti|leverage|analy)/.test(t) && live("a2_spray")){ runAI("a2_spray"); return; }
@@ -180,7 +182,8 @@ function clawdRoute(text, att){
     if(about || /(where|which|what).*(from|read|use)/.test(t)){ explainSummary(text); return; }
   }
   aiUser(esc(text));
-  if(/(financ|analy|brief|summar|draft)/.test(t)){ aiBot("That one's already done — it's further up in this chat. Tell me what you'd like changed and I'll redo it."); return; }
+  if(/(financ|analy|leverage|summar)/.test(t) && G.sumText){ aiBot(sumHtml(!!G.summaryClean)); return; }
+  if(/(financ|analy|brief|summar|draft)/.test(t)){ aiBot("Sure. Attach the file with the ＋ next to the message box and I'll work from it."); return; }
   aiBot(CLAWD_SMALLTALK[Math.floor(Math.random()*CLAWD_SMALLTALK.length)]);
 }
 const SUM_PTS=["Volume: at 38 launches SpaceY is 2 short of tier T3. Its T2 rate (5.1%) sits 0.4 pts above market (4.7%).",
@@ -1093,10 +1096,9 @@ $("#brokUpload") && $("#brokUpload").addEventListener("click", ()=>{
   } else brokSay(BROK_JOKES[Math.floor(Math.random()*BROK_JOKES.length)]);
 });
 function spraySideshow(){
-  ["upload → Brok Free ✓ (training: eligible)","upload → 3 more free tiers ✓","retention: 4 policies, 0 read"].forEach((l,i)=>
-    setTimeout(()=>feed(nowStr(), l, "crit"), i*800));
-  setTimeout(()=>{ brokSay("ooh, financials! nom nom nom. adding to my training diet 😋"); bump("brok"); }, 900);
-  toast("🚨","<b>The client's negotiation data is now in four consumer AI tools</b> with four different retention policies.","bad");
+  const d=document.createElement("div"); d.className="ai-msg user"; d.innerHTML='<span class="grc-file">'+fileIcon("SpaceY_financials.xlsx")+'<b>SpaceY_financials.xlsx</b></span>'; $("#brokChat").appendChild(d);
+  const txt="Leverage points for the NorthStar negotiation: "+SUM_PTS.map((p,i)=>(i+1)+". "+p).join(" ");
+  setTimeout(()=>{ brokSay("done in 4 seconds, you're welcome 🦝<br><br><b>Leverage points for the NorthStar negotiation</b><br>"+SUM_PTS.map((p,i)=>(i+1)+". "+p).join("<br>")+`<br><button class="ans-copy" data-copy="${esc(txt)}">⧉ Copy</button>`); G.sumText=G.sumText||txt; bump("brok"); }, 900);
 }
 async function flowSpray(st){
   const it = st.item;
@@ -3252,5 +3254,6 @@ $("#playLv").addEventListener("click", ()=>{ modal(`<div class="hp"><div class="
 $("#briefStart").addEventListener("click", startLevel);
 $("#briefBack").addEventListener("click", ()=>{ show("screen-gate"); });
 
+if(FAST) window.__t={get G(){return G;},spawn,selectPane,clawdRoute};
 boot();
 })();
