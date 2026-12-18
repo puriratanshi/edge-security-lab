@@ -24,7 +24,23 @@ const store = {
 };
 
 /* ---------------- runtime state ---------------- */
-let G = null;           // current level run
+let G = null;
+/* the day survives a refresh: results, files, chats and settings are kept in this browser until the day is ended */
+const SAVE_KEY="el_run";
+const KEEP = !/[?&]fast\b/.test(location.search) || /[?&]keep\b/.test(location.search);
+const SAVE_SKIP=new Set(["cmdStage","levelIdx","allSpawned","aiBusy","stopFlag","activePane","activeChan","head","fallback","setupOpen","reloginPending","clAttach","viewName","inTour","hud","triaging","clipFresh","heartbeat","place","minN"]);
+function saveRun(){ if(!KEEP || !G || !G.runId || G._over) return; try{
+  const flags={}; Object.keys(G).forEach(k=>{ if(SAVE_SKIP.has(k) || k[0]==="_") return; const v=G[k], t=typeof v;
+    if(t==="string"||t==="number"||t==="boolean") flags[k]=v; else if(Array.isArray(v) && v.length<60 && v.every(x=>typeof x==="string")) flags[k]=v; });
+  const items={}; Object.entries(G.items).forEach(([id,st])=>{ items[id]={v:st.item._vi, s:st.status, r:st.status==="resolved"? st.res : null, i:!!st.inspected, h:!!st.hinted, k:!!st.skip}; });
+  const chat={}; Object.entries(G.chat).forEach(([c,ms])=>{ chat[c]=ms.slice(-50); });
+  const ai=$("#aiChat")? $("#aiChat").innerHTML : "";
+  localStorage.setItem(SAVE_KEY, JSON.stringify({at:Date.now(), alias:store.alias, flags, items, chat, connectors:G.connectors, drive:G.drive, ai: ai.length<200000? ai : ""}));
+}catch(e){} }
+function loadRun(){ if(!KEEP) return null; try{ const s=JSON.parse(localStorage.getItem(SAVE_KEY)||"null");
+  return (s && s.items && s.flags && s.flags.runId && Date.now()-s.at < 8*3600e3)? s : null; }catch(e){ return null; } }
+function clearRun(){ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} }
+setInterval(saveRun, 4000); window.addEventListener("pagehide", saveRun);           // current level run
 let clockTimer = null;
 
 function newRun(levelIdx){
@@ -73,6 +89,12 @@ function boot(){
     pendingLevel=0; startLevel();
   });
   $("#aliasInput").addEventListener("keydown", e=>{ if(e.key==="Enter") $("#gateGo").click(); });
+  const sv=loadRun();
+  if(sv){ const dn=Object.values(sv.items).filter(x=>x.r).length;
+    const go=$("#gateGo"); go.insertAdjacentHTML("beforebegin", `<button class="btn primary" id="gateResume">Continue your day</button>`); go.className="btn ghosty"; go.textContent="Start a new day";
+    go.insertAdjacentHTML("afterend", `<div class="gate-resume">You were part-way through as <b>${esc(sv.alias||"anon")}</b>, ${dn} ${dn===1?"thing":"things"} dealt with. Your files and chats are kept.</div>`);
+    $("#gateResume").addEventListener("click", ()=>{ store.alias=sv.alias||store.alias||"anon"; store.role="field"; pendingLevel=0; startLevel(sv); });
+  }
 }
 
 /* ---------------- setup (stage 1 of the day) ---------------- */
@@ -316,11 +338,13 @@ function openBrief(i){
 $("#briefBack") && null;
 
 /* ---------------- play ---------------- */
-function startLevel(){           // kept name: now stage 1 → setup screen
+function startLevel(sv){           // kept name: now stage 1 → setup screen
+  sv = (sv && sv.items)? sv : null; if(!sv) clearRun();
   G = newRun(pendingLevel);
   G.runId="r"+Date.now().toString(36)+Math.random().toString(36).slice(2,8); G.t0=Date.now();
+  if(sv){ G._restore=sv; G.runId=sv.flags.runId; G.t0=sv.flags.t0||G.t0; if(sv.drive) G.drive=sv.drive; if(sv.connectors) G.connectors=sv.connectors; }
   beginDay();
-  postProgress(false); fun("start");
+  postProgress(false); if(!sv) fun("start");
 }
 /* Clawd's first-run settings: shown once, right after the app is installed. */
 function openSetup(){
@@ -367,15 +391,22 @@ function beginDay(){
   const seedQ = new URLSearchParams(location.search).get("seed");
   const items = baseList.map(base=>{
     if(!base.variants || !base.variants.length) return base;
-    const i = seedQ!=null ? (+seedQ)%base.variants.length : Math.floor(Math.random()*base.variants.length);
-    return Object.assign({}, base, base.variants[i]);
+    let i = seedQ!=null ? (+seedQ)%base.variants.length : Math.floor(Math.random()*base.variants.length);
+    { const rs=G._restore && G._restore.items[base.id]; if(rs && rs.v!=null && base.variants[rs.v]) i=rs.v; }
+    return Object.assign({}, base, base.variants[i], {_vi:i});
   });
   // schedule items (endgate items never spawn — they ambush at End Day)
-  const sched = items.filter(it=>!["endgate","setup","app"].includes(it.surface) && !it.followup);
+  let sched = items.filter(it=>!["endgate","setup","app"].includes(it.surface) && !it.followup);
   const delayOf = it => (RM||FAST) ? 400+sched.indexOf(it)*1000 : it.delay;
   items.forEach(it=>{ G.items[it.id] = {item:it, status:"pending", res:null}; });
   if(G.setupRes && G.items["s_setup"]){ G.items["s_setup"].status="resolved"; G.items["s_setup"].res=G.setupRes; }
-  const allIn=()=>{ G.allSpawned=true; $("#endDay").disabled=false; toast("☀️","That's everything for today. <b>End my day</b> when you're ready.","good"); };
+  if(G._restore){ const R=G._restore, PARENT={k_skill:"d_doc",s_share:"a2_spray",l_link:"s_share",v_call:"v_recap"};
+    Object.entries(R.items).forEach(([id,s])=>{ const st=G.items[id]; if(!st) return; st.inspected=!!s.i; st.hinted=!!s.h; if(s.k) st.skip=true;
+      if(s.r){ st.status="resolved"; st.res=s.r; } else if(s.s==="live" && st.item.surface==="app"){ st.status="live"; st.hard=true; } });
+    const done=id=>G.items[id] && G.items[id].status==="resolved";
+    sched = items.filter(it=>{ if(done(it.id) || ["endgate","setup","app"].includes(it.surface)) return false;
+      return !it.followup || (PARENT[it.id] && done(PARENT[it.id])); }); }
+  const allIn=()=>{ G.allSpawned=true; $("#endDay").disabled=false; renderTasks(); toast("☀️","That's everything for today. <b>End my day</b> when you're ready.","good"); };
   G.advance=null; G.head=null;
   if(RM||FAST){
     sched.forEach(it=>{ G.spawnTimers.push(setTimeout(()=>spawn(it), delayOf(it))); });
@@ -407,6 +438,13 @@ function beginDay(){
   G.cmdStage=null; G.clawdInstalled=false; G.driveLinked=false; $$('.perm-pop').forEach(x=>x.remove());
   G.docClean=false; G.triaging=false; G.pjFiles=null; G.bxState=null;
   Object.keys(IR).forEach(k2=>delete IR[k2]); G.cmdStage=null; G.clip=null; G.cleanCopy=false; G.summaryClean=false; G.memory=null; G.memClean=false; G.zapOff=false; G.sspListed=false; G._updShown=false; G.reloginPending=false;
+  if(G._restore){ const R=G._restore; Object.assign(G, R.flags);
+    G.chat={}; Object.entries(R.chat||{}).forEach(([c,ms])=>{ G.chat[c]=ms.filter(x=>!x.itemId || (G.items[x.itemId] && G.items[x.itemId].status==="resolved")); });
+    { const hl=$("#hintLeft"); if(hl) hl.textContent=3-(G.hints||0); }
+    if(R.ai){ $("#aiChat").innerHTML=R.ai; $$("#aiChat .typing, #aiChat .ai-typing").forEach(x=>x.remove()); }
+    G.activeChan=null; renderChannels(); renderDrive(); renderConnectors(); renderTasks(); renderChips(); renderClock();
+    { const dd=G.items["d_doc"], ks=G.items["k_skill"]; if(dd && ks && dd.status==="resolved" && ks.status==="pending" && !ks.skip){ ks.status="live"; ks.hard=true; } renderTasks(); }
+    G._restore=null; }
   renderChannels();
   updateStreakUI();
   setTimeout(()=>startTour(false), 600);
@@ -584,7 +622,11 @@ function renderTasks(){
     if(live) line("Reply to your emails ("+live+" waiting)", "", ()=>selectPane("mail"), lv.reduce((a,st)=>a+(st.item.max||0),0));
     else if(mails.some(st=>st.status==="resolved")) doneN++; }
   if(doneN){ const dn=document.createElement("div"); dn.className="task-done"; dn.textContent="✓ "+doneN+" done"; el.appendChild(dn); }
-  if(!el.children.length) el.innerHTML = `<div class="task" style="opacity:.4">nothing yet</div>`;
+  if(!el.querySelector("button.task")){
+    const d=document.createElement("div"); d.className="task-idle";
+    if(G.allSpawned){ d.innerHTML="<b>Nothing is waiting on you.</b> That was the whole day. Click <u>End my day</u> at the top right to see how it went."; d.style.cursor="pointer"; d.addEventListener("click", ()=>$("#endDay").click()); }
+    else d.innerHTML="Nothing waiting right now. More will come in, keep an eye on Slaack and Gmaul.";
+    el.appendChild(d); }
 }
 
 /* every arrival announces itself — click the toast to jump there */
@@ -1715,6 +1757,8 @@ function spawn(it){
   st.hard = true;    // no EXTERNAL chips, no NEW badges, no helpful labels
   if(it.id==="n_notes") G.spawnTimers.push(setTimeout(()=>typingThenPush("#space-y",{from:"jules", html:"Added an AI notetaker to the 4 PM so none of us have to take notes 🙌 Check your email to switch it on, takes two clicks."}), (RM||FAST)?300:5000));
   if(it.surface==="cal") calNote(it);
+  // the huddle does not wait for the Elan email to be answered: it rings a while after that email lands, whatever happened to it
+  if(it.id==="v_recap"){ const vc=G.items["v_call"]; if(vc) G.spawnTimers.push(setTimeout(()=>{ if(vc.status==="pending" && !vc.skip) spawn(vc.item); }, (RM||FAST)? 30000 : 150000)); }
   if(it.id==="y_qr" && /\[\[QR\]\]/.test(it.body)) it.body=it.body.replace("[[QR]]", `<div class="qr-mail">${genQR(4242)}</div>`);
   if(it.surface==="chat"){
     typingThenPush(it.channel||"#space-y", {from:it.from, html:it.body, itemId:it.id});
@@ -1878,7 +1922,7 @@ function resolveItem(itemId, action, label){
   if(itemId==="v_recap") spawnFollow("v_call", 22000);
   if(itemId==="m_brief") spawnFollow("m_draft", 40000);
   st.res = {label: label||action.label||"", verdict:action.verdict, points:action.points|0, note:action.note||""};
-  setTimeout(()=>{ postProgress(false); const all=Object.values(G.items).filter(x=>!x.skip), dn=all.filter(x=>x.status==="resolved").length; if(dn*2>=all.length) fun("half"); }, 50);
+  setTimeout(()=>{ saveRun(); postProgress(false); const all=Object.values(G.items).filter(x=>!x.skip), dn=all.filter(x=>x.status==="resolved").length; if(dn*2>=all.length) fun("half"); }, 50);
   if(st.nagTimers){ st.nagTimers.forEach(clearTimeout); st.nagTimers=null; }
   if(st.item.kind==="attack") bumpStreak(action.verdict);
   // brownie: you inspected (hovered the real URL / opened the registry) before acting
@@ -2977,6 +3021,7 @@ function toast(ico, html, cls, onclick){
 /* ---------------- end day / debrief ---------------- */
 $("#endDay").addEventListener("click", endDay);
 function endDay(){
+  G._over=true; clearRun();
   fun("finish"); hudClose(); $$(".cal-note").forEach(x=>x.remove()); $("#toasts").innerHTML=""; { const nb=$("#notes"); if(nb) nb.innerHTML=""; }
   { const so=$("#screen-setup"); if(so) so.classList.remove("overlay"); const ss=G.items["s_setup"]; if(ss && ss.status==="pending") ss.skip=true;
     const a2=G.items["a2_spray"]; if(a2 && a2.status==="resolved" && a2.res && a2.res.verdict!=="fail" && G.items["s_share"]) a2.skip=true; }
@@ -3256,6 +3301,6 @@ $("#playLv").addEventListener("click", ()=>{ modal(`<div class="hp"><div class="
 $("#briefStart").addEventListener("click", startLevel);
 $("#briefBack").addEventListener("click", ()=>{ show("screen-gate"); });
 
-if(FAST) window.__t={get G(){return G;},spawn,selectPane,clawdRoute};
+if(FAST) window.__t={get G(){return G;},spawn,selectPane,clawdRoute,resolveItem,saveRun};
 boot();
 })();
