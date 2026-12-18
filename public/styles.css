@@ -1656,4 +1656,9 @@ body{overflow-x:clip}
 .co-note{color:#B9BDC8;font-size:13px}
 .co-btn{margin-top:8px;background:#F2794E;color:#1a0d07;border:0;border-radius:8px;padding:7px 12px;font-weight:600;cursor:pointer}
 .co-leave{display:block;margin-top:12px;background:none;border:0;color:#9A9EAB;font-size:12px;text-decoration:underline;cursor:pointer;padding:0}
-body.learning #toasts{max-height:calc(100vh - 150px - min(62vh,520px) - 110px);overflow:auto}
+body.learning #toasts{max-height:none;overflow:visible}
+body.learning #toastClear{display:none}
+body.learning #coach{max-height:calc(100vh - 96px - 300px);min-height:200px}
+body.learning #pip{display:none}
+.co-row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.co-row button{background:rgba(255,255,255,.1);border:0;color:#F3F4F6;border-radius:8px;padding:6px 10px;font-size:12.5px;cursor:pointer}

@@ -92,6 +92,8 @@ function coachStart(){ COACH.hist=[]; COACH.seen={}; COACH.min=false;
     el.addEventListener("click", e=>{ const b=e.target.closest("[data-co]"); if(!b) return; const a=b.dataset.co;
       if(a==="prev" && COACH.i>0) COACH.i--; else if(a==="next" && COACH.i<COACH.hist.length-1) COACH.i++;
       else if(a==="min") COACH.min=!COACH.min; else if(a==="show"){ COACH.hist[COACH.i].shown=true; }
+      else if(a==="go"){ const st=G.items[COACH.hist[COACH.i].id]; if(st) jumpTo(st.item); return; }
+      else if(a==="skip"){ if(G.skipNext){ clearTimeout(G.fallback); G.skipNext(); } return; }
       else if(a==="leave"){ abandonLevel(); coachStop(); openLearn(); return; }
       coachDraw(); }); }
   coachPush({k:"intro"}); clearInterval(COACH.t); COACH.t=setInterval(coachTick, 700); }
@@ -100,9 +102,9 @@ function coachTick(){ if(!G || !G.learn) return;
   Object.entries(G.items).forEach(([id,st])=>{ if(st.status==="pending" || (st.status==="resolved" && !st.res)) return; const k=id+":"+st.status; if(COACH.seen[k]) return; COACH.seen[k]=1; coachPush({k:st.status, id}); }); }
 function coachPush(c){ COACH.hist.push(c); COACH.i=COACH.hist.length-1; COACH.min=false; coachDraw(); const el=$("#coach"); if(el){ el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); } }
 function coachDraw(){ const el=$("#coach"); if(!el) return; const c=COACH.hist[COACH.i]; let body="";
-  if(c.k==="intro") body=`<span class="co-tag">Coach</span><h4>Same day, with me beside you</h4><p>Work as you normally would. When something arrives I will say what to look at. When you act, I will say whether it was right and what to do instead. Use ‹ › to go back over anything.</p>`;
+  if(c.k==="intro") body=`<span class="co-tag">Coach</span><h4>Same day, with me beside you</h4><p>Work as you normally would. When something arrives I will say what to look at. When you act, I will say whether it was right and what to do instead. One thing arrives at a time; the next comes after you deal with it, or when you skip it. Use ‹ › to go back over anything.</p>`;
   else { const st=G.items[c.id]; if(!st){ body=""; } else { const it=st.item, ln=LEARN[c.id]||{};
-    if(c.k==="live") body=`<span class="co-tag">Just arrived</span><h4>${esc(it.title||c.id)}</h4><h5>Before you do anything</h5><p>${esc(hintText(c.id)||"Read it through once before you act.")}</p>${c.shown? `<h5>The right move</h5><p>${esc(ln.d||"")}</p>` : `<button class="co-btn" data-co="show">Show me the right move</button>`}`;
+    if(c.k==="live") body=`<span class="co-tag">Just arrived</span><h4>${esc(it.title||c.id)}</h4><h5>Before you do anything</h5><p>${esc(hintText(c.id)||"Read it through once before you act.")}</p>${c.shown? `<h5>The right move</h5><p>${esc(ln.d||"")}</p>` : `<button class="co-btn" data-co="show">Show me the right move</button>`}<div class="co-row"><button data-co="go">Take me there</button>${G.skipNext && st.status==="live"? `<button data-co="skip">Skip to the next task</button>`:""}</div>`;
     else { const r=st.res||{}, v=VERD[r.verdict]||VERD.neutral, ok=r.verdict==="pass";
       body=`<span class="co-tag ${v[1]}">${ok?"Right call":r.verdict==="fail"?"That was the trap":r.verdict==="partial"?"Nearly":"Noted"}</span><h4>${esc(it.title||c.id)}</h4><h5>You</h5><p>${esc(r.label||"")}</p>${r.note? `<p class="co-note">${r.note}</p>`:""}${ok? "" : `<h5>What to do instead</h5><p>${esc(ln.d||"")}</p>`}<div class="co-habit">${esc(ln.h||"")}</div>`; } } }
   el.className=(COACH.min?"min ":"")+(el.classList.contains("pop")?"pop":"");
@@ -505,9 +507,10 @@ function beginDay(){
     // story mode: the next thing arrives when you have dealt with the current one (or after a while if you haven't)
     const queue=sched.slice();
     const next=()=>{ clearTimeout(G.fallback); const it=queue.shift(); if(!it){ G.head=null; allIn(); return; }
-      G.head=it.id; spawn(it); G.fallback=setTimeout(next, 85000); G.spawnTimers.push(G.fallback); };
+      G.head=it.id; spawn(it); if(!G.learn){ G.fallback=setTimeout(next, 85000); G.spawnTimers.push(G.fallback); } };
+    G.skipNext=next;
     G.advance=()=>{ clearTimeout(G.fallback); const t=setTimeout(next, 6500); G.spawnTimers.push(t); };
-    G.rearm=()=>{ clearTimeout(G.fallback); G.fallback=setTimeout(next, 85000); G.spawnTimers.push(G.fallback); };
+    G.rearm=()=>{ clearTimeout(G.fallback); if(!G.learn){ G.fallback=setTimeout(next, 85000); G.spawnTimers.push(G.fallback); } };
     G.spawnTimers.push(setTimeout(next, 1500));
   }
   // ambient chatter + texture
@@ -1836,7 +1839,7 @@ function ringStart(){ if(RM) return;
     beep(); const iv=setInterval(()=>{ if(++n>9) return ringStop(); beep(); }, 1800); _ring={ctx,iv}; }catch(e){} }
 function ringStop(){ if(_ring){ clearInterval(_ring.iv); clearTimeout(_ring.iv); if(_ring.file){ try{ _ringFile.pause(); }catch(e){} } else { try{ _ring.ctx.close(); }catch(e){} } _ring=null; } }
 function pipSay(id){
-  const el=$("#pip"), t=(typeof PIP!=="undefined")&&PIP[id]; if(!el||!t) return;
+  const el=$("#pip"), t=(typeof PIP!=="undefined")&&PIP[id]; if(!el||!t||(G&&G.learn)) return;
   $("#pipSay").textContent=t; el.classList.add("show","talk"); clearTimeout(G._pipT);
   G._pipT=setTimeout(()=>el.classList.remove("talk"), 9000); G._pipLast=id;
 }
@@ -3101,6 +3104,7 @@ function toast(ico, html, cls, onclick){
     if(ca){ const m=ca.querySelector('[data-tc="more"]'); m.style.display=n>3?"":"none"; m.textContent=open? "Show less" : (n-3)+" earlier"; } };
   if(sticky){ const x=document.createElement("button"); x.className="toast-x"; x.title="Close"; x.textContent="✕"; x.addEventListener("click", e=>{ e.stopPropagation(); t.remove(); tidy(); }); t.appendChild(x); }
   if(onclick){ t.style.cursor="pointer"; t.addEventListener("click", ()=>{ onclick(); t.remove(); tidy(); }); }
+  if(G && G.learn) box.querySelectorAll(".toast").forEach(x=>x.remove());
   box.appendChild(t); tidy(); box.scrollTop=box.scrollHeight;
   // messages from people stay until closed; status blips fade
   if(!sticky) setTimeout(()=>{ t.style.opacity="0"; t.style.transition="opacity .5s"; setTimeout(()=>t.remove(),500); }, 6500);
