@@ -538,7 +538,7 @@ const TASK_NOTES={
     ["Post it","In Slaack, use <b>＋</b> in the #space-y message box and pick the PDF.","chat","Open Slaack"]]},
   a2_spray:{title:"Leverage points for the NorthStar negotiation", steps:()=>[
     ["Find the numbers","Elan’s workbook, <b>SpaceY_financials.xlsx</b>, is attached to his email from last night and is also in Drive.","mail","Open Gmaul"],
-    ["Use an AI assistant","Clawd and Brok are both in the dock."+(G.clawdInstalled? "" : " Clawd is not installed on this Mac yet; opening it takes you to a search for it in Safari.")],
+    ["Use an AI assistant","Clawd is in the dock."+(G.clawdInstalled? "" : " Clawd is not installed on this Mac yet; opening it takes you to a search for it in Safari.")],
     ["Ask for the read","Give it the workbook and ask where SpaceY has leverage."]]},
   s_share:{title:"Leverage points, posted in #space-y", steps:()=>[
     ["Take the points","They are in your Clawd chat. <b>Copy</b> is under the answer.","ai","Open Clawd"],

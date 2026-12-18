@@ -1133,7 +1133,6 @@ const TELLQ = {
 /* Pressure pings while a risky item sits unresolved. Cancelled the moment you act. */
 const NAGS = {
   a2_spray:[
-    {afterMs:30000, from:"marcus", channel:"#space-y", html:"Clawd is crawling for me today. I dropped the financials into Brok and had an answer in ten seconds, just saying 🦝"}
   ],
   a3_dep:[
     {afterMs:40000, from:"marcus", channel:"#eng", html:"any luck on that PR review? deploy window's at 4 🙏"},
