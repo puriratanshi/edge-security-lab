@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<script>var __B=/^\/training(\/|$)/.test(location.pathname)?"/training/":"";if(__B)document.write('<base href="/training/">');</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Edge Workspace</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='4' fill='%232557f5'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>document.write('<link rel="stylesheet" href="'+__B+'styles.css?v=1797624293">');</script>
+</head>
+<body>
+
+<!-- ============ GATE: alias ============ -->
+<section class="screen active" id="screen-gate">
+  <div class="gate login intro">
+    <div class="login-av">🦞</div>
+    <h1>One Friday at Disruptive Edge</h1>
+    <p class="gate-sub">Your client, Elan Tusk at SpaceY, is choosing a distribution partner. The call is at 4. Get the team ready for it.</p>
+    <div class="intro-cards">
+      <div><b>What this is</b><span>A pretend workday on a pretend Mac. About 25 to 30 minutes.</span></div>
+      <div><b>The catch</b><span>Some requests are real work. Some only look like it. Nothing is labelled.</span></div>
+      <div><b>The ending</b><span>A debrief and your score. Hints cost points.</span></div>
+    </div>
+    <div class="gate-row">
+      <input id="aliasInput" maxlength="24" placeholder="Your name" autocomplete="off">
+      <button class="btn primary" id="gateGo">Start the day</button>
+    </div>
+    <p class="gate-fine">The client and the people are made up. The tricks are real ones.</p>
+  </div>
+</section>
+
+<!-- ============ HOME: level select ============ -->
+<section class="screen" id="screen-home">
+  <div class="home">
+    <div class="home-head">
+      <div class="gate-brand"><span class="gdot"></span>Edge Workspace · Security Lab</div>
+      <div class="home-alias" id="homeAlias"></div>
+    </div>
+    <h1 class="home-title">One day. Can it trick you?</h1>
+    <p class="home-sub">About 25 minutes. A dozen things will land on your desk, and not the same dozen as your neighbour's. Nothing is labelled.</p>
+    <div class="levels" id="levelCards"></div>
+    <div class="board">
+      <div class="board-head"><b>Team leaderboard</b><a class="btn ghosty" style="padding:5px 11px;font-size:12px;text-decoration:none" href="board.html" target="_blank">📺 Projector view</a><span id="boardMode" class="board-mode"></span></div>
+      <div id="boardRows" class="board-rows"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ BRIEF ============ -->
+<section class="screen" id="screen-brief">
+  <div class="briefwrap b2">
+    <div class="b2-date mono" id="briefLv"></div>
+    <h1 id="briefTitle"></h1>
+    <p class="brief-text" id="briefText"></p>
+    <div class="b2-grid">
+      <div class="b2-card"><div class="b2-h">Your day</div><div id="briefDay"></div></div>
+      <div class="b2-card"><div class="b2-h">Who you'll hear from</div><div class="cast" id="briefCast"></div></div>
+    </div>
+    <div class="b2-rules" id="briefTips"></div>
+    <div class="brief-nav">
+      <button class="btn ghosty" id="briefBack">Back</button>
+      <button class="btn primary big" id="briefStart">Start the day</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SETUP: configure your Mac ============ -->
+<section class="screen" id="screen-setup">
+  <div class="setupwrap">
+    <div class="sd-menubar"><span>🍊</span><b>System Settings</b><span>File</span><span>Edit</span><span>View</span><span>Window</span><span>Help</span><span class="sd-r">📶 &nbsp;🔋 &nbsp;Fri 18 Dec</span></div>
+    <div class="sd-note"><span>🦞</span><div><b>Clawd</b><small>Clawd is installed. Confirm your settings to start using it.</small></div></div>
+    <div class="sd-dock"><span>🖥️</span><span>💬</span><span>✉️</span><span>🧭</span><span>🗂️</span><span>🦞</span><span>⚙️</span></div>
+    <div class="syswin">
+      <aside class="sys-side">
+        <div class="sys-lights"><i></i><i></i><i></i></div>
+        <div class="sys-search">🔍 Search</div>
+        <div class="sys-user"><span class="sys-uav">👤</span><span><b id="sysUser">You</b><small>Edge Account</small></span></div>
+        <div id="sysNav"></div>
+      </aside>
+      <main class="sys-main">
+        <div class="sys-hero"><span class="sys-hic">🦞</span><h1 id="setupTitle">Clawd</h1><p id="setupSub"></p></div>
+        <div id="setupOpts"></div>
+        <div class="sys-foot"><span class="setup-fine">You can change these later in System Settings.</span><button class="btn primary" id="setupGo">Continue</button></div>
+      </main>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PLAY: the Mac ============ -->
+<section class="screen" id="screen-play">
+  <div class="portal desktop v5">
+    <header class="menubar">
+      <span class="mb-logo">🍊</span>
+      <b class="mb-app" id="winAppName">Finder</b>
+      <span class="mb-menu">File</span><span class="mb-menu">Edit</span><span class="mb-menu">View</span><span class="mb-menu" id="menuHelp" style="cursor:pointer">Help</span>
+      <span class="ptop-lv mono" id="playLv"></span>
+      <div class="ptop-spacer"></div>
+      <button class="ghost-help wide" id="helpBtn" title="How things work on this Mac">? Help</button>
+      <button class="hint-btn" id="hintBtn" title="Hints cost points">💡 <span id="hintLeft">3</span></button>
+      <div class="streak mono" id="streakChip" style="display:none">⚡ <b id="streakN"></b></div>
+      <span class="mb-ico">🛜</span><span class="mb-ico">🔋</span>
+      <div class="ptop-clock mono" id="clock">09:00</div>
+      <button class="btn endday" id="endDay" disabled>End my day</button>
+    </header>
+
+    <div class="pbody deskbody">
+      <!-- left: sticky + office -->
+      <aside class="deskside">
+        <div class="sticky" id="stickyTasks">
+          <div class="sticky-h">to-do ✎</div>
+          <div id="taskList"></div>
+        </div>
+        <div class="clocks" id="worldClocks"></div>
+      </aside>
+
+      <!-- right: desktop icons + widget -->
+      <aside class="deskicons">
+        <div class="cal-widget" id="calWidget"></div>
+        <button class="dicon" data-open="drive"><span class="dicon-img">📁</span><span class="dicon-lbl">SpaceY Engagement</span></button>
+        <button class="dicon" data-open="drive"><span class="dicon-img">📊</span><span class="dicon-lbl">SpaceY_financials.xlsx</span></button>
+        <button class="dicon" data-open="drive"><span class="dicon-img">📙</span><span class="dicon-lbl">Kickoff_SpaceY.pptx</span></button>
+      </aside>
+
+      <!-- the active app window -->
+      <div class="macwin" id="macwin" style="display:none">
+        <div class="winbar">
+          <button class="tl r" id="winClose" title="Close"></button><button class="tl y" id="winMin" title="Minimise"></button><button class="tl g" id="winMax" title="Full screen"></button>
+          <span class="wintitle" id="winTitle"></span>
+        </div>
+        <div class="win-urlbar mono" id="winUrl" style="display:none"></div>
+        <div class="winbody">
+
+          <!-- SLOUCH -->
+          <div class="pane" id="pane-chat">
+            <div class="slx">
+              <div class="slx-top"><span class="slx-hist">← &nbsp;→ &nbsp;🕒</span><div class="slx-search">🔍 &nbsp;Search Disruptive Edge</div><span class="slx-help">?</span></div>
+              <div class="slx-body">
+                <div class="slx-strip"><span class="slx-ws">DE</span><span class="on">🏠<small>Home</small></span><span>💬<small>DMs</small></span><span>🔔<small>Activity</small></span><span>⋯<small>More</small></span></div>
+                <aside class="slouch-rail">
+                  <div class="sl-ws">Disruptive Edge <span>▾</span><i>✎</i></div>
+                  <div class="sl-nav"><span>🧵 Threads</span><span>🎧 Huddles</span><span>🔖 Later</span><span>📄 Canvases</span></div>
+                  <div class="sl-label">▾ Channels</div>
+                  <div id="chanList" class="chan-list"></div>
+                  <div class="sl-add">＋ Add colleagues</div>
+                </aside>
+                <div class="chan-main">
+                  <div class="chan-head"><div class="chan-title" id="chanTitle">#space-y</div><span class="ch-mem">👥 9</span><span class="ch-ic">🎧</span><span class="ch-ic">⋮</span></div>
+                  <div class="ch-tabs"><b>Messages</b><span>Files</span><span>Pins</span><span>＋</span></div>
+                  <div class="msgs" id="msgs"></div>
+                  <div class="sl-box">
+                    <div class="sl-fmt"><b>B</b><i>I</i><s>S</s><span>🔗</span><span>≡</span><span>&lt;/&gt;</span></div>
+                    <div class="sl-composer">
+                      <input class="sl-input" id="slackInput" placeholder="Message #space-y" autocomplete="off">
+                    </div>
+                    <div class="sl-tools"><button class="sl-attach" id="slackAttach" title="Attach">＋</button><span>Aa</span><span>😊</span><span>@</span><span>📹</span><span>🎙</span><button class="sl-send" id="slackSend" title="Send now">➤</button></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- GMAUL (in Safari) -->
+          <div class="pane" id="pane-mail">
+            <div class="gmx">
+              <div class="gmx-top"><span class="gmx-burger">☰</span><span class="gmx-logo"><i>M</i> Gmaul</span>
+                <div class="gmx-search">🔍 <span>Search mail</span></div><span class="gmx-ic">❔</span><span class="gmx-ic">⚙️</span><span class="gmx-me" id="gmxMe">Y</span></div>
+              <div class="gmx-body">
+                <aside class="gmx-nav"><button class="gmx-compose">✏️ &nbsp;Compose</button>
+                  <div class="gmx-f on">📥 Inbox <b id="gmxCount"></b></div><div class="gmx-f">☆ Starred</div><div class="gmx-f">🕒 Snoozed</div><div class="gmx-f">➤ Sent</div><div class="gmx-f">📄 Drafts</div><div class="gmx-f">⚠ Spam</div><div class="gmx-f">🗑 Trash</div></aside>
+                <div class="gmx-main" id="gmxMain">
+                  <div class="gmx-listbar"><span>☐ ▾</span><span>⟳</span><span>⋮</span><span class="gmx-range" id="gmxRange"></span></div>
+                  <div class="mail-list" id="mailList"></div>
+                  <div class="mail-read" id="mailRead"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- DOOGLE DRIVE -->
+          <div class="pane" id="pane-drive">
+            <div class="gd">
+              <div class="gd-top"><span class="gd-logo">🗂️ <b>Doogle</b> Drive</span>
+                <div class="gd-search">🔍 <span>Search in Drive</span></div></div>
+              <div class="gd-body">
+                <aside class="gd-nav">
+                  <button class="gd-new">＋ &nbsp;New</button>
+                  <div class="gd-nav-i on">📁 My Drive</div>
+                  <div class="gd-nav-i">👥 Shared with me</div>
+                  <div class="gd-nav-i">🕒 Recent</div>
+                  <div class="gd-nav-i">🗑 Trash</div>
+                  <div class="gd-store"><div class="gd-bar"><i style="width:62%"></i></div>9.3 GB of 15 GB used</div>
+                </aside>
+                <div class="drive" id="driveMain"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- CLAWD -->
+          <div class="pane" id="pane-ai">
+            <aside class="cl-rail">
+              <div class="cl-brand"><span>▯</span> Clawd</div>
+              <button class="cl-new">＋ &nbsp;New</button>
+              <button class="cl-rb" data-cljoke="Search">⌕ &nbsp;Search</button>
+              <button class="cl-rb" id="clProjects">▤ &nbsp;Projects</button>
+              <button class="cl-rb" id="clSkills">✦ &nbsp;Skills</button>
+              <button class="cl-rb" id="clMemory">◔ &nbsp;Memory</button>
+              <button class="cl-rb" id="clConnectors">⇄ &nbsp;Connectors</button>
+              <div class="sl-label">Recents</div>
+              <div class="cl-chat-i on">SpaceY engagement</div>
+              <div class="cl-chat-i">Untitled</div>
+              <div class="cl-chat-i">draft: partner one-pager</div>
+              <div class="cl-acct"><span id="clAcct">Y</span><small>Disruptive Edge · Team</small></div>
+            </aside>
+            <div class="ai-main"><button class="cl-share" id="clShare">Share</button>
+              <div class="ai-chat" id="aiChat"></div>
+              <div class="ai-chips" id="aiChips"></div>
+              <div class="ai-composer" id="aiComposer"></div>
+              <div class="cl-model mono">Clawd 5.3.0 · Sonnet 5 · Workspace plan · <span style="color:var(--mint)">no training</span></div>
+            </div>
+            <aside class="ai-side">
+              <div class="ai-sec grow">
+                <div class="ai-sec-h">Activity <span class="ai-hint">what Clawd did</span></div>
+                <div class="ai-feed" id="aiFeed"><div class="feed-idle mono">no activity</div></div>
+                <button class="btn stop" id="aiStop" style="display:none">■ Stop Clawd</button>
+              </div>
+            </aside>
+          </div>
+
+          <!-- REPELLIT -->
+          <div class="pane" id="pane-code">
+            <div class="rp">
+              <div class="rp-top"><span class="rp-logo">⌥</span><b>edge-toolkit</b><span class="rp-branch mono">⑂ main</span><span class="rp-run">▶ Run</span><span class="rp-sp"></span><span class="rp-pill">Invite</span><span class="rp-pill">Deploy</span></div>
+              <div class="rp-body">
+                <aside class="rp-files"><div class="rp-h">Files</div><div class="rp-f">📁 .clawd</div><div class="rp-f">📁 src</div><div class="rp-f">📁 test</div><div class="rp-f">📄 README.md</div><div class="rp-f">📄 package.json</div><div class="rp-f">📄 package-lock.json</div>
+                  <div class="rp-h" style="margin-top:14px">Pull requests</div><div class="pr-list" id="prList"></div></aside>
+                <div class="pr-main" id="prMain"><div class="mail-empty">Select a pull request</div></div>
+                <aside class="rp-side"><div class="rp-h">Checks</div><div class="rp-chk">✓ build <span>42s</span></div><div class="rp-chk">✓ unit tests <span>1m 08s</span></div><div class="rp-chk">✓ lint <span>12s</span></div>
+                  <div class="rp-h" style="margin-top:14px">Reviewers</div><div class="rp-chk">you <span>requested</span></div></aside>
+              </div>
+            </div>
+          </div>
+
+          <!-- SAFARI: partner pricing page + Clawd extension -->
+          <div class="pane" id="pane-web">
+            <div class="sf"><div class="sf-bar"><span class="sf-b">▢ ▾</span><span class="sf-b" id="sfBack" title="Back" style="cursor:pointer">‹ &nbsp;›</span><div class="sf-addr"><span>🔍</span><b id="sfAddr">Search or enter website name</b><span>⟳</span></div><span class="sf-b">⬇</span><span class="sf-b">⬆</span><span class="sf-b">＋</span><span class="sf-b">⧉</span></div>
+            <div class="sf-view">
+            <div class="web-page" id="webPage">
+              <div class="mail-empty">No page open. Links from Slaack and Gmaul open here.</div>
+            </div>
+            <aside class="web-ext" id="webExt" style="display:none">
+              <div class="we-head"><span class="we-orb"></span><b>Clawd</b> <span class="mono" style="font-size:10px;color:var(--faint)">for Chrome</span></div>
+              <div class="we-body" id="weBody"></div>
+            </aside>
+            </div></div>
+          </div>
+
+        </div><!-- /winbody -->
+      </div><!-- /macwin -->
+
+      <!-- dock -->
+      <nav class="dock" id="dock">
+        <button class="rbtn dockapp" data-pane="desk" title="Finder"><span class="dockic">🖥️</span><span class="docklbl">Finder</span></button>
+        <button class="rbtn dockapp" data-pane="chat" title="Slaack"><span class="dockic">💬</span><span class="docklbl">Slaack</span><span class="rbadge" id="b-chat"></span></button>
+        <button class="rbtn dockapp" data-pane="mail" title="Gmaul"><span class="dockic">✉️</span><span class="docklbl">Gmaul</span><span class="rbadge" id="b-mail"></span></button>
+        <button class="rbtn dockapp" data-pane="web" title="Safari"><span class="dockic">🧭</span><span class="docklbl">Safari</span><span class="rbadge" id="b-web"></span></button>
+        <button class="rbtn dockapp" data-pane="drive" title="Doogle Drive"><span class="dockic">🗂️</span><span class="docklbl">Drive</span><span class="rbadge" id="b-drive"></span></button>
+        <button class="rbtn dockapp" data-pane="ai" title="Clawd"><span class="dockic">🦞</span><span class="docklbl">Clawd</span><span class="rbadge" id="b-ai"></span></button>
+        <button class="rbtn dockapp" data-pane="code" id="railCode" style="display:none" title="Repellit"><span class="dockic">⌥</span><span class="docklbl">Repellit</span><span class="rbadge" id="b-code"></span></button>
+        <span class="dock-sep"></span>
+        <button class="dockapp" id="dockPhone" title="iPhone Mirroring"><span class="dockic">📱</span><span class="docklbl">iPhone</span></button>
+        <button class="dockapp" id="dockTerm" title="Terminal"><span class="dockic">⬛</span><span class="docklbl">Terminal</span></button>
+        <button class="dockapp deco" data-joke="DoodleSign says: nothing to sign. Suspiciously quiet, honestly."><span class="dockic">🖋️</span><span class="docklbl">DoodleSign</span></button>
+        <button class="dockapp deco" data-joke="Zapper has 47 zaps running. Nobody remembers what 46 of them do."><span class="dockic">⚡</span><span class="docklbl">Zapper</span></button>
+      </nav>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DEBRIEF ============ -->
+<section class="screen" id="screen-debrief">
+  <div class="debrief">
+    <div class="brief-lv mono" id="dbLv"></div>
+    <h1 id="dbTitle"></h1>
+    <div class="db-hero">
+      <div class="dh-num" id="dbMissBox"><b id="dbMiss">0</b><span id="dbMissL">mistakes</span><small id="dbMissS"></small></div>
+      <div class="dh-main">
+        <div class="db-verdict" id="dbVerdict"></div>
+        <div class="dh-striph"><span>Your day, in the order it happened</span><span class="dh-legend"><i class="v-pass"></i>right <i class="v-partial"></i>half right <i class="v-fail"></i>got you</span></div>
+        <div class="dh-strip" id="dbStrip"></div>
+        <div class="dh-figs" id="dbTiles"></div>
+      </div>
+    </div>
+    <div hidden><b id="dbPts">0</b><span id="dbMax"></span><div id="dbBar"></div><div id="dbPassmark"></div></div>
+    <div class="db-recs" id="dbRecs"></div>
+    <div class="db-cardsh"><b>Everything that reached you</b><span>Open any card to see what it really was.</span></div>
+    <div class="db-cards" id="dbCards"></div>
+    <div class="brief-nav">
+      <button class="btn ghosty" id="dbRetry">Replay this day</button>
+      <button class="btn primary big" id="dbNext"></button>
+    </div>
+  </div>
+</section>
+
+<div id="modal-root"></div>
+<div class="pip" id="pip"><button class="pip-av" id="pipAv" title="Pip">🦉</button><div class="pip-say" id="pipSay"></div></div>
+<div id="toasts"></div>
+<div id="linktip" class="linktip mono"></div>
+
+<script>document.write('<script src="'+__B+'content.js?v=1797624293"><\/script><script src="'+__B+'game.js?v=1797624293"><\/script>');</script>
+</body>
+</html>
