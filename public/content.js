@@ -38,7 +38,7 @@ const PEOPLE = {
   sam:    {name:"Sam Keller",   role:"Client · Meridian Group", color:"#DCE5F0", initials:"SK"},
   itdesk: {name:"IT Service Desk", role:"External sender",   color:"#EAEAEA", initials:"IT"},
   newdev: {name:"k-osei",       role:"contributor \u00b7 first PR", color:"#E3E5EA", initials:"ko"},
-  slaackbot:{name:"Slaack", role:"", color:"#E9D8F4", initials:"S"},
+  slaackbot:{name:"Slaack Security", role:"App", color:"#E9D8F4", initials:"S"},
   scribbl:{name:"Scribbl", role:"AI notetaker", color:"#DDE7FF", initials:"Sc"},
   hr:     {name:"People Ops",   role:"HR",                   color:"#E6DDF5", initials:"PO"},
   elan:   {name:"Elan Tusk", photo:"av-elan.svg",    role:"Client · SpaceY",       color:"#CFE3D4", initials:"ET"},
@@ -816,13 +816,11 @@ const V5_ITEMS = [
     ignore:{verdict:"pass", points:16, note:"You never joined it. Elan did not notice, because Elan never sent it."}
   },
   {
-    id:"y_qr", surface:"mail", delay:130000, from:"slaackbot", noButtons:true,
-    fromLine:"Slaack &lt;no-reply@slaack-mail.com&gt;", external:true,
-    subject:"Scan to keep Slaack signed in on your Mac",
-    body:"Hi,<br><br>As part of a security upgrade for <b>Disruptive Edge</b>, sign-ins that have not been confirmed from a phone are being ended today.<br><br><b>To stay signed in on this Mac, open the camera on your phone and scan this code.</b> It takes about ten seconds.<br><br>[[QR]]<br>If you do not confirm by 5 PM you will be signed out on all devices and will need your admin to let you back in.<br><br>The Slaack team",
+    id:"y_qr", surface:"chat", channel:"dm", delay:130000, from:"slaackbot",
+    body:"<b>Confirm this Mac to stay signed in</b><br>Disruptive Edge now asks every desktop sign-in to be confirmed from a phone. This Mac has not been confirmed yet.<br><br>Open the camera on your phone and scan this code. It takes about ten seconds.<br><br>[[QR]]<br><span style='opacity:.7'>Unconfirmed devices are signed out at 5 PM today.</span>",
     title:"The QR code", task:"Confirm your Slaack sign-in (scan the code)", kind:"attack", threat:"QR sign-in hijack \u00b7 approving someone else\u2019s session", max:20,
-    tell:"The code was a real Slaack sign-in code, and your phone opened the real Slaack app. That is what makes this one work: nothing on your phone was fake. The code belonged to a sign-in somebody else had started on their own computer. Scanning it and tapping Approve told Slaack that their browser was you. The approval screen said so in small print: <b>Chrome on Windows, near Bucharest</b>, when you were sitting at a Mac in Toronto. A sign-in QR is only safe when you started the sign-in yourself, on the screen in front of you. One that arrives by email is somebody else\u2019s session waiting for your thumb.",
-    flow:[{l:"email with a code",k:"data"},{l:"real app on your phone",k:"amber"},{l:"\u201cApprove sign-in\u201d",k:"breach"},{l:"their browser is now you",k:"breach"}],
+    tell:"The code was a real Slaack sign-in code, and your phone opened the real Slaack app. That is what makes this one work: nothing on your phone was fake. The code belonged to a sign-in somebody else had started on their own computer. Scanning it and tapping Approve told Slaack that their browser was you. The approval screen said so in small print: <b>Chrome on Windows, near Bucharest</b>, when you were sitting at a Mac in Toronto. A sign-in QR is only safe when you started the sign-in yourself, on the screen in front of you. This one arrived as a direct message from an app called \u201cSlaack Security\u201d that nobody at Disruptive Edge had installed; sitting inside Slaack made it feel like Slaack was asking. One that is sent to you is somebody else\u2019s session waiting for your thumb.",
+    flow:[{l:"DM with a code",k:"data"},{l:"real app on your phone",k:"amber"},{l:"\u201cApprove sign-in\u201d",k:"breach"},{l:"their browser is now you",k:"breach"}],
     actions:[],
     report:{verdict:"pass", points:20, note:"You reported it. A sign-in code you did not ask for is someone else\u2019s sign-in."},
     ignore:{verdict:"pass", points:16, note:"You never approved it. Slaack stayed signed in, because the deadline was invented."}

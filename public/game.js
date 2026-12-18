@@ -610,7 +610,7 @@ function renderChannels(){
   const chans = CHAN_ORDER.filter(c=> G.L.items.some(i=>i.surface==="chat" && (i.channel===c))
     || amb.some(a=>a.channel===c));
   const el = $("#chanList"); el.innerHTML="";
-  chans.concat(["__dm"], DM_PEOPLE.map(k=>"dm:"+k)).forEach(c=>{
+  chans.concat(["__dm"], DM_PEOPLE.map(k=>"dm:"+k), (G.chat["dm:slaackbot"]||[]).length? ["dm:slaackbot"]:[]).forEach(c=>{
     if(c==="__dm"){ const l=document.createElement("div"); l.className="sl-label"; l.textContent="Direct messages"; el.appendChild(l); return; }
     if(!G.chat[c]) G.chat[c]=[];
     const b = document.createElement("button");
@@ -624,11 +624,12 @@ function renderChannels(){
 }
 function chanBadge(c,on){ const el=$("#cb-"+c.replace(/[#:]/g,"")); if(el) el.classList.toggle("on",on); }
 const DM_PEOPLE=["priya","dana","tyler","marcus"];
-function dmKey(channel,msg){ return channel==="dm"? "dm:"+((msg&&msg.dm)||((msg&&DM_PEOPLE.includes(msg.from))?msg.from:"priya")) : channel; }
+function dmKey(channel,msg){ return channel==="dm"? "dm:"+((msg&&msg.dm)||((msg&&(DM_PEOPLE.includes(msg.from)||msg.from==="slaackbot"))?msg.from:"priya")) : channel; }
 function pushChat(channel, msg){ // msg: {from, html, itemId?}
   channel = dmKey(channel,msg);
   if(!G.chat[channel]) G.chat[channel]=[];
   G.chat[channel].push(msg);
+  if(channel==="dm:slaackbot" && G.chat[channel].length===1) renderChannels();
   if(G.activeChan===channel && G.activePane==="chat") renderMsgs();
   else { chanBadge(channel,true); bump("chat"); }
 }
@@ -811,6 +812,7 @@ function wireSlack(){
     const ch=G.activeChan||"#space-y"; pushChat(ch,{from:"me", html:esc(v)});
     const who = ch.startsWith("dm:")? ch.slice(3) : (ch==="#random"? ["marcus","jules","priya"][Math.floor(Math.random()*3)] : ((Object.values(G.items).reverse().find(x=>x.status==="live" && x.item.surface==="chat" && dmKey(x.item.channel||"#space-y",{from:x.item.from})===ch)||{item:{from:"priya"}}).item.from));
     if(ch==="dm:dana" && irHear(v)) return;
+    if(ch==="dm:slaackbot"){ setTimeout(()=>typingThenPush(ch,{from:"slaackbot", html:"Replies to this app are not monitored."}),900); return; }
     const t=v.toLowerCase(); let pool;
     if((ch==="#space-y"||ch==="dm:priya") && /(\bhow\b|\bwhere\b|\bstuck\b|\bhelp\b|which (tool|app)|what (do|should) i|can ?not|can't|cannot|don'?t know|confus|not sure|no idea)/i.test(v)){
       const on2=k=>G.items[k]&&G.items[k].status==="live", ks=G.items["k_skill"];
@@ -3029,7 +3031,7 @@ const RECS={
   n_notes:["Allow on a consent screen is a signature","A colleague liking a tool is not company approval. Read the permission list; a notetaker does not need your mailbox."],
   h_santa:["Friendly email gets the same check","Seasonal and social mail is used because nobody wants to question it. Nobody needs your password to draw a name."],
   c_invite:["Events can put themselves on your calendar","No invitation in your inbox means nobody you know sent it. Meeting apps update from inside the app, never from a join page."],
-  y_qr:["Only scan a sign-in code you asked for","A sign-in QR that arrives by email belongs to someone else’s session. Read the device and place on the approval screen before you tap."]};
+  y_qr:["Only scan a sign-in code you asked for","A sign-in QR that someone sends you belongs to someone else’s session. Read the device and place on the approval screen before you tap."]};
 function renderDebrief(){
   const L=G.L;
   const sts=Object.values(G.items).filter(s=>!s.skip);
