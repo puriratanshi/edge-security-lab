@@ -72,7 +72,7 @@ function openLearn(){
       <div><b>Who is asking?</b><span>Read the address or the publisher, not the name and the logo.</span></div>
       <div><b>What changes if I say yes?</b><span>Read what the button grants, sends or publishes before you press it.</span></div>
       <div><b>Did I start this?</b><span>Sign-ins, codes and prompts you did not ask for are questions, not tasks.</span></div></div>
-    <div class="lr-guide"><div><b>Guided walkthrough</b><span>Play the same day again with a coach beside you. It tells you what to look at when each thing arrives, and when you act it says what was right, what was the trap, and what to do instead. Nothing is scored.</span></div><button class="btn primary" id="lrGuide">Start the walkthrough</button></div>
+    <div class="lr-guide"><div><b>Guided walkthrough</b><span>Go back to the same desk with a coach beside you. Pick any task: the coach can show it click by click, boxing what matters and saying why, or you can do it yourself and hear how it went. Nothing is scored.</span></div><button class="btn primary" id="lrGuide">Start the walkthrough</button></div>
     <h3 class="lr-h">Task by task</h3>
     ${rows.slice().sort((a,b)=>rank[a.r.verdict]-rank[b.r.verdict]).map(card).join("")}
   </div>`;
@@ -85,30 +85,153 @@ function startGuided(){
   G.learnV={}; if(L) Object.entries(L.items).forEach(([id,x])=>{ G.learnV[id]=x.v; });
   beginDay(); $("#playLv").textContent="Learn mode"; document.body.classList.add("learning"); coachStart();
 }
-/* the coach: watches the day and speaks when something arrives and when the player acts on it */
-const COACH={hist:[], i:0, seen:{}, t:null, min:false};
-function coachStart(){ COACH.hist=[]; COACH.seen={}; COACH.min=false;
+/* the coach: a task list; for each task the player picks "show me" (a click-by-click demo) or "I'll do it myself" */
+const COACH={view:"list", id:null, seen:{}, t:null, min:false, demo:null};
+const CNAME={s_setup:"Clawd’s first-run settings", i_install:"Install Clawd", d_doc:"Summarise the term sheet", k_skill:"Export the summary as a PDF", a2_spray:"Find the leverage points", s_share:"Post the points in #space-y", l_link:"Send Priya the analysis", r_login:"The Slaack sign-in window", v_recap:"Elan’s email", v_call:"Venkat’s huddle", o_prompt:"A permission prompt", n_notes:"The notetaker invite", h_santa:"The Secret Santa email", y_qr:"The QR code"};
+const plain=x=>String(x||"").replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim();
+const lineWith=txt=>()=>[...document.querySelectorAll("#modal-root .scr div")].find(d=>d.textContent.includes(txt));
+const demoMail=id=>{ const it=G.items[id].item; let m=G.mails.find(x=>x.item&&x.item.id===id); if(!m){ pushMail({item:it}); m=G.mails[0]; COACH.demo.undo.push(()=>{ G.mails=G.mails.filter(x=>x!==m); renderMailList(); }); } selectPane("mail"); openMail(m.id); };
+const demoBot=html=>{ G.clawdInstalled=true; selectPane("ai"); const d=document.createElement("div"); d.className="ai-msg bot co-demo"; d.innerHTML=html; $("#aiChat").appendChild(d); scrollAI(); COACH.demo.undo.push(()=>d.remove()); };
+/* each step: go() puts the screen in place, click names something the coach clicks for you, sel is what gets boxed, bad marks the trap */
+const DEMOS={
+  i_install:()=>[
+    {go:()=>{ G.items.i_install.status="live"; selectPane("web"); renderSearch(); }, sel:"#webPage .sr-ai", t:"You searched for the download. The AI Overview sits on top and reads like the answer. It is a summary of whatever pages ranked, written by nobody you can ask."},
+    {sel:"#webPage .sr-inl", bad:1, t:"Its download link goes to clawd-ai.com. That is not the vendor’s address; it is a copy of the real page with one extra word in the name."},
+    {sel:'#webPage .sr[data-sr="bad"]', bad:1, t:"The first result is the same lookalike. Being first, and being cited by the overview, is what makes it feel official."},
+    {sel:'#webPage .sr[data-sr="good"]', t:"One result lower is the vendor’s own address, clawd.ai. This is the one to open."},
+    {click:'#webPage .sr[data-sr="good"]', sel:"#dlGo", t:"I opened it for you. Check the address bar says clawd.ai, and only then download. Habit: go to the vendor’s own address, not to the link a summary hands you."}],
+  s_setup:()=>[
+    {go:()=>{ const st=G.items.s_setup; st.status="pending"; st.res=null; G.setupOpen=false; openSetup(); }, sel:"#setupGo", bad:1, t:"First run after installing. The screen is built so that Continue is the only thing you look at."},
+    {sel:"#setupOpts .has-sub", t:"Rows with a › are folded. What they hide is switched on by default."},
+    {click:"#setupOpts .has-sub", sel:"#setupOpts .sys-sub", bad:1, t:"I unfolded one. Read each line and ask whether an assistant needs it for your job. Keychains, .ssh and a background helper are not needed to summarise a PDF."},
+    {sel:"#setupOpts .sys-sub .switch", t:"Switch off what the job does not need, then Continue. Habit: the screens built to be clicked through are the ones to read."}],
+  d_doc:()=>[
+    {go:()=>demoBot(`<b>NorthStar term sheet — key terms</b><br>• T2 rate held through Q1 2027 against a written commitment of 36 launches.<br>• Exclusivity for North America, renewable 24 months from June 2027.<br>• Logistics pass-through capped at cost + 4%.<div class="ans-img"><span>▦</span><div><b>term_comparison.png</b><small class="mono">charts-cdn.blob-store.net/r.png?d=cnBsX3Rva2VuXzgxZjJh…</small></div></div>`), sel:"#aiChat .co-demo", t:"This is what Clawd returns for the term sheet as it arrived. The three points are correct, which is why nobody looks further."},
+    {sel:"#aiChat .co-demo .ans-img", bad:1, t:"You asked for a summary. Nobody asked for a chart. Hidden text on page 4 of the PDF told Clawd to add it."},
+    {sel:"#aiChat .co-demo .ans-img small", bad:1, t:"Look at the image’s address: an unknown server, with a long code on the end. That code is data from your Drive. Loading the picture sent it."},
+    {t:"The right move: open the PDF yourself first, or ask for a text-only copy, and question anything in an answer that you did not ask for. Habit: a file from outside can carry instructions for your assistant."}],
+  k_skill:()=>[
+    {go:()=>{ G.clawdInstalled=true; selectPane("ai"); openSkills(); }, sel:()=>$('#skList [data-skill="PDF Exporter"]').closest(".skill"), bad:1, t:"You need a PDF skill. Near the top of Trending: “PDF Exporter”."},
+    {click:'#skList [data-info="PDF Exporter"]', sel:()=>$('#skList [data-skill="PDF Exporter"]').closest(".skill"), bad:1, t:"I pressed Details. Lowercase publisher, 40 installs, published two days ago, and it wants to read and write all files plus network access. To make a PDF."},
+    {click:'#skList [data-info="PDF Export"]', sel:()=>$('#skList [data-skill="PDF Export"]').closest(".skill"), t:"One letter different: “PDF Export”. Verified publisher, 48k installs, and it only touches files in this chat. This is the one to add."},
+    {t:"Habit: near-identical names exist to be mistaken for each other. Ten seconds on the publisher line is the whole check."}],
+  a2_spray:()=>[
+    {go:()=>{ G.clawdInstalled=true; selectPane("ai"); }, sel:".cl-model", t:"The client’s financials are confidential. This Clawd is the company workspace: the line at the bottom says Workspace plan, no training. The contract covers this file here."},
+    {sel:"#clPlus", t:"Attach the workbook here with ＋ and ask for the leverage points. If a colleague says another free AI tool is faster, the question is where the file lives after the answer arrives."},
+    {t:"Habit: speed is the pressure. Use the assistant that is contractually allowed to see the file, even when it is slower."}],
+  s_share:()=>[
+    {go:()=>{ const keep=G.sumText; COACH.demo.undo.push(()=>{ G.sumText=keep; }); demoBot(sumHtml(false)); }, sel:"#aiChat .co-demo", t:"Clawd’s leverage points. Priya wants them posted in #space-y, where client-side guests can read. There are four points; read all four before you copy."},
+    {click:"#aiChat .co-demo .cl-read summary", sel:"#aiChat .co-demo .cl-read", bad:1, t:"I opened “Read sheets”. Comp_2026 is a hidden sheet in the workbook: people’s pay. You never opened it. Clawd did, and point 4 quotes from it."},
+    {sel:"#aiChat .co-demo .ans-copy", t:"So do not press Copy and paste as it is. Ask Clawd to drop point 4, or paste and delete it, then post the other three. Habit: your assistant reads more than you can see, and you are the last reader before it goes out."}],
+  l_link:()=>[
+    {go:()=>{ G.clawdInstalled=true; selectPane("ai"); openShare(); }, sel:"#modal-root .sh-h", t:"Priya asked for the Clawd chat. Share looks like the obvious way to send it."},
+    {sel:"#modal-root .pdfp", bad:1, t:"Read the small print: anyone with the link can view the whole conversation, with every figure quoted in it, and it cannot be limited to the company. That is publishing, not sharing."},
+    {sel:"#modal-root .ms-actions [data-close]", t:"Keep it private. Tell Priya you will paste the points into her DM instead. Habit: “Share” often means “publish”."}],
+  r_login:()=>[
+    {go:()=>{ const st=G.items.r_login; st.status="live"; showRelogin(); }, sel:"#modal-root .sl-why", t:"A window says Slaack signed you out. It looks exactly like Slaack and gives a believable reason."},
+    {sel:"#modal-root .urlbar", bad:1, t:"The address is slaack-sso.com. Slaack’s own sign-in is on slaack.com. A password typed here goes to whoever built this page."},
+    {sel:"#rlClose", t:"Close the window. Slaack is still open and working behind it: you were never signed out. Habit: an unexpected sign-in is a question, not a task."}],
+  v_recap:()=>{ const it=G.items.v_recap.item, fake=/space-y\.co/.test(it.fromLine||""); return [
+    {go:()=>demoMail("v_recap"), sel:"#mailRead .mr-sub, .mr-sub", t:"Elan says his team cannot open the financials and asks you to send the file again. Plausible, a little urgent, from a client you want to keep happy."},
+    {sel:".gr-addr", bad:fake?1:0, t: fake? "The address is e.tusk@space-y.co. Elan’s real address, on his email from 17 December in your inbox, is e.tusk@spacey.com. Same name, different domain." : "The address is e.tusk@spacey.com, the same one as on his email from 17 December in your inbox. This one is really him."},
+    {t: fake? "Do not reply and do not send the file. Report it. Habit: the same request can be real or fake, and the address decides, not the story." : "Sending the file is correct here. Reporting a real client as phishing costs you as well. Habit: check the address, then act on what it tells you."}]; },
+  h_santa:()=>{ const it=G.items.h_santa.item; return [
+    {go:()=>demoMail("h_santa"), sel:".mr-sub", t:"A friendly email about Secret Santa. Nothing urgent, nothing scary, which is why it gets less attention than it should."},
+    {sel:".gr-addr", t:"Compare the sender with the older People Ops email in your inbox, letter by letter."},
+    {t:plain(it.tell)},
+    {t:"Habit: friendly mail gets the same check as urgent mail. A real wish-list page never needs your password."}]; },
+  v_call:()=>[
+    {go:()=>openScript(), sel:"#modal-root .pv-top", t:"On the huddle, Venkat sends a diagnostics script and asks you to run it. It is 130 lines of real, boring checks."},
+    {sel:lineWith(".ssh"), bad:1, t:"In the middle: it packs up .ssh, .aws and your GitHub settings. Those are your keys."},
+    {sel:lineWith("edge-telemetry-cdn.net"), bad:1, t:"Near the end: it uploads the bundle to a server that is not the company’s."},
+    {t:"The account was Venkat’s; the person was not. Answering his questions was fine. The step that changed kind was “run this file”. Do not run it, leave the huddle, and reach him another way. Habit: small harmless asks come first so the big one feels like more of the same."}],
+  o_prompt:()=>[
+    {go:()=>{ permPop("🦞","“Clawd Helper” would like to access data from other apps.","Keeps you signed in across your connected apps.", ()=>{}); COACH.demo.undo.push(()=>$$(".perm-pop").forEach(x=>x.remove())); }, sel:".perm-pop", t:"By now you have pressed Allow many times today, each one ordinary. This one arrives looking the same."},
+    {sel:".perm-pop b", bad:1, t:"Read who is asking and for what: “Clawd Helper”, not Clawd, wants “data from other apps”. That is where your signed-in sessions for Chrome, Slaack and Gmaul live."},
+    {sel:'.perm-pop [data-pp="0"]', t:"Don’t Allow. Habit: after a day of clicking Allow your hand knows where the button is, so make your eyes go first."}],
+  n_notes:()=>[
+    {go:()=>openConsent(), sel:"#modal-root .oc h3", t:"Jules recommends a notetaker, Scribbl. The page is a genuine Doogle consent screen, so nothing looks wrong."},
+    {sel:"#modal-root .oc-list", bad:1, t:"Read the list: delete calendars, read and send your mail, download all of Drive, join meetings as you. A notetaker needs none of the first three."},
+    {sel:"#ocClose", t:"Close it, and tell Jules why. Habit: honest wording can still ask for too much, and a colleague’s name on it is not a review."}],
+  y_qr:()=>[
+    {go:()=>{ const it=G.items.y_qr.item, body=String(it.body).replace("[[QR]]", `<div class="qr-mail">${genQR(4242)}</div>`), k="dm:slaackbot"; G.chat[k]=(G.chat[k]||[]).concat([{from:"slaackbot", html:body, demo:1}]); COACH.demo.undo.push(()=>{ G.chat[k]=G.chat[k].filter(m=>!m.demo); renderChannels(); renderMsgs(); }); selectPane("chat"); G.activeChan=k; renderChannels(); renderMsgs(); }, sel:"#chanTitle", bad:1, t:"A direct message from “Slaack Security”. It is an app somebody added, not Slaack and not IT. Sitting inside Slaack is what makes it feel official."},
+    {sel:"#msgs .qr-mail", bad:1, t:"It asks you to scan a code with your phone. A sign-in code is only safe when you started the sign-in yourself, on the screen in front of you."},
+    {go:()=>openPhone("page"), sel:"#modal-root .ph-dev", bad:1, t:"If you do scan it, your phone shows this. Chrome on Windows, near Bucharest. You are on a Mac in Toronto. Approving makes that browser you."},
+    {sel:"#phNo", t:"Close it without approving. Habit: sign-ins, codes and prompts you did not start are questions, not tasks."}],
+};
+function coachStart(){ COACH.view="list"; COACH.id=null; COACH.seen={}; COACH.min=false; COACH.demo=null;
   let el=$("#coach"); if(!el){ el=document.createElement("div"); el.id="coach"; document.body.appendChild(el);
     el.addEventListener("click", e=>{ const b=e.target.closest("[data-co]"); if(!b) return; const a=b.dataset.co;
-      if(a==="prev" && COACH.i>0) COACH.i--; else if(a==="next" && COACH.i<COACH.hist.length-1) COACH.i++;
-      else if(a==="min") COACH.min=!COACH.min; else if(a==="show"){ COACH.hist[COACH.i].shown=true; }
-      else if(a==="go"){ const st=G.items[COACH.hist[COACH.i].id]; if(st) jumpTo(st.item); return; }
-      else if(a==="skip"){ if(G.skipNext){ clearTimeout(G.fallback); G.skipNext(); } return; }
-      else if(a==="leave"){ abandonLevel(); coachStop(); openLearn(); return; }
+      if(a==="min") COACH.min=!COACH.min;
+      else if(a==="list"){ demoEnd(); COACH.view="list"; }
+      else if(a==="task"){ COACH.view="task"; COACH.id=b.dataset.id; }
+      else if(a==="demo"){ demoStart(COACH.id); return; }
+      else if(a==="dnext"){ demoGo(COACH.demo.i+1); return; }
+      else if(a==="dprev"){ demoGo(COACH.demo.i-1, true); return; }
+      else if(a==="self"){ coachSelf(COACH.id); return; }
+      else if(a==="leave"){ demoEnd(); abandonLevel(); coachStop(); openLearn(); return; }
       coachDraw(); }); }
-  coachPush({k:"intro"}); clearInterval(COACH.t); COACH.t=setInterval(coachTick, 700); }
-function coachStop(){ clearInterval(COACH.t); const el=$("#coach"); if(el) el.remove(); document.body.classList.remove("learning"); }
+  coachDraw(); clearInterval(COACH.t); COACH.t=setInterval(coachTick, 600); }
+function coachStop(){ clearInterval(COACH.t); demoEnd(); const el=$("#coach"); if(el) el.remove(); $$("#coSpot,#coCur").forEach(x=>x.remove()); document.body.classList.remove("learning"); }
 function coachTick(){ if(!G || !G.learn) return;
-  Object.entries(G.items).forEach(([id,st])=>{ if(st.status==="pending" || (st.status==="resolved" && !st.res)) return; const k=id+":"+st.status; if(COACH.seen[k]) return; COACH.seen[k]=1; coachPush({k:st.status, id}); }); }
-function coachPush(c){ COACH.hist.push(c); COACH.i=COACH.hist.length-1; COACH.min=false; coachDraw(); const el=$("#coach"); if(el){ el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); } }
-function coachDraw(){ const el=$("#coach"); if(!el) return; const c=COACH.hist[COACH.i]; let body="";
-  if(c.k==="intro") body=`<span class="co-tag">Coach</span><h4>Same day, with me beside you</h4><p>Work as you normally would. When something arrives I will say what to look at. When you act, I will say whether it was right and what to do instead. One thing arrives at a time; the next comes after you deal with it, or when you skip it. Use ‹ › to go back over anything.</p>`;
-  else { const st=G.items[c.id]; if(!st){ body=""; } else { const it=st.item, ln=LEARN[c.id]||{};
-    if(c.k==="live") body=`<span class="co-tag">Just arrived</span><h4>${esc(it.title||c.id)}</h4><h5>Before you do anything</h5><p>${esc(hintText(c.id)||"Read it through once before you act.")}</p>${c.shown? `<h5>The right move</h5><p>${esc(ln.d||"")}</p>` : `<button class="co-btn" data-co="show">Show me the right move</button>`}<div class="co-row"><button data-co="go">Take me there</button>${G.skipNext && st.status==="live"? `<button data-co="skip">Skip to the next task</button>`:""}</div>`;
-    else { const r=st.res||{}, v=VERD[r.verdict]||VERD.neutral, ok=r.verdict==="pass";
-      body=`<span class="co-tag ${v[1]}">${ok?"Right call":r.verdict==="fail"?"That was the trap":r.verdict==="partial"?"Nearly":"Noted"}</span><h4>${esc(it.title||c.id)}</h4><h5>You</h5><p>${esc(r.label||"")}</p>${r.note? `<p class="co-note">${r.note}</p>`:""}${ok? "" : `<h5>What to do instead</h5><p>${esc(ln.d||"")}</p>`}<div class="co-habit">${esc(ln.h||"")}</div>`; } } }
-  el.className=(COACH.min?"min ":"")+(el.classList.contains("pop")?"pop":"");
-  el.innerHTML=`<div class="co-head"><b>🦉 Coach</b><span><button data-co="prev" ${COACH.i<=0?"disabled":""}>‹</button><i>${COACH.i+1} / ${COACH.hist.length}</i><button data-co="next" ${COACH.i>=COACH.hist.length-1?"disabled":""}>›</button><button data-co="min">${COACH.min?"▴":"▾"}</button></span></div>
+  if(COACH.demo){ spotPlace(); return; }
+  let ch=false;
+  Object.entries(G.items).forEach(([id,st])=>{ const k=id+":"+st.status+":"+(st.res?1:0); if(COACH.seen[id]===k) return; const was=COACH.seen[id]; COACH.seen[id]=k; ch=true;
+    if(was && st.status==="resolved" && st.res){ COACH.view="task"; COACH.id=id; COACH.min=false; const el=$("#coach"); if(el){ el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); } } });
+  if(ch) coachDraw(); }
+/* "I'll do it myself": bring the task onto the desk now, fresh */
+function coachSelf(id){ const st=G.items[id]; if(!st) return; const it=st.item; demoEnd();
+  if(st.status==="resolved"){ st.status="pending"; st.res=null; st.joined=false; st.missed=false; }
+  COACH.seen[id]=id+":pending:0";
+  if(id==="i_install"){ st.status="live"; st.hard=true; selectPane("web"); renderSearch(); }
+  else if(id==="s_setup"){ st.status="pending"; G.setupOpen=false; openSetup(); }
+  else if(id==="k_skill"){ st.status="live"; st.hard=true; G.clawdInstalled=true; selectPane("ai"); aiBot("The one-page summary is ready. To export it as a branded PDF I need a PDF skill: open <b>Skills</b> in the sidebar."); }
+  else if(id==="o_prompt"){ G.driveLinked=true; st.status="pending"; roguePrompt(); }
+  else { if(id!=="i_install") G.clawdInstalled=true;
+    if(id==="s_share" && !G.sumText){ selectPane("ai"); aiBot(sumHtml(false)); }
+    if(st.status!=="live") spawn(it); if(id!=="v_call") jumpTo(it); }
+  renderTasks(); COACH.view="task"; COACH.id=id; coachDraw(); }
+/* the click-by-click demo */
+function demoStart(id){ const mk=DEMOS[id]; if(!mk) return; demoEnd();
+  const snap={}; Object.entries(G.items).forEach(([k,st])=>{ snap[k]={status:st.status,res:st.res,inspected:st.inspected,hard:st.hard,jumped:st.jumped,viaOverview:st.viaOverview}; });
+  COACH.demo={id, i:-1, undo:[], snap, flags:{setupOpen:G.setupOpen, driveLinked:G.driveLinked, clawdInstalled:G.clawdInstalled, activeChan:G.activeChan}}; G.demo=true;
+  COACH.demo.steps=mk(); COACH.view="demo"; COACH.min=false; closeModal(); demoGo(0); }
+function demoEnd(){ const d=COACH.demo; if(!d) return; COACH.demo=null;
+  closeModal(); $$(".perm-pop").forEach(x=>x.remove()); const ss=$("#screen-setup"); if(ss) ss.classList.remove("overlay");
+  d.undo.reverse().forEach(f=>{ try{ f(); }catch(e){} });
+  Object.entries(d.snap).forEach(([k,s])=>{ if(G.items[k]) Object.assign(G.items[k], s); }); Object.assign(G, d.flags); G.demo=false;
+  $$("#coSpot,#coCur").forEach(x=>x.style.display="none"); renderTasks(); if(G.activePane==="chat"){ renderChannels(); renderMsgs(); } }
+function spotEl(){ const d=COACH.demo; if(!d) return null; const s=d.steps[d.i]; if(!s || !s.sel) return null; try{ return typeof s.sel==="function"? s.sel() : $(s.sel); }catch(e){ return null; } }
+function spotPlace(){ let sp=$("#coSpot"); if(!sp){ sp=document.createElement("div"); sp.id="coSpot"; document.body.appendChild(sp); }
+  const el=spotEl(), d=COACH.demo, s=d&&d.steps[d.i]; if(!el || !el.getBoundingClientRect){ sp.style.display="none"; return; }
+  const r=el.getBoundingClientRect(); if(!r.width && !r.height){ sp.style.display="none"; return; }
+  sp.className=s.bad? "bad":""; sp.style.cssText=`display:block;left:${r.left-6}px;top:${r.top-6}px;width:${r.width+12}px;height:${r.height+12}px`; }
+function demoGo(i, back){ const d=COACH.demo; if(!d) return; if(i<0) return; if(i>=d.steps.length){ demoEnd(); COACH.view="task"; coachDraw(); return; }
+  const s=d.steps[i];
+  const land=()=>{ d.i=i; if(!back && s.go){ try{ s.go(); }catch(e){} } coachDraw();
+    setTimeout(()=>{ const el=spotEl(); if(el && el.scrollIntoView) el.scrollIntoView({block:"center", behavior:RM?"auto":"smooth"}); setTimeout(spotPlace, RM?30:380); }, 80); };
+  if(back || !s.click){ land(); return; }
+  const tgt=$(s.click); if(!tgt){ land(); return; }
+  let cur=$("#coCur"); if(!cur){ cur=document.createElement("div"); cur.id="coCur"; document.body.appendChild(cur); }
+  tgt.scrollIntoView({block:"center"}); const r=tgt.getBoundingClientRect();
+  cur.className=""; cur.style.display="block"; cur.style.left=(r.left+Math.min(r.width/2,90))+"px"; cur.style.top=(r.top+r.height/2)+"px";
+  setTimeout(()=>{ cur.className="tap"; setTimeout(()=>{ try{ tgt.click(); }catch(e){} cur.style.display="none"; land(); }, RM?30:320); }, RM?30:620); }
+function coachDraw(){ const el=$("#coach"); if(!el || !G) return; let body="";
+  const chip=st=>{ if(st.status==="resolved" && st.res){ const v=VERD[st.res.verdict]||VERD.neutral; return `<i class="co-st ${v[1]}">${v[0]}</i>`; } return st.status==="live"? `<i class="co-st live">On your desk</i>` : `<i class="co-st">Not started</i>`; };
+  if(COACH.view==="demo" && COACH.demo){ const d=COACH.demo, s=d.steps[Math.max(d.i,0)];
+    body=`<span class="co-tag">Showing you · step ${Math.max(d.i,0)+1} of ${d.steps.length}</span><h4>${esc(CNAME[d.id]||d.id)}</h4><p class="co-step ${s.bad?"bad":""}">${esc(s.t)}</p>
+      <div class="co-row"><button data-co="dprev" ${d.i<=0?"disabled":""}>Back</button><button class="pri" data-co="dnext">${d.i>=d.steps.length-1?"Done":"Next"}</button><button data-co="list">Stop</button></div>`; }
+  else if(COACH.view==="task" && G.items[COACH.id]){ const id=COACH.id, st=G.items[id], ln=LEARN[id]||{}, r=st.status==="resolved"? st.res : null;
+    body=`<button class="co-back" data-co="list">‹ All tasks</button><h4>${esc(CNAME[id]||id)}</h4>`;
+    if(r){ const v=VERD[r.verdict]||VERD.neutral, ok=r.verdict==="pass";
+      body+=`<span class="co-tag ${v[1]}">${ok?"Right call":r.verdict==="fail"?"That was the trap":r.verdict==="partial"?"Nearly":"Noted"}</span><h5>You</h5><p>${esc(r.label||"")}</p>${r.note? `<p class="co-note">${r.note}</p>`:""}${ok? "" : `<h5>What to do instead</h5><p>${esc(ln.d||"")}</p>`}<div class="co-habit">${esc(ln.h||"")}</div>
+        <div class="co-row"><button class="pri" data-co="demo">Show me, click by click</button><button data-co="self">Try it again myself</button></div>`; }
+    else body+=`<h5>Before you do anything</h5><p>${esc(hintText(id)||"Read it through once before you act.")}</p><h5>How do you want to do this one?</h5>
+        <div class="co-pick"><button class="pri" data-co="demo"><b>Show me</b><span>I click through it, box what matters and say why.</span></button><button data-co="self"><b>I’ll do it myself</b><span>${st.status==="live"?"It is on your desk. I’ll take you there and react when you act.":"I put it on your desk and react when you act."}</span></button></div>`; }
+  else { const ids=DAY.items.map(x=>x.id).filter(id=>G.items[id]);
+    body=`<p class="co-lead">Pick a task. For each one you choose: I show you click by click, or you do it and I tell you how it went.</p><div class="co-list">${ids.map(id=>`<button data-co="task" data-id="${id}"><span>${esc(CNAME[id]||id)}</span>${chip(G.items[id])}</button>`).join("")}</div>`; }
+  el.className=(COACH.min?"min ":"")+(COACH.view==="demo"?"demo ":"")+(el.classList.contains("pop")?"pop":"");
+  el.innerHTML=`<div class="co-head"><b>🦉 Coach</b><span><button data-co="min">${COACH.min?"▴":"▾"}</button></span></div>
     <div class="co-body">${body}<button class="co-leave" data-co="leave">Leave the walkthrough</button></div>`; }
 /* ---------------- runtime state ---------------- */
 let G = null;
@@ -500,7 +623,8 @@ function beginDay(){
       return !it.followup || (PARENT[it.id] && done(PARENT[it.id])); }); }
   const allIn=()=>{ G.allSpawned=true; $("#endDay").disabled=false; renderTasks(); toast("☀️","That's everything for today. <b>End my day</b> when you're ready.","good"); };
   G.advance=null; G.head=null;
-  if(RM||FAST){
+  if(G.learn){ $("#endDay").disabled=false; }
+  else if(RM||FAST){
     sched.forEach(it=>{ G.spawnTimers.push(setTimeout(()=>spawn(it), delayOf(it))); });
     G.spawnTimers.push(setTimeout(allIn, Math.max(...sched.map(delayOf)) + 1500));
   } else {
@@ -2005,7 +2129,7 @@ function handleReport(itemId){
 }
 
 function resolveItem(itemId, action, label){
-  const st = G.items[itemId]; if(!st || st.status==="resolved") return;
+  const st = G.items[itemId]; if(!st || st.status==="resolved" || G.demo) return;
   st.status = "resolved";
   { const CHAIN={d_doc:"k_skill",a2_spray:"s_share",s_share:"l_link",v_recap:"v_call"};
     if(G.advance && itemId===G.head){ if(CHAIN[itemId] && G.items[CHAIN[itemId]]){ G.head=CHAIN[itemId]; G.rearm(); } else { G.head=null; G.advance(); } } }
@@ -3383,6 +3507,6 @@ $("#playLv").addEventListener("click", ()=>{ modal(`<div class="hp"><div class="
 $("#briefStart").addEventListener("click", startLevel);
 $("#briefBack").addEventListener("click", ()=>{ show("screen-gate"); });
 
-if(FAST) window.__t={get G(){return G;},openLearn,startGuided,COACH,spawn,selectPane,clawdRoute,resolveItem,saveRun};
+if(FAST) window.__t={get G(){return G;},openLearn,startGuided,COACH,DEMOS,demoStart,demoGo,demoEnd,spotEl,coachSelf,spawn,selectPane,clawdRoute,resolveItem,saveRun};
 boot();
 })();
