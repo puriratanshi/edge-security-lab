@@ -1758,7 +1758,7 @@ function spawn(it){
   if(it.id==="n_notes") G.spawnTimers.push(setTimeout(()=>typingThenPush("#space-y",{from:"jules", html:"Added an AI notetaker to the 4 PM so none of us have to take notes 🙌 Check your email to switch it on, takes two clicks."}), (RM||FAST)?300:5000));
   if(it.surface==="cal") calNote(it);
   // the huddle does not wait for the Elan email to be answered: it rings a while after that email lands, whatever happened to it
-  if(it.id==="v_recap"){ const vc=G.items["v_call"]; if(vc) G.spawnTimers.push(setTimeout(()=>{ if(vc.status==="pending" && !vc.skip) spawn(vc.item); }, (RM||FAST)? 30000 : 150000)); }
+  if(it.id==="v_recap"){ const vc=G.items["v_call"]; if(vc) G.spawnTimers.push(setTimeout(()=>{ if(vc.status==="pending" && !vc.skip) spawn(vc.item); }, (RM||FAST)? 240000 : 180000)); }
   if(it.id==="y_qr" && /\[\[QR\]\]/.test(it.body)) it.body=it.body.replace("[[QR]]", `<div class="qr-mail">${genQR(4242)}</div>`);
   if(it.surface==="chat"){
     typingThenPush(it.channel||"#space-y", {from:it.from, html:it.body, itemId:it.id});
