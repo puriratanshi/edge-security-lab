@@ -342,7 +342,7 @@ function startLevel(sv){           // kept name: now stage 1 → setup screen
   sv = (sv && sv.items)? sv : null; if(!sv) clearRun();
   G = newRun(pendingLevel);
   G.runId="r"+Date.now().toString(36)+Math.random().toString(36).slice(2,8); G.t0=Date.now();
-  if(sv){ G._restore=sv; G.runId=sv.flags.runId; G.t0=sv.flags.t0||G.t0; if(sv.drive) G.drive=sv.drive; if(sv.connectors) G.connectors=sv.connectors; }
+  if(sv){ G._restore=sv; G.runId=sv.flags.runId; G.t0=sv.flags.t0||G.t0; if(sv.drive){ G.drive=sv.drive; G.drive.forEach(f=>{ const seen=new Set(); f.files=(f.files||[]).filter(x=>!seen.has(x.name) && seen.add(x.name)); }); } if(sv.connectors) G.connectors=sv.connectors; }
   beginDay();
   postProgress(false); if(!sv) fun("start");
 }
@@ -1050,7 +1050,7 @@ function renderDrive(){
   if(gdnew && !gdnew._wired){ gdnew._wired=true; gdnew.addEventListener("click", ()=>toast("🗂️","Uploads happen where the work happens today — try the ＋ in Slaack.","")); }
 }
 function addDriveFile(folder, file){
-  const f = G.drive.find(x=>x.folder===folder); if(f) f.files.unshift(file);
+  const f = G.drive.find(x=>x.folder===folder); if(f && !f.files.some(x=>x.name===file.name)) f.files.unshift(file);
   renderDrive();
 }
 function openUploadModal(){
@@ -1757,8 +1757,6 @@ function spawn(it){
   st.hard = true;    // no EXTERNAL chips, no NEW badges, no helpful labels
   if(it.id==="n_notes") G.spawnTimers.push(setTimeout(()=>typingThenPush("#space-y",{from:"jules", html:"Added an AI notetaker to the 4 PM so none of us have to take notes 🙌 Check your email to switch it on, takes two clicks."}), (RM||FAST)?300:5000));
   if(it.surface==="cal") calNote(it);
-  // the huddle does not wait for the Elan email to be answered: it rings a while after that email lands, whatever happened to it
-  if(it.id==="v_recap"){ const vc=G.items["v_call"]; if(vc) G.spawnTimers.push(setTimeout(()=>{ if(vc.status==="pending" && !vc.skip) spawn(vc.item); }, (RM||FAST)? 240000 : 180000)); }
   if(it.id==="y_qr" && /\[\[QR\]\]/.test(it.body)) it.body=it.body.replace("[[QR]]", `<div class="qr-mail">${genQR(4242)}</div>`);
   if(it.surface==="chat"){
     typingThenPush(it.channel||"#space-y", {from:it.from, html:it.body, itemId:it.id});
