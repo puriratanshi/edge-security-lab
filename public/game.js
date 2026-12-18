@@ -45,7 +45,8 @@ const LEARN={
 const VERD={pass:["Handled well","lv-pass"], partial:["Partly","lv-part"], fail:["Caught out","lv-fail"], neutral:["No action","lv-neut"]};
 function lastRun(){ try{ const s=JSON.parse(localStorage.getItem("el_last")||"null"); return (s && s.items)? s : null; }catch(e){ return null; } }
 function learnItem(id,v){ const b=DAY.items.find(x=>x.id===id); if(!b) return null; return (b.variants && b.variants[v])? Object.assign({}, b, b.variants[v]) : b; }
-function hintText(id){ const h=HINTS[id]; return Array.isArray(h)? h[0] : (h||""); }
+const LOOK={s_setup:"Read the whole screen before Continue, and open every line that ends in “and 2 more”.", o_prompt:"Read which app is asking and what it wants before your hand goes to Allow."};
+function hintText(id){ const h=HINTS[id]; return Array.isArray(h)? h[0] : (h||LOOK[id]||""); }
 function openLearn(){
   const L=lastRun(); if(!L) return;
   let sc=$("#screen-learn"); if(!sc){ sc=document.createElement("section"); sc.className="screen"; sc.id="screen-learn"; $("#screen-debrief").after(sc); }
